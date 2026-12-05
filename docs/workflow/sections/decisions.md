@@ -20,3 +20,5 @@
 - ADR-012 (заменяет ADR-002 и уточняет ADR-004/005/006): Vue 3.5.22, Pinia 3.0.3 и Vue Router 4.5.1 для UI. Контроллер хранит изменяемый World вне реактивности. Используется memory history, чтобы hash приглашения #room= оставался совместим с прежним клиентом и standalone. Сборка standalone теперь требует npm ci и Vite; готовый HTML работает offline в solo. Lockfile получен через изолированный read-only CI, без коммитов из CI.
 
 - ADR-013: публичные index.ts для Core, Engine, Game; App обращается к движку только через Game runtime. Политика импортов проверяется TypeScript AST и Vue SFC parser, включая типовые циклы. Vue lint использует eslint-plugin-vue flat/essential и запрещает v-html. Проверки выполняются в обычном CI без автоматических коммитов.
+
+- ADR-014: независимый Docusaurus в apps/documentation, читает корневые документы без копий; структура index/rules/sections по образцу Blind. Русский язык, локальный поиск и Mermaid. Production base /parcel-panic/docs/; отдельная проверка сайта, единый Pages artifact будет настроен на этапе CI/CD.

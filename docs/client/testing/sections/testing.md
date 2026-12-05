@@ -20,3 +20,5 @@ App 6.2: старые DOM-тесты заменены проверками invit
 Запуск автономного E2E: после npm run build и npm run build:offline выполнить PP_STANDALONE=1 npm run test:e2e. В PowerShell используйте `$env:PP_STANDALONE='1'`.
 
 Архитектура: `npm run architecture:check` анализирует граф исходников, `npm run test:architecture` запускает восемь регрессионных проверок, включённых в npm test. Проверки также входят в PR CI через lint и test. Vue SFC проверяются ESLint, vue-tsc и Prettier.
+
+Документация: независимое приложение apps/documentation. Изолированный CI 47530926667 успешно выполнил npm ci, npm run typecheck, npm run build и три статических теста npm run test:site. Сборка отклоняет битые ссылки. Проверка UI в браузере отдельно не выполнялась.

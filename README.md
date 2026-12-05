@@ -36,7 +36,7 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 ## Структура
 
-Репозиторий организован как монорепозиторий с независимыми приложениями. Игровой клиент находится в `apps/client/`, документация проекта — в `docs/`, CI — в `.github/`. Сайт документации появится на отдельном этапе. Пути ниже относительны `apps/client/`, кроме `docs/`, который расположен в корне.
+Репозиторий организован как монорепозиторий с независимыми приложениями. Игровой клиент находится в `apps/client/`, документация проекта — в `docs/`, CI — в `.github/`. Сайт документации — независимое приложение `apps/documentation/`. Пути ниже относительны `apps/client/`, кроме `docs/`, который расположен в корне.
 
 - `src/game/` — модели, правила, системы, сцена, игровой сеанс и сетевой протокол.
 - `src/config/` — параметры матча и P2P.
@@ -55,8 +55,23 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 Игра опубликована: https://djakuzi.github.io/parcel-panic/. GitHub Pages успешно настроен, run 47518088883 завершил verify, live-p2p и deploy. Лицензия публичного проекта должна быть выбрана владельцем.
 
-Подробнее: [состояние](docs/PROJECT_STATE.md), [ограничения](docs/KNOWN_ISSUES.md), [архитектура](docs/ARCHITECTURE.md), [правила для агентов](AGENTS.md).
+Подробнее: [состояние](docs/client/projectState/sections/project-state.md), [ограничения](docs/client/projectState/sections/known-issues.md), [архитектура](docs/client/architecture/sections/architecture.md), [правила для агентов](AGENTS.md).
 
 ## Архитектурные проверки
 
-`npm run lint` проверяет TypeScript, Vue SFC и граф зависимостей. Отдельно: `npm run architecture:check` и `npm run test:architecture`. Правила: [границы слоёв](docs/ARCHITECTURE.md#границы-слоёв-и-публичные-api).
+`npm run lint` проверяет TypeScript, Vue SFC и граф зависимостей. Отдельно: `npm run architecture:check` и `npm run test:architecture`. Правила: [границы слоёв](docs/client/architecture/rules/dependencies.md).
+
+## Документация
+
+Исходные материалы: [оглавление](docs/index.md). Для локального просмотра:
+
+```sh
+cd apps/documentation
+npm ci
+npm run dev
+npm run typecheck
+npm run build
+npm run preview
+```
+
+Сайт собирается из корневых Markdown-файлов, без копирования. Публикация под `/parcel-panic/docs/` будет подключена при объединении артефактов Pages.
