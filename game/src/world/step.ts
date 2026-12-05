@@ -1,5 +1,6 @@
 import { DT } from '../config/game.js';
 import type { Input } from '../entities/player.js';
+import { updateEquipment } from '../systems/equipment.js';
 import { resolveCollisions } from '../systems/collisions.js';
 import { resolveDeliveries } from '../systems/delivery.js';
 import { resolveMatch, updateMatchTime } from '../systems/match.js';
@@ -13,6 +14,7 @@ export function step(w: World, inputs: readonly Input[], dt = DT) {
   if (w.status !== 'running') return;
   updateMatchTime(w, dt);
   updatePlayers(w, inputs, dt);
+  updateEquipment(w, dt);
   updateParcels(w, dt);
   resolveCollisions(w);
   updateProcessing(w, dt);

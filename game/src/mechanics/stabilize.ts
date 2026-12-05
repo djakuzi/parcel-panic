@@ -13,6 +13,7 @@ export function applyStabilize(w: World, p: Player, input: Input) {
     p.held = -1;
     held.vx = p.facingX * 11 + p.vx * 0.2;
     held.vz = p.facingZ * 11 + p.vz * 0.2;
+    held.spin = 2.4 * (p.facingX >= 0 ? 1 : -1);
     notice(w, 'Бросок! Ловите груз клавишей E');
     return;
   }
@@ -29,6 +30,7 @@ export function applyStabilize(w: World, p: Player, input: Input) {
     c.heat = Math.max(0, c.heat - 6);
     c.vx *= 0.2;
     c.vz *= 0.2;
+    c.spin *= 0.2;
   }
   if (!w.parcels.some((c) => c.kind === 'volatile' && c.assists & 4 && dist(p, c) < 3.2))
     notice(w, 'Стабилизирующий импульс');

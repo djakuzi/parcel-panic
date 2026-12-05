@@ -1,6 +1,8 @@
-import { integrate, bound, dist } from '@parcel-panic/engine';
+import { integrate, dist, wrapAngle } from '@parcel-panic/engine';
 import { mass, radius } from '../entities/parcel.js';
-import { BOUNDS } from '../scenes/sector07.js';
+import { GATE } from '../scenes/sector07.js';
+import { switchOccupied } from './equipment.js';
+import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
 export function updateParcels(w: World, dt: number) {
@@ -53,7 +55,13 @@ export function updateParcels(w: World, dt: number) {
       c.vx *= 13 / speed;
       c.vz *= 13 / speed;
     }
+    const previousZ = c.z;
+    c.spin *= Math.exp(-dt * (holders.length ? 5 : 1.8));
+    c.angle = wrapAngle(c.angle + c.spin * dt);
     integrate(c, dt);
-    bound(c, radius(c), BOUNDS);
+    if(w.gateTime > 0 && previousZ >= GATE.z && c.z < GATE.z && Math.abs(c.x-GATE.x)<GATE.halfX-radius(c) && holders.length===1 && w.players.length===2 && switchOccupied(w,w.players.indexOf(holders[0])) && !(c.assists&8)) {
+      c.assists |= 8;
+      notice(w,'Проход открыт напарником! +120 при доставке');
+    }
   }
 }

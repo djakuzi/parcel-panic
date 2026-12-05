@@ -7,6 +7,8 @@ export type Parcel = PhysicsBody & {
   target: number;
   heat: number;
   age: number;
+  angle: number;
+  spin: number;
   work: number;
   carrier: number;
   assists: number;

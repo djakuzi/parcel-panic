@@ -22,6 +22,8 @@ export function spawnParcel(w: World, kind?: Kind) {
     vz: 0,
     heat: 0,
     age: 0,
+    angle: 0,
+    spin: 0,
     work: cargoKind === 'magnet' || cargoKind === 'volatile' ? 0 : 1,
     carrier: -1,
     assists: 0,

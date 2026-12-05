@@ -4,6 +4,7 @@ import type { Parcel } from '../entities/parcel.js';
 
 export type World = {
   tick: number;
+  gateTime: number;
   seed: number;
   difficulty: Difficulty;
   players: Player[];

@@ -1,9 +1,8 @@
-import { integrate, bound } from '@parcel-panic/engine';
+import { integrate } from '@parcel-panic/engine';
 import { EMPTY_INPUT, type Input } from '../entities/player.js';
 import { applyGrab } from '../mechanics/grab.js';
 import { applyDash } from '../mechanics/dash.js';
 import { applyStabilize } from '../mechanics/stabilize.js';
-import { BOUNDS } from '../scenes/sector07.js';
 import { clamp } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
@@ -33,6 +32,5 @@ export function updatePlayers(w: World, inputs: readonly Input[], dt: number) {
     applyStabilize(w, p, input);
     p.energy = clamp(p.energy + dt * (w.event === 'blackout' ? 3 : 13), 0, 100);
     integrate(p, dt);
-    bound(p, 0.45, BOUNDS);
   }
 }

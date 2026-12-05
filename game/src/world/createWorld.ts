@@ -9,6 +9,7 @@ export function createWorld(
 ): World {
   const w: World = {
     tick: 0,
+    gateTime: 0,
     seed: seed >>> 0,
     difficulty,
     players: Array.from({ length: count }, (_, i) => ({
