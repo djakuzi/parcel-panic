@@ -15,6 +15,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
   const linkStatus = ref('● OFFLINE');
   const hudVisible = ref(false);
   const hud = shallowRef<HudSnapshot>({
+    guide: '',
     quota: '0/9',
     integrity: '100%',
     score: '0000',

@@ -29,6 +29,7 @@ const ui = useSessionUiStore();
       <span>◆ Сканер слева</span><span>❄ Охладитель справа</span>
     </div>
     <div id="notice" class="notice" :key="ui.hud.notice">{{ ui.hud.notice }}</div>
+    <div v-if="ui.hud.guide" id="first-order-guide" class="first-order-guide"><b>ПЕРВЫЙ ЗАКАЗ</b> {{ ui.hud.guide }}</div>
     <div class="bottom">
       <div class="energy" :class="{ guest: ui.role === 'guest' }">
         <small

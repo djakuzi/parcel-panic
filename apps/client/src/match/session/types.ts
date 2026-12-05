@@ -23,6 +23,7 @@ export type MatchResult = {
 
 import type { Difficulty } from '@parcel-panic/game';
 export interface HudSnapshot {
+  guide: string;
   quota: string;
   integrity: string;
   score: string;

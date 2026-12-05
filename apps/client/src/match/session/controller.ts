@@ -342,6 +342,7 @@ export function createMatch(
       role === 'guest' ? previous : null,
       now - snapshotAt,
       preferences.settings.quality,
+      role==='guest'?1:0,
     );
   }
   function start(canvas: HTMLCanvasElement) {

@@ -6,6 +6,7 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
   const p = w.players[role === 'guest' ? 1 : 0];
   const held = w.parcels.find((c) => c.id === p.held);
   return {
+    guide: w.difficulty==='rookie' && w.delivered===0 ? (!held?'1 · Подойдите к контейнеру, затем E':held.work<1?(held.kind==='magnet'?'2 · Оставьте груз на фиолетовом сканере':'2 · Оставьте груз на голубом охладителе'):'3 · Доставьте груз в терминал '+['A','B','C'][held.target]+', нажмите E и дождитесь остановки'):'',
     quota: `${w.delivered}/${w.quota}`,
     integrity: `${Math.round(w.integrity)}%`,
     score: String(w.score).padStart(4, '0'),

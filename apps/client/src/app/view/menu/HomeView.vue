@@ -10,10 +10,10 @@ const actions = useSessionActions();
 <template>
   <AppPanel home>
     <p class="eyebrow">SUNNY WAREHOUSE · Смена 01</p>
+    <div class="crew-label"><span class="crew-dot orange"></span><span class="crew-dot teal"></span> Экипаж готов к смене</div>
     <h1>Parcel<br /><em>Panic!</em></h1>
     <p>
-      Два робота, безумные посылки и две минуты до закрытия. Бросайте, ловите, охлаждайте и спасайте
-      склад.
+      Один склад. Два робота. Сто двадцать секунд хаоса. Бросайте, ловите, охлаждайте и открывайте проход напарнику.
     </p>
     <div class="actions">
       <AppButton id="multi" tag="2 игрока" kind="primary" @click="actions.multiMenu"
