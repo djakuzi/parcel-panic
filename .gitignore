@@ -7,3 +7,5 @@ test-results/
 .pages-input/
 .pages-output/
 .pages-smoke/
+
+.headless/

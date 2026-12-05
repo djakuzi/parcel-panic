@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Difficulty } from '../../../config/configs/game.js';
+import type { Difficulty } from '../../../match/index.js';
 const difficulty = defineModel<Difficulty>({ required: true });
 </script>
 

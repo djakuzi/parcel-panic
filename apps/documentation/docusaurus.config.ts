@@ -3,23 +3,17 @@ import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes as prismThemes } from 'prism-react-renderer';
 
-const repositoryRoot = resolve(__dirname, '../..');
-const repositoryUrl = 'https://github.com/djakuzi/parcel-panic';
-const sourceRef = process.env.DOCS_SOURCE_REF || 'development';
-const rootDocuments = [
-  'README.md',
-  'CONTRIBUTING.md',
-  'CHANGELOG.md',
-  'AGENTS.md',
-  'apps/client/AGENTS.md',
-  'apps/documentation/AGENTS.md',
-];
-
+import { repositoryRoot, repositoryUrl, siteUrl } from './src/config/repository';
+import { baseUrls, variant, sourceRef } from './src/config/branches';
+import { rootDocuments, getDocumentSlug } from './src/config/documents';
+import { generateSidebarItems } from './src/navigation/generateSidebarItems';
+import buildMetadata from './src/config/buildMetadata';
 const config: Config = {
   title: 'Parcel Panic',
   tagline: 'Sector 07 — техническая документация',
-  url: 'https://djakuzi.github.io',
-  baseUrl: '/parcel-panic/docs/',
+  url: siteUrl,
+  baseUrl: baseUrls[variant],
+  plugins: [buildMetadata],
   trailingSlash: true,
   favicon: 'img/favicon.svg',
   organizationName: 'djakuzi',
@@ -33,18 +27,8 @@ const config: Config = {
     async parseFrontMatter(params) {
       const result = await params.defaultParseFrontMatter(params);
       const path = relative(repositoryRoot, resolve(params.filePath)).split(sep).join('/');
-      const rootSlugs: Record<string, string> = {
-        'README.md': '/about',
-        'CONTRIBUTING.md': '/contributing',
-        'CHANGELOG.md': '/changelog',
-        'AGENTS.md': '/agents/general',
-        'apps/client/AGENTS.md': '/agents/client',
-        'apps/documentation/AGENTS.md': '/agents/documentation',
-      };
-      if (rootSlugs[path]) result.frontMatter.slug = rootSlugs[path];
-      else if (path.startsWith('docs/') && !result.frontMatter.slug) {
-        result.frontMatter.slug = '/' + path.slice(5).replace(/(?:\/index)?\.md$/, '');
-      }
+      const slug = getDocumentSlug(path);
+      if (slug) result.frontMatter.slug = slug;
       return result;
     },
   },
@@ -57,12 +41,13 @@ const config: Config = {
           include: ['docs/**/*.md', ...rootDocuments],
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
+          sidebarItemsGenerator: generateSidebarItems,
           editUrl: repositoryUrl + '/edit/' + sourceRef + '/',
           sidebarCollapsed: true,
         },
         blog: false,
         pages: false,
-        theme: { customCss: './src/css/custom.css' },
+        theme: { customCss: './src/styles/index.css' },
       } satisfies Options,
     ],
   ],

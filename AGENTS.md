@@ -1,15 +1,18 @@
 # AGENTS — репозиторий
 
-Parcel Panic — монорепозиторий. Клиент — [apps/client](apps/client/AGENTS.md), проектная документация — [docs](docs/client/projectState/sections/project-state.md), CI — .github. Клиентские skills находятся в `.ai-core/client/skills/`; [карта навыков](docs/agents/sections/client-skills.md). Сайт документации — [apps/documentation](apps/documentation/AGENTS.md).
+Parcel Panic: браузерная P2P-игра, монорепозиторий без npm Workspaces. Root — общие инструменты; Client и Docusaurus имеют собственные lockfile. Game и Engine — независимые локальные пакеты.
 
-1. Команды npm выполняются в каталоге затронутого приложения (`apps/client` или `apps/documentation`); у каждого свой lockfile.
-2. Перед изменениями изучите README, [состояние проекта](docs/client/projectState/sections/project-state.md), [ограничения](docs/client/projectState/sections/known-issues.md), [ADR](docs/workflow/sections/decisions.md) и инструкции затронутого приложения.
-3. Рабочие ветки создаются от development; main — опубликованная стабильная версия. Не сливайте изменения без проверок.
-4. Изменения должны быть атомарными и сохранять поведение, если задача не предусматривает его изменение. Коммиты: feat/fix/refactor/test/docs/chore/ci.
-5. Обновляйте CHANGELOG, PROJECT_STATE и KNOWN_ISSUES по фактическому состоянию. Не объявляйте тест или деплой успешным без подтверждения.
-6. Не добавляйте сервер, БД или платные реле. Новые зависимости и архитектурные решения фиксируйте в ADR.
-7. Документацию храните в корневом docs/, руководствуйтесь [правилами документации](docs/workflow/rules/documentation.md). Не копируйте Markdown в приложение Docusaurus.
+- [Client](apps/client/AGENTS.md)
+- [Engine](engine/AGENTS.md)
+- [Game](game/AGENTS.md)
+- [Documentation](apps/documentation/AGENTS.md)
+- [Правила кода](docs/project/code/index.md)
+- [Процесс](docs/project/workflow/index.md)
+- [AI](docs/project/agents/index.md)
 
-8. Выберите профильный skill по задаче; инструкции AGENTS и документация остаются источником правил. Не переносите skills между приложениями или не меняйте их в рамках несвязанной задачи без объяснения и согласования.
-
-9. CI/CD: [единый Pages pipeline](docs/workflow/sections/deployment.md) проверяет клиент, P2P, документацию, AI и сборку общего артефакта. Не добавляйте отдельный deploy приложения поверх Pages, автоматические коммиты CI или повышенные права без необходимости. Не обходите упавшие проверки.
+1. Перед изменениями проверьте ветку и затронутый модуль; читайте соответствующий AGENTS и skill.
+2. Сохраняйте поведение, протокол v1, порядок тика и текущие приглашения, если не согласовано иное. Не добавляйте сервер, ECS, Three.js и мобильные платформы без решения.
+3. Только публичные API; Game не импортирует клиент или browser Engine. Match владеет сетевой сессией, App — интерфейсом.
+4. npm ci в корне и затронутых приложениях; verify:engine, verify:game, verify:client и полный Pages gate. CI не пишет исходники.
+5. Документация по владельцам в docs/project, docs/apps, docs/engine, docs/game. Сохраняйте публичные маршруты; обновляйте ADR и состояние по фактам.
+6. Skills по областям в .ai-core/{client,game,engine}. Фактическую установку не подменяйте статическим тестом.

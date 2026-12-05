@@ -1,25 +1,28 @@
 import assert from 'node:assert/strict';
-import { inviteUrl, parseInvite } from '../dist/src/app/domain/session/invite.js';
-import { projectHud } from '../dist/src/app/domain/session/hud.js';
-import { normalizeSettings } from '../dist/src/app/domain/settings/preferences.js';
-import { integrate } from '../dist/src/engine/physics/body.js';
-import { bound, collide } from '../dist/src/engine/physics/collision.js';
-import { blendBody } from '../dist/src/engine/interpolation/blendBody.js';
-import { FixedStep } from '../dist/src/engine/loop/fixedStep.js';
-import { buildScene } from '../dist/src/game/presentation/scene.js';
-import { KeyboardInput } from '../dist/src/core/input/keyboard.js';
-import { stored, store } from '../dist/src/core/platform/tool/storage/index.js';
-import { TrysteroTransport } from '../dist/src/core/network/adapters/trystero/index.js';
-import { DT } from '../dist/src/config/configs/game.js';
-import { EMPTY_INPUT } from '../dist/src/game/entities/player.js';
-import { TERMINALS } from '../dist/src/game/scenes/sector07.js';
-import { createWorld } from '../dist/src/game/world/createWorld.js';
-import { step } from '../dist/src/game/world/step.js';
-import { interpolate } from '../dist/src/game/presentation/interpolate.js';
-import { spawnParcel } from '../dist/src/game/systems/spawn.js';
-import { Network } from '../dist/src/game/network/session.js';
-import { decode, validWorld } from '../dist/src/game/network/protocol.js';
-import { advanceAuthoritative, neutralInput } from '../dist/src/game/session/authoritative.js';
+import { inviteUrl, parseInvite } from '../dist/src/apps/client/src/match/session/invite.js';
+import { projectHud } from '../dist/src/apps/client/src/match/session/hud.js';
+import { normalizeSettings } from '../dist/src/apps/client/src/app/domain/settings/preferences.js';
+import { integrate } from '../dist/src/engine/src/physics/body.js';
+import { bound, collide } from '../dist/src/engine/src/physics/collision.js';
+import { blendBody } from '../dist/src/engine/src/interpolation/blendBody.js';
+import { FixedStep } from '../dist/src/engine/src/loop/fixedStep.js';
+import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene.js';
+import { KeyboardInput } from '../dist/src/apps/client/src/core/input/keyboard.js';
+import { stored, store } from '../dist/src/apps/client/src/core/platform/tool/storage/index.js';
+import { TrysteroTransport } from '../dist/src/apps/client/src/core/network/adapters/trystero/index.js';
+import { DT } from '../dist/src/game/src/config/game.js';
+import { EMPTY_INPUT } from '../dist/src/game/src/entities/player.js';
+import { TERMINALS } from '../dist/src/game/src/scenes/sector07.js';
+import { createWorld } from '../dist/src/game/src/world/createWorld.js';
+import { step } from '../dist/src/game/src/world/step.js';
+import { interpolate } from '../dist/src/apps/client/src/match/synchronization/interpolate.js';
+import { spawnParcel } from '../dist/src/game/src/systems/spawn.js';
+import { Network } from '../dist/src/apps/client/src/match/network/session.js';
+import { decode, validWorld } from '../dist/src/apps/client/src/match/network/protocol.js';
+import {
+  advanceAuthoritative,
+  neutralInput,
+} from '../dist/src/apps/client/src/match/authority/authoritative.js';
 const make = () => createWorld(1, 'rookie', 42);
 const idle = () => ({ ...EMPTY_INPUT });
 const parcel = (kind, target = 0) => ({

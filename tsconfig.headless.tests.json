@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": ".headless"
+  },
+  "include": ["engine/src/index.ts", "game/src/**/*.ts"]
+}

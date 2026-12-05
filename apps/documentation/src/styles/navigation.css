@@ -1,0 +1,4 @@
+.pp-section-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem;}
+.pp-section-card {display:flex;flex-direction:column;gap:.4rem;padding:1rem;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px;color:var(--ifm-font-color-base);}
+.pp-section-card span {font-size:.9rem;opacity:.8;}
+.pp-doc-info {border-top:1px solid var(--ifm-color-emphasis-300);padding-top:1rem;}

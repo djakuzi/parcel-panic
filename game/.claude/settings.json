@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "parcel-panic-local": {
+      "source": {
+        "source": "directory",
+        "path": "./.ai-core"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "parcel-panic-game@parcel-panic-local": true
+  }
+}

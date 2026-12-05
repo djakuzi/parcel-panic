@@ -6,18 +6,18 @@ description: >-
 
 # UI/UX Design
 
-Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай `AGENTS.md` и `apps/client/AGENTS.md`; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
+Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай AGENTS.md и инструкции затронутого модуля; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
 
 ## Источники
-- `docs/client/interface/sections/design-system.md`
-- `docs/client/game/sections/game-design.md`
-- `docs/client/architecture/rules/dependencies.md`
-- `docs/client/code/rules/code-style.md`
+- `docs/apps/client/interface/sections/design-system.md`
+- `docs/game/sections/game-design.md`
+- `docs/apps/client/architecture/rules/dependencies.md`
+- `docs/apps/client/code/rules/code-style.md`
 - `apps/client/src/app/view/`
 - `apps/client/src/app/overlay/`
 - `apps/client/src/app/shared/components/`
 - `apps/client/src/app/shared/styles/index.css`
-- `apps/client/src/app/domain/session/hud.ts`
+- `apps/client/src/match/session/hud.ts`
 
 ## Порядок работы
 1. Определи экран, цель игрока, основной action и последовательность состояний: ожидание, disabled, ошибка, соединение, пауза, результат. Сохраняй согласованную визуальную систему Sector 07.

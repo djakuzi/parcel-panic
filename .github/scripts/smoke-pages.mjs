@@ -170,7 +170,21 @@ try {
     await page.keyboard.press('Escape');
     await expect(page.locator('#resume')).toBeVisible();
   }, true);
-  console.log('Pages browser smoke: ' + (4 - failures.length) + '/4 scenarios passed.');
+  await scenario('documentation-version-reading', async page => {
+    await page.goto(game + 'docs/client/architecture/');
+    await expect(page.getByRole('button',{name:'Копировать Markdown'})).toBeVisible({timeout:15000});
+    await page.getByRole('button',{name:'Режим чтения',exact:true}).click();
+    await expect(page.locator('html')).toHaveClass(/pp-reading/);
+    await page.getByRole('button',{name:'Выйти из режима чтения'}).click();
+    await page.getByRole('button',{name:'Версия: development'}).click();
+    await expect(page).toHaveURL(game+'docs/development/client/architecture/');
+    await expect(page.locator('main h1')).toHaveText('Архитектура клиента');
+    await page.getByRole('button',{name:'Версия: main'}).click();
+    await expect(page).toHaveURL(game+'docs/client/architecture/');
+    await page.goto(game+'docs/');
+    await expect(page.getByText('Недавно открытые',{exact:true})).toBeVisible();
+  });
+  console.log('Pages browser smoke: ' + (5 - failures.length) + '/5 scenarios passed.');
   if (failures.length) throw new AggregateError(failures, 'Production browser smoke failed');
 } finally {
   await browser?.close();

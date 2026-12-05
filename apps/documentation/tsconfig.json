@@ -5,7 +5,12 @@
     "noEmit": true
   },
   "include": [
-    "docusaurus.config.ts",
-    "sidebars.ts"
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "build",
+    ".docusaurus"
   ]
 }

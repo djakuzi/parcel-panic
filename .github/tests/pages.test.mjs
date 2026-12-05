@@ -62,3 +62,13 @@ test('reject overlapping directories and symlink inputs', t => {
   symlinkSync(join(docs, 'index.html'), join(client, 'linked.html'));
   assert.throws(() => assemblePages(client, docs, output), /Unsupported artifact entry/);
 });
+
+test('assemble separate development docs without replacing stable game', t => {
+  const { client, docs, output, file } = fixture(t);
+  const dev=join(dirname(client),'development');
+  file(dev,'index.html','<script src="/parcel-panic/docs/development/assets/a.js"></script>');
+  file(dev,'404.html'); file(dev,'client/index.html'); file(dev,'pp-documents.json','{}');
+  assemblePages(client,docs,output,dev);
+  assert.equal(readFileSync(join(output,'index.html'),'utf8'),'game');
+  assert.match(readFileSync(join(output,'docs/development/index.html'),'utf8'),/development\/assets/);
+});

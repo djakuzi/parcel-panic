@@ -2,14 +2,15 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
-    "rootDir": "src",
+    "rootDir": "../..",
     "outDir": "dist/src"
   },
   "include": [
+    "../../engine/src/**/*.ts",
+    "../../game/src/**/*.ts",
     "src/config/**/*.ts",
     "src/core/**/*.ts",
-    "src/engine/**/*.ts",
-    "src/game/**/*.ts",
+    "src/match/**/*.ts",
     "src/app/domain/**/*.ts"
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "lib": ["ES2022"],
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "@parcel-panic/engine": ["engine/src/index.ts"],
+      "@parcel-panic/engine/browser": ["engine/src/browser/index.ts"],
+      "@parcel-panic/game": ["game/src/index.ts"]
+    }
+  }
+}

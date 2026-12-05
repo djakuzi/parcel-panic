@@ -1,7 +1,7 @@
 {
   "name": "parcel-panic-client",
-  "version": "0.1.0",
-  "description": "Специализированные skills Parcel Panic: архитектура, дизайн, физика, P2P, рендеринг, UI/UX, анимация и визуальный аудит.",
+  "version": "0.2.0",
+  "description": "Parcel Panic client skills: game-networking, ui-animation, ui-ux-design, visual-review, match-architecture",
   "author": {
     "name": "djakuzi"
   }

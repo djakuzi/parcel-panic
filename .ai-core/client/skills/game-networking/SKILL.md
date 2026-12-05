@@ -6,22 +6,22 @@ description: >-
 
 # Game Networking
 
-Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай `AGENTS.md` и `apps/client/AGENTS.md`; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
+Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай AGENTS.md и инструкции затронутого модуля; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
 
 ## Источники
-- `docs/client/architecture/sections/networking.md`
-- `docs/client/architecture/rules/dependencies.md`
-- `docs/client/testing/sections/testing.md`
-- `docs/client/projectState/sections/known-issues.md`
-- `apps/client/src/game/network/protocol.ts`
-- `apps/client/src/game/network/session.ts`
-- `apps/client/src/game/session/authoritative.ts`
+- `docs/apps/client/architecture/sections/networking.md`
+- `docs/apps/client/architecture/rules/dependencies.md`
+- `docs/apps/client/testing/sections/testing.md`
+- `docs/project/projectState/sections/known-issues.md`
+- `apps/client/src/match/network/protocol.ts`
+- `apps/client/src/match/network/session.ts`
+- `apps/client/src/match/authority/authoritative.ts`
 - `apps/client/src/core/network/adapters/trystero/index.ts`
 - `apps/client/src/config/configs/network.ts`
 - `apps/client/e2e/game.spec.ts`
 
 ## Порядок работы
-1. Разделяй сырой транспорт Core, проверяемый Game protocol и сценарий сессии App. Сетевой гость не выполняет авторитетную физику.
+1. Разделяй сырой транспорт Core, проверяемый Match protocol и сценарий сессии Match. Сетевой гость не выполняет авторитетную физику.
 2. Проверь валидность входных данных, размер и частоту сообщений, роли, привязку peer, токен, последовательность input и backpressure. Не логируй секретные коды комнат.
 3. Сохрани протокол v1 при рефакторинге. Изменение формата требует версии, совместимости обоих клиентов, тестов и ADR.
 4. Проверь просроченный ввод, потерю соединения, повторный handshake, интерполяцию и отсутствие повторения действий. Не обещай reconnect после reload, host migration или гарантированное соединение без TURN.

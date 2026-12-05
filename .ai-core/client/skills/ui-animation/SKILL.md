@@ -6,16 +6,16 @@ description: >-
 
 # UI Animation
 
-Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай `AGENTS.md` и `apps/client/AGENTS.md`; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
+Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай AGENTS.md и инструкции затронутого модуля; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
 
 ## Источники
-- `docs/client/interface/sections/design-system.md`
-- `docs/client/architecture/sections/architecture.md`
-- `docs/client/testing/sections/testing.md`
+- `docs/apps/client/interface/sections/design-system.md`
+- `docs/apps/client/architecture/sections/architecture.md`
+- `docs/apps/client/testing/sections/testing.md`
 - `apps/client/src/app/shared/styles/index.css`
 - `apps/client/src/app/view/game/GameHud.vue`
-- `apps/client/src/game/presentation/scene.ts`
-- `apps/client/src/engine/loop/frameLoop.ts`
+- `apps/client/src/match/presentation/scene.ts`
+- `engine/src/browser/frameLoop.ts`
 
 ## Порядок работы
 1. Определи сигнал: подтверждение действия, изменение ресурса, предупреждение или переход. Анимация должна помогать распознать причину, а не задерживать управление.

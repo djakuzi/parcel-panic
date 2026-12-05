@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
 import { ref, shallowRef } from 'vue';
-import type { Difficulty } from '../../config/configs/game.js';
-import type { HudSnapshot } from '../domain/session/hud.js';
-import type { MatchResult, SessionRole, View } from '../domain/session/types.js';
+import type { Difficulty } from '../../match/index.js';
+import type { HudSnapshot } from '../../match/index.js';
+import type { MatchResult, SessionRole, View } from '../../match/index.js';
 
 export const useSessionUiStore = defineStore('session-ui', () => {
   const view = ref<View>('home');

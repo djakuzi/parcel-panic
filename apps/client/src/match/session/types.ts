@@ -1,0 +1,54 @@
+export type SessionRole = 'solo' | 'host' | 'guest';
+
+export type View =
+  | 'home'
+  | 'solo'
+  | 'multi'
+  | 'lobby'
+  | 'play'
+  | 'pause'
+  | 'disconnect'
+  | 'result'
+  | 'help'
+  | 'settings'
+  | 'fatal';
+
+export type MatchResult = {
+  won: boolean;
+  delivered: number;
+  quota: number;
+  score: number;
+  integrity: number;
+};
+
+import type { Difficulty } from '@parcel-panic/game';
+export interface HudSnapshot {
+  quota: string;
+  integrity: string;
+  score: string;
+  time: string;
+  quotaWidth: string;
+  integrityWidth: string;
+  energyWidth: string;
+  playerId: string;
+  held: string;
+  notice: string;
+  event: string;
+}
+export interface MatchUi {
+  view: View;
+  role: SessionRole;
+  difficulty: Difficulty;
+  connected: boolean;
+  roomCode: string;
+  roomInfo: string;
+  error: string;
+  linkStatus: string;
+  hudVisible: boolean;
+  hud: HudSnapshot;
+  result: MatchResult | null;
+}
+export interface MatchPreferences {
+  settings: { quality: number; sound: boolean };
+  saveScore(score: number): void;
+}

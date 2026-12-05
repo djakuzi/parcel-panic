@@ -21,10 +21,18 @@ function requireFile(root, path) {
   if (!existsSync(target) || !lstatSync(target).isFile()) throw Error('Missing artifact file: ' + target);
 }
 
-export function assemblePages(clientPath, docsPath, outputPath) {
+export function assemblePages(clientPath, docsPath, outputPath, developmentPath) {
   const client = resolve(clientPath), docs = resolve(docsPath), output = resolve(outputPath);
   for (const [a, b] of [[client, docs], [client, output], [docs, output]]) {
     if (inside(a, b) || inside(b, a)) throw Error('Artifact directories must be disjoint.');
+  }
+  const development = developmentPath ? resolve(developmentPath) : null;
+  if (development) {
+    for (const dir of [client, docs, output]) if (inside(dir, development) || inside(development, dir)) throw Error('Development artifact must be disjoint.');
+    inspectTree(development);
+    for (const file of ['index.html','404.html','client/index.html','pp-documents.json']) requireFile(development,file);
+    if (!readFileSync(join(development,'index.html'),'utf8').includes('/parcel-panic/docs/development/assets/')) throw Error('Invalid development base URL.');
+    if (existsSync(join(docs,'development'))) throw Error('Documentation development mount collision.');
   }
   inspectTree(client);
   inspectTree(docs);
@@ -39,12 +47,13 @@ export function assemblePages(clientPath, docsPath, outputPath) {
   mkdirSync(output, { recursive: true });
   cpSync(client, output, { recursive: true, errorOnExist: true, force: false });
   cpSync(docs, join(output, 'docs'), { recursive: true, errorOnExist: true, force: false });
+  if (development) cpSync(development, join(output, 'docs/development'), { recursive: true, errorOnExist: true, force: false });
   writeFileSync(join(output, '.nojekyll'), '');
   console.log('Assembled game at /parcel-panic/ and documentation at /parcel-panic/docs/.');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2);
-  if (args.length !== 3) throw Error('Usage: node assemble-pages.mjs CLIENT DOCS OUTPUT');
+  if (args.length !== 3 && args.length !== 4) throw Error('Usage: node assemble-pages.mjs CLIENT DOCS OUTPUT [DEVELOPMENT]');
   assemblePages(...args);
 }

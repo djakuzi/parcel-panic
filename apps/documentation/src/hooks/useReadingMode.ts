@@ -1,0 +1,2 @@
+import {useEffect,useState} from 'react';
+export function useReadingMode(){const [reading,setReading]=useState(false);useEffect(()=>{try{setReading(sessionStorage.getItem('pp:reading')==='true')}catch{}},[]);useEffect(()=>{document.documentElement.classList.toggle('pp-reading',reading);return()=>document.documentElement.classList.remove('pp-reading')},[reading]);return{reading,toggle(){setReading(!reading);try{sessionStorage.setItem('pp:reading',String(!reading))}catch{}}};}

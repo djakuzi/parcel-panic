@@ -1,36 +1,85 @@
 name: Pages / Verify and deploy
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: pages-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development') && 'pages-publication' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  client:
-    name: Client verify
-    uses: ./.github/workflows/client-verify.yml
-  p2p:
-    name: Live P2P
-    needs: client
-    uses: ./.github/workflows/client-p2p.yml
-  documentation:
-    name: Documentation verify
-    uses: ./.github/workflows/documentation-verify.yml
-  ai:
-    name: AI verify
-    uses: ./.github/workflows/ai-verify.yml
-  assemble:
-    name: Assemble Pages
-    needs: [client, p2p, documentation, ai]
+  resolve:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    outputs:
+      stable: ${{ steps.refs.outputs.stable }}
+      development: ${{ steps.refs.outputs.development }}
+      candidate: ${{ steps.refs.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: refs
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          stable="$SHA"; development="$SHA"
+          if [[ "$EVENT" != pull_request && "$REF" == refs/heads/main ]]; then development=$(git rev-parse origin/development); fi
+          if [[ "$EVENT" != pull_request && "$REF" == refs/heads/development ]]; then stable=$(git rev-parse origin/main); fi
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          echo "development=$development" >> "$GITHUB_OUTPUT"
+          echo "candidate=$SHA" >> "$GITHUB_OUTPUT"
+  engine:
+    uses: ./.github/workflows/engine-verify.yml
+  game:
+    uses: ./.github/workflows/game-verify.yml
+  ai:
+    uses: ./.github/workflows/ai-verify.yml
+  client:
+    needs: resolve
+    uses: ./.github/workflows/client-verify.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.stable }}
+  p2p:
+    needs: [resolve, client]
+    uses: ./.github/workflows/client-p2p.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.stable }}
+  candidate-client:
+    needs: resolve
+    if: needs.resolve.outputs.candidate != needs.resolve.outputs.stable
+    uses: ./.github/workflows/client-verify.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.candidate }}
+      artifact_name: candidate-client-dist
+  candidate-p2p:
+    needs: [resolve, candidate-client]
+    if: needs.resolve.outputs.candidate != needs.resolve.outputs.stable
+    uses: ./.github/workflows/client-p2p.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.candidate }}
+  documentation:
+    needs: resolve
+    uses: ./.github/workflows/documentation-verify.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.stable }}
+      variant: main
+  documentation-development:
+    needs: resolve
+    uses: ./.github/workflows/documentation-verify.yml
+    with:
+      source_ref: ${{ needs.resolve.outputs.development }}
+      variant: development
+  assemble:
+    needs: [engine, game, ai, client, p2p, candidate-client, candidate-p2p, documentation, documentation-development]
+    if: ${{ !cancelled() && needs.engine.result == 'success' && needs.game.result == 'success' && needs.ai.result == 'success' && needs.client.result == 'success' && needs.p2p.result == 'success' && (needs.candidate-client.result == 'success' || needs.candidate-client.result == 'skipped') && (needs.candidate-p2p.result == 'success' || needs.candidate-p2p.result == 'skipped') && needs.documentation.result == 'success' && needs.documentation-development.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,10 +93,14 @@ jobs:
           path: .pages-input/client
       - uses: actions/download-artifact@v4
         with:
-          name: documentation-preview
+          name: documentation-main
           path: .pages-input/documentation
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-development
+          path: .pages-input/development
       - run: node --test .github/tests/pages.test.mjs
-      - run: node .github/scripts/assemble-pages.mjs .pages-input/client .pages-input/documentation .pages-output
+      - run: node .github/scripts/assemble-pages.mjs .pages-input/client .pages-input/documentation .pages-output .pages-input/development
       - uses: actions/upload-artifact@v4
         with:
           name: pages-preview
@@ -56,14 +109,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
         with:
           path: .pages-output
   smoke:
     name: Production browser smoke
     needs: assemble
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,11 +125,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/client/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            apps/client/package-lock.json
       - uses: actions/download-artifact@v4
         with:
           name: pages-preview
           path: .pages-output
+      - run: npm ci --no-audit --no-fund
       - run: npm ci --no-audit --no-fund
         working-directory: apps/client
       - run: npx playwright install --with-deps chromium
@@ -88,10 +144,9 @@ jobs:
           name: pages-smoke-report
           path: .pages-smoke
           if-no-files-found: ignore
-          retention-days: 7
   deploy:
     name: Deploy GitHub Pages
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
     needs: smoke
     runs-on: ubuntu-24.04
     permissions:

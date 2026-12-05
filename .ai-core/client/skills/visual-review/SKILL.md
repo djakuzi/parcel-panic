@@ -6,15 +6,15 @@ description: >-
 
 # Visual Review
 
-Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай `AGENTS.md` и `apps/client/AGENTS.md`; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
+Применять к Parcel Panic, а не к архитектуре Blind. Пути ниже относительно корня репозитория. Сначала прочитай AGENTS.md и инструкции затронутого модуля; сверяй правила с текущим кодом. Не меняй продуктовые решения вне задачи.
 
 ## Источники
-- `docs/client/interface/sections/design-system.md`
-- `docs/client/projectState/sections/known-issues.md`
-- `docs/client/testing/sections/testing.md`
+- `docs/apps/client/interface/sections/design-system.md`
+- `docs/project/projectState/sections/known-issues.md`
+- `docs/apps/client/testing/sections/testing.md`
 - `apps/client/src/app/shared/styles/index.css`
 - `apps/client/e2e/game.spec.ts`
-- `apps/client/src/game/presentation/scene.ts`
+- `apps/client/src/match/presentation/scene.ts`
 
 ## Порядок работы
 1. По умолчанию аудит read-only. Изменять код только по запросу исправления; отличай утверждённый макет от текущей реализации.

@@ -6,3 +6,7 @@
 /apps/client/ @djakuzi
 /apps/documentation/ @djakuzi
 /docs/ @djakuzi
+
+/engine/ @djakuzi
+/game/ @djakuzi
+/scripts/ @djakuzi

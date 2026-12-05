@@ -8,7 +8,17 @@
     {
       "name": "parcel-panic-client",
       "source": "./client",
-      "description": "Специализированные skills Parcel Panic: архитектура, дизайн, физика, P2P, рендеринг, UI/UX, анимация и визуальный аудит."
+      "description": "Parcel Panic client skills: game-networking, ui-animation, ui-ux-design, visual-review, match-architecture"
+    },
+    {
+      "name": "parcel-panic-game",
+      "source": "./game",
+      "description": "Parcel Panic game skills: game-architecture, game-design"
+    },
+    {
+      "name": "parcel-panic-engine",
+      "source": "./engine",
+      "description": "Parcel Panic engine skills: game-physics, game-rendering, engine-architecture"
     }
   ]
 }

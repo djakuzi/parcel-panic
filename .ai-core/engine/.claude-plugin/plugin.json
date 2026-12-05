@@ -1,0 +1,8 @@
+{
+  "name": "parcel-panic-engine",
+  "version": "0.2.0",
+  "description": "Parcel Panic engine skills: game-physics, game-rendering, engine-architecture",
+  "author": {
+    "name": "djakuzi"
+  }
+}
