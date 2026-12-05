@@ -1,20 +1,15 @@
-import {
-  createWorld,
-  step,
-  DT,
-  EMPTY_INPUT,
-  interpolate,
-  DIFFICULTIES,
-  type World,
-  type Input,
-  type Difficulty,
-} from './world.js';
+import { DT, DIFFICULTIES, type Difficulty } from './config/configs/game.js';
+import { EMPTY_INPUT, type Input } from './game/entities/player.js';
+import type { World } from './game/world/types.js';
+import { createWorld } from './game/world/createWorld.js';
+import { interpolate } from './game/presentation/interpolate.js';
+import { advanceAuthoritative, neutralInput } from './game/session/authoritative.js';
 import { Renderer } from './engine/renderer/renderer.js';
 import { FrameLoop } from './engine/loop/frameLoop.js';
 import { FixedStep } from './engine/loop/fixedStep.js';
 import { buildScene } from './game/presentation/scene.js';
-import { Network, roomCode, validCode } from './network.js';
-import type { Message } from './protocol.js';
+import { Network, roomCode, validCode } from './game/network/session.js';
+import type { Message } from './game/network/protocol.js';
 import { $ } from './core/dom/index.js';
 import { KeyboardInput } from './core/input/keyboard.js';
 import { closeAudio, playTone } from './core/platform/tool/audio/index.js';
@@ -182,14 +177,7 @@ function openRoom(mode: 'host' | 'guest', code: string) {
     },
     lost: () => {
       disconnectAt = performance.now();
-      const rp = world?.players[1];
-      remoteInput = {
-        x: 0,
-        z: 0,
-        grab: rp?.grab ?? 0,
-        dash: rp?.dash ?? 0,
-        stabilize: rp?.stabilize ?? 0,
-      };
+      remoteInput = neutralInput(world?.players[1]);
       if (world && world.status === 'running') {
         paused = true;
         connectionLost();
@@ -444,21 +432,7 @@ function frame(now: number, dt: number) {
   }
   if (world && role !== 'guest') {
     if (!paused && world.status === 'running') {
-      const current = world;
-      fixedStep.advance(dt, () => {
-        const rp = current.players[1];
-        const remote =
-          now - lastRemote < 350
-            ? remoteInput
-            : {
-                x: 0,
-                z: 0,
-                grab: rp?.grab ?? 0,
-                dash: rp?.dash ?? 0,
-                stabilize: rp?.stabilize ?? 0,
-              };
-        step(current, [local, remote]);
-      });
+      advanceAuthoritative(world, fixedStep, dt, local, remoteInput, now - lastRemote);
     } else fixedStep.reset();
     if (role === 'host' && now - lastSend > 66) {
       lastSend = now;

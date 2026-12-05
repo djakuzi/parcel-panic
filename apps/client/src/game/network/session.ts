@@ -1,6 +1,11 @@
+import {
+  MAX_RECEIVE_BYTES,
+  NETWORK_APP_ID,
+  NETWORK_CHANNEL,
+} from '../../config/configs/network.js';
 import { decode, type Message } from './protocol.js';
-import { TrysteroTransport } from './core/network/adapters/trystero/index.js';
-import type { Join, Transport } from './core/network/types.js';
+import { TrysteroTransport } from '../../core/network/adapters/trystero/index.js';
+import type { Join, Transport } from '../../core/network/types.js';
 export const roomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) =>
     x.toString(16).padStart(2, '0'),
@@ -31,14 +36,14 @@ export class Network {
   ) {
     this.transport = new TrysteroTransport(
       {
-        appId: 'parcel-panic.v1.7a51f2',
+        appId: NETWORK_APP_ID,
         identity: 'none',
         password: this.code,
-        maxReceiveBytes: 65536,
+        maxReceiveBytes: MAX_RECEIVE_BYTES,
         maxUsers: 2,
       },
       this.code,
-      'parcel-v1',
+      NETWORK_CHANNEL,
       load,
     );
   }

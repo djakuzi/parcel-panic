@@ -1,4 +1,7 @@
-import { DIFFICULTIES, EVENTS, KINDS, type Input, type World, type Body } from './world.js';
+import { DIFFICULTIES, EVENTS, KINDS } from '../../config/configs/game.js';
+import type { PhysicsBody } from '../../engine/physics/body.js';
+import type { Input } from '../entities/player.js';
+import type { World } from '../world/types.js';
 export const VERSION = 1;
 export type Message =
   | { v: 1; type: 'hello'; role: 'host' | 'guest'; token: string }
@@ -13,7 +16,7 @@ const num = (n: unknown, min: number, max: number): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
 const int = (n: unknown, min: number, max: number): n is number =>
   num(n, min, max) && Number.isInteger(n);
-const body = (v: unknown): v is Record<string, unknown> & Body =>
+const body = (v: unknown): v is Record<string, unknown> & PhysicsBody =>
   obj(v) && num(v.x, -20, 20) && num(v.z, -20, 20) && num(v.vx, -40, 40) && num(v.vz, -40, 40);
 export function validInput(v: unknown): v is Input {
   return (

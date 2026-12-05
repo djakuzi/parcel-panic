@@ -7,17 +7,16 @@ import { buildScene } from '../dist/src/game/presentation/scene.js';
 import { KeyboardInput } from '../dist/src/core/input/keyboard.js';
 import { stored, store } from '../dist/src/core/platform/tool/storage/index.js';
 import { TrysteroTransport } from '../dist/src/core/network/adapters/trystero/index.js';
-import {
-  createWorld,
-  step,
-  EMPTY_INPUT,
-  TERMINALS,
-  interpolate,
-  spawnParcel,
-  DT,
-} from '../dist/src/world.js';
-import { Network } from '../dist/src/network.js';
-import { decode, validWorld } from '../dist/src/protocol.js';
+import { DT } from '../dist/src/config/configs/game.js';
+import { EMPTY_INPUT } from '../dist/src/game/entities/player.js';
+import { TERMINALS } from '../dist/src/game/scenes/sector07.js';
+import { createWorld } from '../dist/src/game/world/createWorld.js';
+import { step } from '../dist/src/game/world/step.js';
+import { interpolate } from '../dist/src/game/presentation/interpolate.js';
+import { spawnParcel } from '../dist/src/game/systems/spawn.js';
+import { Network } from '../dist/src/game/network/session.js';
+import { decode, validWorld } from '../dist/src/game/network/protocol.js';
+import { advanceAuthoritative, neutralInput } from '../dist/src/game/session/authoritative.js';
 const make = () => createWorld(1, 'rookie', 42);
 const idle = () => ({ ...EMPTY_INPUT });
 const parcel = (kind, target = 0) => ({
@@ -32,6 +31,36 @@ const parcel = (kind, target = 0) => ({
   age: 0,
 });
 export const cases = [
+  [
+    'game authoritative session drops stale movement and keeps action counters',
+    () => {
+      const w = createWorld(2, 'rookie', 42);
+      const p = w.players[1];
+      p.grab = 3;
+      p.dash = 4;
+      p.stabilize = 5;
+      assert.deepEqual(neutralInput(p), { x: 0, z: 0, grab: 3, dash: 4, stabilize: 5 });
+      advanceAuthoritative(w, new FixedStep(DT), DT, idle(), { ...idle(), x: 1 }, 350);
+      assert.equal(w.tick, 1);
+      assert.equal(p.grab, 3);
+      assert.equal(p.dash, 4);
+      assert.equal(p.stabilize, 5);
+      assert.equal(p.energy, 100);
+    },
+  ],
+  [
+    'game delivery takes precedence over timeout when quota is reached on the last tick',
+    () => {
+      const w = make();
+      w.time = DT;
+      w.delivered = w.quota - 1;
+      w.parcels = [{ ...parcel('standard'), x: TERMINALS[0].x, z: TERMINALS[0].z }];
+      step(w, [idle()]);
+      assert.equal(w.time, 0);
+      assert.equal(w.status, 'won');
+      assert.equal(w.score, 100);
+    },
+  ],
   [
     'engine fixed step accumulates time, caps updates and resets',
     () => {

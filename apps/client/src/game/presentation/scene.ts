@@ -1,4 +1,6 @@
-import { TERMINALS, type World, type Parcel } from '../../world.js';
+import { TERMINALS } from '../scenes/sector07.js';
+import type { World } from '../world/types.js';
+import type { Parcel } from '../entities/parcel.js';
 import type { BoxCommand, Color, RenderScene } from '../../engine/renderer/types.js';
 
 const rgb = (h: string): Color => [
