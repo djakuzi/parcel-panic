@@ -36,7 +36,7 @@ jobs:
       - run: npm run test:e2e -- --grep 'two real P2P contexts'
         env:
           PP_LIVE_P2P: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: live-p2p-report
