@@ -118,6 +118,7 @@ try {
     await expect(page.locator('#quota')).toHaveText('0/6');
     await expect(page.locator('.terminal-key')).toContainText('Сканер');
     await expect(page.locator('#held')).toContainText('E: захват');
+    await expect(page.locator('#gate-status')).toContainText('Ворота закрыты');
     const initial = await page.locator('#time').textContent();
     await expect(page.locator('#time')).not.toHaveText(initial, { timeout: 5000 });
     await page.keyboard.press('Escape');
@@ -150,18 +151,18 @@ try {
     await page.goto(game + 'docs/');
     const input = page.locator('input.navbar__search-input');
     await expect(input).toBeVisible();
-    await input.fill('P2P protocol v2');
+    await input.fill('P2P protocol v3');
     // The pinned search plugin renders separate hitTitle and hitPath spans.
     // Match the actual document title, not arbitrary matching excerpts or result order.
     const suggestion = page.locator('[class*="suggestion"] [class*="hitTitle"]').filter({
-      hasText: /^P2P protocol v2$/,
+      hasText: /^P2P protocol v3$/,
     });
     await expect(suggestion).toHaveCount(1, { timeout: 25000 });
     await expect(suggestion).toBeVisible({ timeout: 25000 });
     await page.screenshot({ path: join(report, 'documentation-search-results.png') });
     await suggestion.click();
     await expect(page).toHaveURL(/\/parcel-panic\/docs\/client\/architecture\/sections\/networking\/(?:#.*)?$/);
-    await expect(page.locator('main h1')).toHaveText('P2P protocol v2');
+    await expect(page.locator('main h1')).toHaveText('P2P protocol v3');
   });
   await scenario('standalone-file-offline', async page => {
     await page.goto(pathToFileURL(join(root, 'standalone.html')).href);
