@@ -1,0 +1,40 @@
+name: Documentation / Verify
+on:
+  push:
+    branches: [main, development]
+    paths: ['docs/**', 'apps/documentation/**', 'README.md', 'AGENTS.md', 'apps/client/AGENTS.md', 'CONTRIBUTING.md', 'CHANGELOG.md', '.github/workflows/documentation-verify.yml']
+  pull_request:
+    paths: ['docs/**', 'apps/documentation/**', 'README.md', 'AGENTS.md', 'apps/client/AGENTS.md', 'CONTRIBUTING.md', 'CHANGELOG.md', '.github/workflows/documentation-verify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docs-verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/documentation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/documentation/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          DOCS_SOURCE_REF: ${{ github.head_ref || github.ref_name }}
+      - run: npm run test:site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-preview
+          path: apps/documentation/build
+          if-no-files-found: error
