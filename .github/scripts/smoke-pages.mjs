@@ -149,7 +149,12 @@ try {
     const input = page.locator('input.navbar__search-input');
     await expect(input).toBeVisible();
     await input.fill('P2P protocol v1');
-    const suggestion = page.locator('[class*="suggestion"], [role="option"]').filter({ hasText: /P2P protocol v1/i }).last();
+    // The pinned search plugin renders separate hitTitle and hitPath spans.
+    // Match the actual document title, not arbitrary matching excerpts or result order.
+    const suggestion = page.locator('[class*="suggestion"] [class*="hitTitle"]').filter({
+      hasText: /^P2P protocol v1$/,
+    });
+    await expect(suggestion).toHaveCount(1, { timeout: 25000 });
     await expect(suggestion).toBeVisible({ timeout: 25000 });
     await page.screenshot({ path: join(report, 'documentation-search-results.png') });
     await suggestion.click();
