@@ -1,0 +1,47 @@
+name: Sunny Warehouse / Normalize and verify
+on:
+  push:
+    branches: [refactor/sunny-warehouse-checks]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps/client
+      - name: Normalize changed source files
+        run: |
+          npx prettier --write engine game apps/client/src apps/client/tests apps/client/e2e
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          for (const path of execFileSync('git',['diff','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)) {
+            const content=readFileSync(path,'utf8');
+            for (let at=0;at<content.length;at+=3000) console.log('PP_FMT:'+JSON.stringify({path,at,content:content.slice(at,at+3000)}));
+          }
+          console.log('PP_FMT_END');
+          JS
+      - run: npm run verify
+      - name: New and existing browser tests
+        working-directory: apps/client
+        run: |
+          npx playwright install --with-deps chromium
+          PP_STANDALONE=1 npm run test:e2e
+          PP_LIVE_P2P=1 npm run test:e2e -- --grep 'two real P2P contexts'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sunny-warehouse-test-report
+          path: |
+            apps/client/test-results
+            apps/client/playwright-report
+          if-no-files-found: ignore
