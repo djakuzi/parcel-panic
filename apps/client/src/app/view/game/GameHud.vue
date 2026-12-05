@@ -7,39 +7,36 @@ const ui = useSessionUiStore();
   <section id="hud" class="hud" :hidden="!ui.hudVisible">
     <div class="metrics">
       <div class="metric">
-        <small>КВОТА / QUOTA</small><strong id="quota">{{ ui.hud.quota }}</strong>
+        <small>ЗАКАЗЫ</small><strong id="quota">{{ ui.hud.quota }}</strong>
         <div class="meter"><i id="quota-bar" :style="{ width: ui.hud.quotaWidth }"></i></div>
       </div>
-      <div class="metric">
-        <small>ЦЕЛОСТНОСТЬ</small><strong id="integrity">{{ ui.hud.integrity }}</strong>
-        <div class="meter">
-          <i id="integrity-bar" :style="{ width: ui.hud.integrityWidth }"></i>
-        </div>
-      </div>
       <div class="metric timer">
-        <small>ДО КОНЦА СМЕНЫ</small><strong id="time">{{ ui.hud.time }}</strong>
+        <small>ДО ЗАКРЫТИЯ</small><strong id="time">{{ ui.hud.time }}</strong>
       </div>
       <div class="metric">
-        <small>ОЧКИ / SCORE</small><strong id="score">{{ ui.hud.score }}</strong>
+        <small>ОЧКИ · {{ ui.hud.combo }}</small><strong id="score">{{ ui.hud.score }}</strong>
+      </div>
+      <div class="metric">
+        <small>СКЛАД</small><strong id="integrity">{{ ui.hud.integrity }}</strong>
+        <div class="meter"><i id="integrity-bar" :style="{ width: ui.hud.integrityWidth }"></i></div>
       </div>
     </div>
     <div class="terminal-key">
-      <span class="sol">■ SOL / A</span><span class="ion">■ ION / B</span
-      ><span class="void">■ VOID / C</span>
+      <span class="sol">■ A</span><span class="ion">■ B</span><span class="void">■ C</span>
+      <span>◆ Сканер слева</span><span>❄ Охладитель справа</span>
     </div>
-    <div id="notice" class="notice">{{ ui.hud.notice }}</div>
+    <div id="notice" class="notice" :key="ui.hud.notice">{{ ui.hud.notice }}</div>
     <div class="bottom">
-      <div class="energy">
-        <small
-          >ЗАРЯД ОПЕРАТОРА <span id="player-id">{{ ui.hud.playerId }}</span></small
-        >
+      <div class="energy" :class="{ guest: ui.role === 'guest' }">
+        <small>РОБОТ <span id="player-id">{{ ui.hud.playerId }}</span></small>
         <div class="meter"><i id="energy-bar" :style="{ width: ui.hud.energyWidth }"></i></div>
         <span id="held">{{ ui.hud.held }}</span>
+        <span v-if="ui.hud.partner">Напарник · {{ ui.hud.partner }}</span>
       </div>
-      <div class="event" id="event">{{ ui.hud.event }}</div>
+      <div class="event" id="event">{{ ui.hud.event }} · {{ ui.hud.task }}</div>
       <div class="shortcuts">
-        <kbd>WASD</kbd> ходьба <kbd>E</kbd> захват / отпускание <kbd>SPACE</kbd> рывок
-        <kbd>Q</kbd> стабилизация <kbd>ESC</kbd> меню
+        <kbd>WASD</kbd> движение <kbd>E</kbd> взять / отпустить <kbd>Q</kbd> бросок / охлаждение
+        <kbd>SPACE</kbd> рывок <kbd>ESC</kbd> пауза
       </div>
     </div>
   </section>

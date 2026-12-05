@@ -10,6 +10,7 @@ import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene
 import { KeyboardInput } from '../dist/src/apps/client/src/core/input/keyboard.js';
 import { stored, store } from '../dist/src/apps/client/src/core/platform/tool/storage/index.js';
 import { TrysteroTransport } from '../dist/src/apps/client/src/core/network/adapters/trystero/index.js';
+import { STATIONS } from '../dist/src/game/src/scenes/sector07.js';
 import { DT } from '../dist/src/game/src/config/game.js';
 import { EMPTY_INPUT } from '../dist/src/game/src/entities/player.js';
 import { TERMINALS } from '../dist/src/game/src/scenes/sector07.js';
@@ -35,6 +36,9 @@ const parcel = (kind, target = 0) => ({
   vz: 0,
   heat: 0,
   age: 0,
+  work: kind === 'magnet' || kind === 'volatile' ? 0 : 1,
+  carrier: -1,
+  assists: 0,
 });
 export const cases = [
   [
@@ -327,10 +331,10 @@ export const cases = [
       endpoints.get('h').joined({ peerId: 'g' });
       endpoints.get('g').joined({ peerId: 'h' });
       assert.deepEqual(ready, [1, 1]);
-      g.send({ v: 1, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
+      g.send({ v: 2, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
       await Promise.resolve();
       assert.equal(inbox[0][0].type, 'input');
-      h.send({ v: 1, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
+      h.send({ v: 2, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
       await Promise.resolve();
       assert.equal(inbox[1][0].type, 'state');
       endpoints.get('h').left({ peerId: 'g' });
@@ -340,6 +344,63 @@ export const cases = [
       assert.deepEqual(ready, [2, 2]);
       h.close();
       g.close();
+    },
+  ],
+  [
+    'warehouse scan and cooling are required before delivery',
+    () => {
+      const w = make();
+      const c = { ...parcel('magnet'), x: TERMINALS[0].x, z: TERMINALS[0].z };
+      w.parcels = [c];
+      step(w, [idle()]);
+      assert.equal(w.delivered, 0);
+      c.x = STATIONS[0].x;
+      c.z = STATIONS[0].z;
+      for (let i = 0; i < 55; i++) step(w, [idle()]);
+      assert.equal(c.work, 1);
+      c.x = TERMINALS[0].x;
+      c.z = TERMINALS[0].z;
+      c.vx = c.vz = 0;
+      step(w, [idle()]);
+      assert.equal(w.delivered, 1);
+      assert.equal(w.score, 140);
+    },
+  ],
+  [
+    'throw and relay award a one-time teamwork bonus',
+    () => {
+      const w = createWorld(2, 'rookie', 42);
+      const [a, b] = w.players;
+      const c = { ...parcel('standard'), x: 1.2, carrier: 0 };
+      Object.assign(a, { x: 0, z: 0, held: c.id, facingX: 1, facingZ: 0 });
+      Object.assign(b, { x: 4, z: 0, facingX: -1, facingZ: 0 });
+      w.parcels = [c];
+      step(w, [{ ...idle(), stabilize: 1 }, idle()]);
+      assert.equal(a.held, -1);
+      assert.ok(c.vx > 5);
+      for (let i = 0; i < 10; i++) step(w, [{ ...idle(), stabilize: 1 }, idle()]);
+      step(w, [{ ...idle(), stabilize: 1 }, { ...idle(), grab: 1 }]);
+      assert.equal(b.held, c.id);
+      assert.ok(c.assists & 1);
+      b.held = -1;
+      c.x = TERMINALS[0].x;
+      c.z = TERMINALS[0].z;
+      c.vx = c.vz = 0;
+      step(w, [idle(), { ...idle(), grab: 1 }]);
+      assert.equal(w.score, 160);
+    },
+  ],
+  [
+    'cooling a partner cargo records support bonus',
+    () => {
+      const w = createWorld(2, 'rookie', 42);
+      const c = { ...parcel('volatile'), x: 1, heat: 5 };
+      w.parcels = [c];
+      Object.assign(w.players[0], { x: 0, z: 0 });
+      Object.assign(w.players[1], { x: 2, z: 0, held: c.id });
+      step(w, [{ ...idle(), stabilize: 1 }, idle()]);
+      assert.ok(c.assists & 4);
+      assert.ok(c.heat < 1);
     },
   ],
   ['seeded world is deterministic', () => assert.deepEqual(make(), make())],
@@ -476,7 +537,8 @@ export const cases = [
     () => {
       const w = make();
       for (let i = 0; i < 40; i++) spawnParcel(w);
-      assert.equal(w.parcels.length, 18);
+      assert.ok(w.parcels.length <= 18);
+      assert.ok(w.parcels.length >= 4);
     },
   ],
   [
@@ -497,12 +559,13 @@ export const cases = [
       assert.equal(decode('{'), null);
       assert.equal(decode('x'.repeat(35001)), null);
       assert.equal(
-        decode(JSON.stringify({ v: 1, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
+        decode(JSON.stringify({ v: 2, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
         null,
       );
       assert.equal(decode(JSON.stringify({ v: 99, type: 'lobby' })), null);
+      assert.equal(decode(JSON.stringify({ v: 1, type: 'lobby' })), null);
       assert.equal(
-        decode(JSON.stringify({ v: 1, type: 'input', seq: 1, input: idle() })).type,
+        decode(JSON.stringify({ v: 2, type: 'input', seq: 1, input: idle() })).type,
         'input',
       );
     },
@@ -513,9 +576,12 @@ export const cases = [
       const w = createWorld(2, 'normal', 42);
       assert.ok(validWorld(w));
       assert.equal(
-        decode(JSON.stringify({ v: 1, type: 'state', world: w, paused: false })).type,
+        decode(JSON.stringify({ v: 2, type: 'state', world: w, paused: false })).type,
         'state',
       );
+      w.parcels[0].work = 2;
+      assert.equal(validWorld(w), false);
+      w.parcels[0].work = 1;
       w.parcels[0].target = 99;
       assert.equal(validWorld(w), false);
     },

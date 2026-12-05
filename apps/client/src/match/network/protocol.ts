@@ -2,14 +2,14 @@ import { DIFFICULTIES, EVENTS, KINDS } from '@parcel-panic/game';
 import type { PhysicsBody } from '@parcel-panic/engine';
 import type { Input } from '@parcel-panic/game';
 import type { World } from '@parcel-panic/game';
-export const VERSION = 1;
+export const VERSION = 2;
 export type Message =
-  | { v: 1; type: 'hello'; role: 'host' | 'guest'; token: string }
-  | { v: 1; type: 'input'; seq: number; input: Input }
-  | { v: 1; type: 'state'; world: World; paused: boolean }
-  | { v: 1; type: 'lobby' }
-  | { v: 1; type: 'reject' }
-  | { v: 1; type: 'ping' | 'pong'; at: number };
+  | { v: 2; type: 'hello'; role: 'host' | 'guest'; token: string }
+  | { v: 2; type: 'input'; seq: number; input: Input }
+  | { v: 2; type: 'state'; world: World; paused: boolean }
+  | { v: 2; type: 'lobby' }
+  | { v: 2; type: 'reject' }
+  | { v: 2; type: 'ping' | 'pong'; at: number };
 const obj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (n: unknown, min: number, max: number): n is number =>
@@ -61,7 +61,10 @@ export function validWorld(v: unknown): v is World {
         KINDS.includes(p.kind as never) &&
         int(p.target, 0, 2) &&
         num(p.heat, 0, 11) &&
-        num(p.age, 0, 130),
+        num(p.age, 0, 130) &&
+        num(p.work, 0, 1) &&
+        int(p.carrier, -1, 1) &&
+        int(p.assists, 0, 7),
     )
   )
     return false;

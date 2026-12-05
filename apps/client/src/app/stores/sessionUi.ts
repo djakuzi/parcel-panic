@@ -23,7 +23,10 @@ export const useSessionUiStore = defineStore('session-ui', () => {
     integrityWidth: '100%',
     energyWidth: '100%',
     playerId: '01',
-    held: 'МАНИПУЛЯТОР СВОБОДЕН',
+    held: 'E: захват · Q: импульс',
+    combo: '×1',
+    partner: '',
+    task: '0 на обработке',
     notice: '',
     event: 'СТАБИЛЬНАЯ ЗОНА',
   });

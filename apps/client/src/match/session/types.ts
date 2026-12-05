@@ -32,6 +32,9 @@ export interface HudSnapshot {
   energyWidth: string;
   playerId: string;
   held: string;
+  combo: string;
+  partner: string;
+  task: string;
   notice: string;
   event: string;
 }
