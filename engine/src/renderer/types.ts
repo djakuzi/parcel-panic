@@ -1,15 +1,14 @@
 export type Color = [number, number, number];
 export type BoxCommand = [
-  x: number,
-  y: number,
-  z: number,
-  width: number,
-  height: number,
-  depth: number,
-  color: Color,
-  yaw?: number,
+  x: number, y: number, z: number, width: number, height: number, depth: number,
+  color: Color, yaw?: number, bevel?: number,
 ];
+export type ShadowCommand = {x:number;z:number;radiusX:number;radiusZ:number;opacity:number};
+export type CameraCommand = {zoom:number;offsetX:number;offsetY:number};
 export type RenderScene = {
   boxes: readonly BoxCommand[];
   groundCount: number;
+  shadows?: readonly ShadowCommand[];
+  camera?: CameraCommand;
+  light?: number;
 };
