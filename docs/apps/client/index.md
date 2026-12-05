@@ -8,3 +8,5 @@ Vue/Pinia/Vue Router, Core и Match в apps/client. Game и Engine — отде�
 - [Тестирование](testing/index.md)
 - [Разворачивание](projectSetup/index.md)
 - [Симуляция](../../game/index.md)
+
+- [Генераторы](generators/index.md)

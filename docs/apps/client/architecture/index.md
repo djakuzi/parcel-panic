@@ -1,6 +1,7 @@
 # Архитектура клиента
 
 - [Обзор](sections/architecture.md)
+- [Технологический стек](sections/stack.md)
 - [App](sections/app-flow.md)
 - [Core](sections/core-flow.md)
 - [Match](sections/match-flow.md)
