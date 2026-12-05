@@ -51,7 +51,7 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 Исходники: https://github.com/djakuzi/parcel-panic. Клонирование: `git clone https://github.com/djakuzi/parcel-panic.git`.
 
-[CI/CD](https://github.com/djakuzi/parcel-panic/actions): отдельные workflows Client / Verify, Client / P2P, Documentation / Verify, AI / Verify для development и ручного запуска. В PR и main единый Pages / Verify and deploy вызывает все четыре проверки на одном revision, объединяет их артефакты и сохраняет pages-preview. Публикация возможна только из main после успешной сборки. Используются независимые lockfile и npm ci; исходники в CI не меняются. [Подробности CI/CD](docs/workflow/sections/deployment.md).
+[CI/CD](https://github.com/djakuzi/parcel-panic/actions): отдельные workflows Client / Verify, Client / P2P, Documentation / Verify, AI / Verify для development и ручного запуска. В PR и main единый Pages / Verify and deploy вызывает все четыре проверки на одном revision, объединяет их артефакты и сохраняет pages-preview. Публикация возможна только из main после успешной сборки и браузерного smoke объединённого артефакта. Используются независимые lockfile и npm ci; исходники в CI не меняются. [Подробности CI/CD](docs/workflow/sections/deployment.md).
 
 Игра опубликована: https://djakuzi.github.io/parcel-panic/. GitHub Pages успешно настроен, run 47518088883 завершил verify, live-p2p и deploy. Лицензия публичного проекта должна быть выбрана владельцем.
 

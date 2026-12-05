@@ -25,4 +25,6 @@ App 6.2: подготовлены Vue-компоненты, Pinia и memory rout
 
 Этап 9: локальный плагин parcel-panic-client, 8 специализированных skills, манифесты Claude Code/Codex, настройки приложения и независимая проверка метаданных/ссылок. Реальная установка в coding agents не проверена. AI 47531679637, документация 47531679576 и клиент 47531679588 успешно прошли CI, включая live P2P.
 
-Этап 10: разделены независимые reusable workflows, общий Pages pipeline вызывает проверки на одном revision и объединяет client-dist и documentation-preview без перезаписи файлов. Добавлены Dependabot, CODEOWNERS, PR template и 4 теста сборщика Pages. PR CI новой схемы ожидается; публикация ещё не выполнялась. Правила защиты веток не изменены.
+Этап 10: разделены независимые reusable workflows, общий Pages pipeline вызывает проверки на одном revision и объединяет client-dist и documentation-preview без перезаписи файлов. Добавлены Dependabot, CODEOWNERS, PR template и 4 теста сборщика Pages. PR CI 47532459907 успешно завершил все четыре проверки и Assemble Pages; публикация пропущена для PR. Правила защиты веток не изменены.
+
+Этап 11: добавлен Production browser smoke фактического pages-preview на /parcel-panic/. Четыре сценария: solo с паузой и возобновлением, навигация Docusaurus и Mermaid после reload, локальный поиск с переходом на результат, автономный file:// без HTTP(S). Скриншоты сохраняются в pages-smoke-report. Deploy теперь зависит от smoke. CI нового изменения ожидается. Реальные устройства, разные NAT, reconnect/loss, GPU и баланс не подтверждены этим тестом.

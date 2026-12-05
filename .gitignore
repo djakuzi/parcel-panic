@@ -6,3 +6,4 @@ test-results/
 *.log
 .pages-input/
 .pages-output/
+.pages-smoke/

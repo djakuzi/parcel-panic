@@ -10,7 +10,7 @@
 | Client / P2P | отдельный Chromium live P2P между независимыми контекстами |
 | Documentation / Verify | npm ci, typecheck, Docusaurus build, site tests; documentation-preview |
 | AI / Verify | Node test без npm, манифесты и ссылки skills |
-| Pages / Verify and deploy | полный gate PR/main, сборка pages-preview, публикация только main |
+| Pages / Verify and deploy | полный gate PR/main, сборка pages-preview, браузерный smoke, публикация только main |
 
 Первые четыре workflow поддерживают workflow_call, ручной запуск и push в development с фильтрами путей. PR и push в main запускают оркестратор без фильтров путей: так все проверки доступны и при изменении только docs. Ручной запуск Pages из рабочей ветки создаёт preview, а не публикацию. Прямые workflow не дублируют автоматический запуск для PR/main.
 
@@ -31,7 +31,7 @@
     └── ...
 ```
 
-После четырёх успешных проверок Assemble Pages скачивает client-dist и documentation-preview того же запуска. Скрипт .github/scripts/assemble-pages.mjs проверяет входные файлы, base URL Docusaurus, поисковый индекс, отсутствие коллизий, пересечений и символических ссылок, затем формирует отдельный каталог. Прогоняет .github/tests/pages.test.mjs. Артефакт pages-preview сохраняется на 7 дней. В main также формируется официальный Pages artifact; job Deploy GitHub Pages запускается только после Assemble Pages, не в PR. Права публикации ограничены deploy job. Отдельный деплой Docusaurus запрещён.
+После четырёх успешных проверок Assemble Pages скачивает client-dist и documentation-preview того же запуска. Скрипт .github/scripts/assemble-pages.mjs проверяет входные файлы, base URL Docusaurus, поисковый индекс, отсутствие коллизий, пересечений и символических ссылок, затем формирует отдельный каталог. Прогоняет .github/tests/pages.test.mjs. Артефакт pages-preview сохраняется на 7 дней. В main также формируется официальный Pages artifact; Production browser smoke скачивает готовый pages-preview того же запуска, обслуживает его по /parcel-panic/ и проверяет игру, документацию, локальный поиск, Mermaid и автономный HTML в Chromium. Скриншоты сохраняются в pages-smoke-report. Job Deploy GitHub Pages запускается только после успешного Production browser smoke, не в PR. Права публикации ограничены deploy job. Отдельный деплой Docusaurus запрещён.
 
 Vite base — `./`, Vue Router memory history, приглашения `#room=...`. Docusaurus base — `/parcel-panic/docs/`. Адреса: игра https://djakuzi.github.io/parcel-panic/, документация https://djakuzi.github.io/parcel-panic/docs/ после публикации.
 
@@ -42,7 +42,7 @@ node --test .github/tests/pages.test.mjs
 node .github/scripts/assemble-pages.mjs apps/client/dist apps/documentation/build .pages-output
 ```
 
-Каталог output не должен существовать. Для просмотра с правильным base URL статический сервер должен обслуживать его по /parcel-panic/. Не коммитьте входные и выходные артефакты.
+Каталог output не должен существовать. Для просмотра с правильным base URL статический сервер должен обслуживать его по /parcel-panic/. Для автоматического браузерного smoke (после установки зависимостей клиента и Chromium): `node .github/scripts/smoke-pages.mjs .pages-output .pages-smoke`. Не коммитьте входные и выходные артефакты.
 
 ## Управление репозиторием
 
