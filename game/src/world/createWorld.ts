@@ -38,9 +38,9 @@ export function createWorld(
     combo: 0,
     comboTime: 0,
     status: 'running',
-    notice: 'Смена началась. Сортируйте грузы!',
+    notice: 'Sunny Warehouse! Сканируйте, охлаждайте, доставляйте!',
     noticeTime: 4,
   };
-  for (let i = 0; i < 4; i++) spawnParcel(w, i === 0 ? 'standard' : i === 1 ? 'heavy' : undefined);
+  for (let i = 0; i < 4; i++) spawnParcel(w, i === 0 ? 'standard' : i === 1 ? 'heavy' : i === 2 ? 'magnet' : 'volatile');
   return w;
 }

@@ -22,13 +22,19 @@ export function resolveDeliveries(w: World) {
     }
     const terminal = TERMINALS.findIndex((t) => dist(t, c) < 1.35);
     if (terminal >= 0 && !w.players.some((p) => p.held === c.id) && Math.hypot(c.vx, c.vz) < 2.5) {
+      if (terminal === c.target && c.work < 1) {
+        notice(w, c.kind === 'magnet' ? 'Сначала сканер слева!' : 'Сначала охладитель справа!');
+        continue;
+      }
       remove.add(c.id);
       if (terminal === c.target) {
         w.delivered++;
         w.combo++;
         w.comboTime = 12;
         w.score += 100 + Math.min(w.combo - 1, 5) * 25 + (c.kind === 'heavy' ? 50 : 0);
-        notice(w, `Доставка принята ×${w.combo}`);
+        const bonus = (c.assists & 1 ? 60 : 0) + (c.assists & 2 ? 100 : 0) + (c.assists & 4 ? 80 : 0) + (c.kind === 'magnet' || c.kind === 'volatile' ? 40 : 0);
+        w.score += bonus;
+        notice(w, bonus ? `Отличная работа! ×${w.combo} +${bonus} бонус` : `Доставка! ×${w.combo}`);
       } else {
         w.integrity -= 12;
         w.combo = 0;

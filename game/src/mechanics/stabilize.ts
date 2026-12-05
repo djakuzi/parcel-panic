@@ -4,17 +4,27 @@ import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
 export function applyStabilize(w: World, p: Player, input: Input) {
-  if (input.stabilize !== p.stabilize) {
-    p.stabilize = input.stabilize;
-    if (p.energy >= 20) {
-      p.energy -= 20;
-      for (const c of w.parcels)
-        if (dist(p, c) < 3.2) {
-          c.heat = Math.max(0, c.heat - 6);
-          c.vx *= 0.2;
-          c.vz *= 0.2;
-        }
-      notice(w, 'Стабилизирующий импульс');
-    }
+  if (input.stabilize === p.stabilize) return;
+  p.stabilize = input.stabilize;
+  if (p.energy < 20) return;
+  p.energy -= 20;
+  const held = w.parcels.find((c) => c.id === p.held);
+  if (held && held.kind !== 'heavy' && held.kind !== 'volatile') {
+    p.held = -1;
+    held.vx = p.facingX * 11 + p.vx * 0.2;
+    held.vz = p.facingZ * 11 + p.vz * 0.2;
+    notice(w, 'Бросок! Ловите груз клавишей E');
+    return;
   }
+  for (const c of w.parcels) {
+    if (dist(p, c) >= 3.2) continue;
+    if (c.kind === 'volatile' && c.heat >= 2 && w.players.some((other) => other !== p && other.held === c.id)) {
+      if (!(c.assists & 4)) notice(w, 'Поддержка напарника! +80 при доставке');
+      c.assists |= 4;
+    }
+    c.heat = Math.max(0, c.heat - 6);
+    c.vx *= 0.2;
+    c.vz *= 0.2;
+  }
+  if (!w.parcels.some((c) => c.kind === 'volatile' && (c.assists & 4) && dist(p, c) < 3.2)) notice(w, 'Стабилизирующий импульс');
 }

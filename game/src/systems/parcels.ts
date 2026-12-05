@@ -6,14 +6,25 @@ import type { World } from '../world/types.js';
 export function updateParcels(w: World, dt: number) {
   for (const c of w.parcels) {
     c.age += dt;
+    for (const p of w.players) if (p.held === c.id && dist(p, c) > 4) p.held = -1;
     const holders = w.players.filter((p) => p.held === c.id);
-    for (const p of holders) {
-      const dx = p.x + p.facingX * 0.85 - c.x,
-        dz = p.z + p.facingZ * 0.85 - c.z;
-      const k = 19 / mass(c);
-      c.vx += dx * k * dt;
-      c.vz += dz * k * dt;
-      if (dist(p, c) > 4) p.held = -1;
+    if (holders.length === 2 && !(c.assists & 2)) {
+      c.assists |= 2;
+    }
+    if (holders.length) {
+      let x = 0, z = 0, vx = 0, vz = 0;
+      const reach = radius(c) + 0.65;
+      for (const p of holders) {
+        x += p.x + p.facingX * reach;
+        z += p.z + p.facingZ * reach;
+        vx += p.vx;
+        vz += p.vz;
+      }
+      const n = holders.length, gain = n === 2 ? 42 : 32 / Math.sqrt(mass(c));
+      c.vx += ((x / n - c.x) * gain + (vx / n - c.vx) * 9) * dt;
+      c.vz += ((z / n - c.z) * gain + (vz / n - c.vz) * 9) * dt;
+    } else if (c.z > 5.0 && c.z < 6.8) {
+      c.vz -= 3.2 * dt;
     }
     if (c.kind === 'volatile') c.heat = Math.max(0, c.heat + dt * (holders.length ? 1.25 : -0.25));
     if (w.event === 'wind') {
@@ -30,7 +41,7 @@ export function updateParcels(w: World, dt: number) {
           other.vz += ((c.z - other.z) / d) * f;
         }
       }
-    const drag = Math.exp(-dt * (holders.length ? 4.5 : c.kind === 'slippery' ? 0.65 : 2.4));
+    const drag = Math.exp(-dt * (holders.length ? 0.8 : c.kind === 'slippery' ? 0.65 : 2.4));
     c.vx *= drag;
     c.vz *= drag;
     const speed = Math.hypot(c.vx, c.vz);

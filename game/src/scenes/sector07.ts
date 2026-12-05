@@ -1,6 +1,10 @@
 export const BOUNDS = { x: 11, z: 7.5 };
 export const TERMINALS = [
-  { x: -8.5, z: -5.2, name: 'SOL / A', color: '#ffbb59' },
-  { x: 0, z: -5.2, name: 'ION / B', color: '#63e3d5' },
-  { x: 8.5, z: -5.2, name: 'VOID / C', color: '#ed87aa' },
+  { x: -8.5, z: -5.2, name: 'SOL / A', color: '#ed9a35' },
+  { x: 0, z: -5.2, name: 'ION / B', color: '#20b7ba' },
+  { x: 8.5, z: -5.2, name: 'VOID / C', color: '#9575e6' },
+] as const;
+export const STATIONS = [
+  { x: -6, z: 0.7, radius: 1.65, kind: 'magnet', color: '#9677df', name: 'Сканер' },
+  { x: 6, z: 0.7, radius: 1.65, kind: 'volatile', color: '#5bc8ed', name: 'Охладитель' },
 ] as const;

@@ -1,20 +1,29 @@
 import { dist } from '@parcel-panic/engine';
 import type { Player, Input } from '../entities/player.js';
+import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
 export function applyGrab(w: World, p: Player, input: Input) {
-  if (input.grab !== p.grab) {
-    p.grab = input.grab;
-    if (p.held >= 0) p.held = -1;
-    else {
-      let best = 2.1;
-      for (const c of w.parcels) {
-        const d = dist(p, c);
-        if (d < best && (c.kind === 'heavy' || !w.players.some((other) => other.held === c.id))) {
-          best = d;
-          p.held = c.id;
-        }
-      }
+  if (input.grab === p.grab) return;
+  p.grab = input.grab;
+  if (p.held >= 0) {
+    p.held = -1;
+    return;
+  }
+  let best = 2.1;
+  const index = w.players.indexOf(p);
+  for (const c of w.parcels) {
+    const d = dist(p, c);
+    if (d < best && (c.kind === 'heavy' || !w.players.some((other) => other.held === c.id))) {
+      best = d;
+      p.held = c.id;
     }
   }
+  const c = w.parcels.find((item) => item.id === p.held);
+  if (!c) return;
+  if (c.carrier >= 0 && c.carrier !== index && !(c.assists & 1)) {
+    c.assists |= 1;
+    notice(w, 'Эстафета! +60 при доставке');
+  }
+  c.carrier = index;
 }

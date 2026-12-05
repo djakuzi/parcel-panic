@@ -4,11 +4,14 @@ import type { World } from '../world/types.js';
 
 export function spawnParcel(w: World, kind?: Kind) {
   if (w.parcels.length >= MAX_PARCELS) return;
-  const x = (random(w) - 0.5) * 16,
-    z = 4.4 + random(w) * 1.8;
+  const offset = Math.floor(random(w) * 8);
+  const lane = Array.from({ length: 8 }, (_, i) => -8.75 + ((i + offset) % 8) * 2.5).find((x) => w.parcels.every((c) => Math.hypot(c.x - x, c.z - 5.7) > 1.65));
+  if (lane === undefined) return;
+  const x = lane, z = 5.7;
+  const cargoKind = kind ?? KINDS[Math.floor(random(w) * KINDS.length)];
   w.parcels.push({
     id: w.nextId++,
-    kind: kind ?? KINDS[Math.floor(random(w) * KINDS.length)],
+    kind: cargoKind,
     target: Math.floor(random(w) * 3),
     x,
     z,
@@ -16,6 +19,9 @@ export function spawnParcel(w: World, kind?: Kind) {
     vz: 0,
     heat: 0,
     age: 0,
+    work: cargoKind === 'magnet' || cargoKind === 'volatile' ? 0 : 1,
+    carrier: -1,
+    assists: 0,
   });
 }
 
