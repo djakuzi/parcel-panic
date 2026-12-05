@@ -12,7 +12,7 @@ const actions = useSessionActions();
   <AppPanel>
     <p class="eyebrow">Назначение смены</p>
     <h2>Один оператор</h2>
-    <p>Доставляйте грузы в терминалы их цвета. Не дайте станции развалиться.</p>
+    <p>Сканируйте запечатанные грузы, охлаждайте опасные и отправляйте посылки. Все задачи доступны без напарника.</p>
     <DifficultySelect v-model="ui.difficulty" />
     <div class="actions">
       <AppButton id="start" tag="120 SEC" kind="primary" @click="actions.startSolo"

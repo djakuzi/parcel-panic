@@ -50,7 +50,7 @@ export class Renderer {
     this.aspect = gl.getUniformLocation(p, 'uAspect')!;
     this.scale = gl.getUniformLocation(p, 'uScale')!;
     gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(0.025, 0.045, 0.07, 1);
+    gl.clearColor(0.73, 0.86, 0.88, 1);
   }
   private box(x: number, y: number, z: number, w: number, h: number, d: number, color: Color) {
     const X = w / 2,
@@ -67,11 +67,11 @@ export class Renderer {
       [-X, Y, Z],
     ];
     const faces = [
-      [0, 1, 2, 3, 0.53],
-      [4, 5, 6, 7, 0.83],
-      [0, 4, 7, 3, 0.62],
+      [0, 1, 2, 3, 0.72],
+      [4, 5, 6, 7, 0.9],
+      [0, 4, 7, 3, 0.77],
       [1, 5, 6, 2, 0.95],
-      [3, 2, 6, 7, 1.15],
+      [3, 2, 6, 7, 1.06],
       [0, 1, 5, 4, 0.4],
     ];
     for (const [a, b, c, e, shade] of faces)
@@ -114,7 +114,7 @@ export class Renderer {
   private drawSoftware(W: number, H: number) {
     const ctx = this.ctx!;
     const k = Math.min(0.084, W / H / 17.5) * this.zoom;
-    ctx.fillStyle = '#060b12';
+    ctx.fillStyle = '#badcE0';
     ctx.fillRect(0, 0, W, H);
     const boxes: { depth: number; start: number }[] = [];
     const boxSize = 216;

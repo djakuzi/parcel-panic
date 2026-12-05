@@ -9,19 +9,15 @@ const actions = useSessionActions();
 
 <template>
   <AppPanel home>
-    <p class="eyebrow">Служба аномальной логистики / 07</p>
-    <h1>Parcel<br /><em>Panic</em></h1>
-    <p>Неправильные посылки. Правильные адреса. Две минуты до закрытия смены.</p>
+    <div class="menu-kicker">SUNNY WAREHOUSE · СМЕНА 01</div>
+    <h1>Parcel<br /><em>Panic!</em></h1>
+    <p>Два робота, один склад и слишком много странных посылок. Сканируйте, передавайте и доставляйте заказы до конца смены.</p>
     <div class="actions">
-      <AppButton id="solo" tag="01 / SOLO" kind="primary" @click="actions.soloMenu"
-        >Одиночная смена</AppButton
-      >
-      <AppButton id="multi" tag="02 / P2P" @click="actions.multiMenu">Кооператив</AppButton>
-      <AppButton id="help" tag="03 / MANUAL" @click="actions.showHelp">Инструктаж</AppButton>
-      <AppButton id="settings" tag="04 / CONFIG" kind="secondary" @click="actions.showSettings"
-        >Настройки</AppButton
-      >
+      <AppButton id="multi" tag="2 ИГРОКА" kind="primary" @click="actions.multiMenu">Играть вдвоём</AppButton>
+      <AppButton id="solo" tag="1 ИГРОК" @click="actions.soloMenu">Одиночная игра</AppButton>
+      <AppButton id="help" tag="КАК ИГРАТЬ" @click="actions.showHelp">Обучение</AppButton>
+      <AppButton id="settings" kind="secondary" @click="actions.showSettings">Настройки</AppButton>
     </div>
-    <p class="hint">Личный рекорд: {{ preferences.best }} очков · управление с клавиатуры</p>
+    <p class="hint">Рекорд: {{ preferences.best }} очков · браузерная игра</p>
   </AppPanel>
 </template>

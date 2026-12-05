@@ -505,6 +505,7 @@ export const cases = [
         null,
       );
       assert.equal(decode(JSON.stringify({ v: 99, type: 'lobby' })), null);
+      assert.equal(decode(JSON.stringify({ v: 1, type: 'lobby' })), null);
       assert.equal(
         decode(JSON.stringify({ v: 2, type: 'input', seq: 1, input: idle() })).type,
         'input',
@@ -520,6 +521,9 @@ export const cases = [
         decode(JSON.stringify({ v: 2, type: 'state', world: w, paused: false })).type,
         'state',
       );
+      w.parcels[0].flight = 999;
+      assert.equal(validWorld(w), false);
+      w.parcels[0].flight = 0;
       w.parcels[0].target = 99;
       assert.equal(validWorld(w), false);
     },

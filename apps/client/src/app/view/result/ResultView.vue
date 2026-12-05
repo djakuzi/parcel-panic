@@ -12,7 +12,8 @@ const actions = useSessionActions();
 <template>
   <AppPanel v-if="ui.result">
     <p class="eyebrow">{{ ui.result.won ? 'SHIFT COMPLETE' : 'SHIFT FAILED' }}</p>
-    <h2>{{ ui.result.won ? 'Смена выполнена' : 'Станция не справилась' }}</h2>
+    <div class="medal-stars" aria-label="Оценка смены">{{ ui.result.won ? (ui.result.integrity >= 80 ? '★★★' : '★★☆') : '☆☆☆' }}</div>
+    <h2>{{ ui.result.won ? 'Заказы отправлены!' : 'Новая смена — новый шанс' }}</h2>
     <div class="statline">
       <span>{{ ui.result.delivered }}/{{ ui.result.quota }} грузов</span>
       <span>{{ ui.result.score }} очков</span>

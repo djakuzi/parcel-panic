@@ -90,3 +90,13 @@ test('Vue overlays return to the paused match', async ({ page }) => {
   await page.locator('#resume').click();
   await expect(page.locator('#resume')).not.toBeVisible();
 });
+
+test('sunny warehouse exposes new work objectives and contextual controls', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('SUNNY WAREHOUSE · СМЕНА 01')).toBeVisible();
+  await page.locator('#solo').click();
+  await page.locator('#start').click();
+  await expect(page.locator('#event')).toContainText('Сканер:');
+  await expect(page.locator('.shortcuts')).toContainText('рывок / пас');
+  await expect(page.locator('#arena')).toBeVisible();
+});

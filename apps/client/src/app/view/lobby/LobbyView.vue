@@ -11,7 +11,12 @@ const actions = useSessionActions();
 <template>
   <AppPanel>
     <p class="eyebrow">{{ ui.role === 'host' ? 'HOST' : 'GUEST' }} / P2P</p>
-    <h2>Шлюз связи</h2>
+    <h2>Собираем команду</h2>
+    <div class="crew">
+      <div class="crew-card"><div class="robot-face"><i></i><i></i></div><span>Робот 01 · хост</span><small>Готов к смене</small></div>
+      <div class="crew-card guest"><div class="robot-face"><i></i><i></i></div><span>Робот 02 · напарник</span><small>{{ ui.connected ? 'Подключён' : 'Ждём подключения' }}</small></div>
+    </div>
+    <p class="hint">Sunny Warehouse · совместная переноска, сканирование и пасы</p>
     <div class="code">{{ ui.roomCode }}</div>
     <p id="room-info">{{ ui.roomInfo }}</p>
     <div id="err" class="err">{{ ui.error }}</div>
