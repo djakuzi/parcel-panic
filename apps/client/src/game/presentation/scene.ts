@@ -1,7 +1,7 @@
 import { TERMINALS } from '../scenes/sector07.js';
 import type { World } from '../world/types.js';
 import type { Parcel } from '../entities/parcel.js';
-import type { BoxCommand, Color, RenderScene } from '../../engine/renderer/types.js';
+import type { BoxCommand, Color, RenderScene } from '../../engine/index.js';
 
 const rgb = (h: string): Color => [
   parseInt(h.slice(1, 3), 16) / 255,

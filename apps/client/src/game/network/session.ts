@@ -4,8 +4,7 @@ import {
   NETWORK_CHANNEL,
 } from '../../config/configs/network.js';
 import { decode, type Message } from './protocol.js';
-import { TrysteroTransport } from '../../core/network/adapters/trystero/index.js';
-import type { Join, Transport } from '../../core/network/types.js';
+import { TrysteroTransport, type Join, type Transport } from '../../core/index.js';
 export const roomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) =>
     x.toString(16).padStart(2, '0'),

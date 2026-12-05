@@ -1,4 +1,4 @@
-import { dist } from '../../engine/physics/collision.js';
+import { dist } from '../../engine/index.js';
 import type { Player, Input } from '../entities/player.js';
 import type { World } from '../world/types.js';
 

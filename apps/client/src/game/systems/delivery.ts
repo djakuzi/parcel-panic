@@ -1,4 +1,4 @@
-import { dist } from '../../engine/physics/collision.js';
+import { dist } from '../../engine/index.js';
 import { TERMINALS } from '../scenes/sector07.js';
 import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';

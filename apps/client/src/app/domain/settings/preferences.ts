@@ -1,5 +1,3 @@
-import { stored } from '../../../core/platform/tool/storage/index.js';
-
 export type Settings = { quality: number; sound: boolean };
 
 export function normalizeSettings(value: unknown): Settings {
@@ -11,13 +9,4 @@ export function normalizeSettings(value: unknown): Settings {
         : 1.5,
     sound: typeof candidate.sound === 'boolean' ? candidate.sound : true,
   };
-}
-
-export function loadSettings(): Settings {
-  return normalizeSettings(stored<unknown>('pp-settings', null));
-}
-
-export function loadBest(): number {
-  const best = stored('pp-best', 0);
-  return Number.isFinite(best) ? best : 0;
 }

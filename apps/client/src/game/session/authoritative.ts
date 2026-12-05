@@ -1,5 +1,5 @@
 import { REMOTE_INPUT_TIMEOUT } from '../../config/configs/network.js';
-import type { FixedStep } from '../../engine/loop/fixedStep.js';
+import type { FixedStep } from '../../engine/index.js';
 import type { Input, Player } from '../entities/player.js';
 import { step } from '../world/step.js';
 import type { World } from '../world/types.js';

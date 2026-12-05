@@ -1,5 +1,5 @@
 import type { Kind } from '../../config/configs/game.js';
-import type { PhysicsBody } from '../../engine/physics/body.js';
+import type { PhysicsBody } from '../../engine/index.js';
 
 export type Parcel = PhysicsBody & {
   id: number;

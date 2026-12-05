@@ -1,5 +1,4 @@
-import { integrate } from '../../engine/physics/body.js';
-import { bound } from '../../engine/physics/collision.js';
+import { integrate, bound } from '../../engine/index.js';
 import { EMPTY_INPUT, type Input } from '../entities/player.js';
 import { applyGrab } from '../mechanics/grab.js';
 import { applyDash } from '../mechanics/dash.js';

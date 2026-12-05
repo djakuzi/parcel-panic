@@ -1,4 +1,4 @@
-import { blendBody } from '../../engine/interpolation/blendBody.js';
+import { blendBody } from '../../engine/index.js';
 import type { World } from '../world/types.js';
 
 export function interpolate(a: World, b: World, t: number): World {
