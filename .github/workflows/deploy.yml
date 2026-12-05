@@ -14,12 +14,16 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -41,8 +45,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
       - name: Commit initial formatting and dependency lock
         if: steps.dependencies.outputs.bootstrap == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
@@ -53,6 +55,11 @@ jobs:
             git commit -m 'chore: normalize source and lock dependencies'
             git push origin HEAD:main
           fi
+      - name: Record verified source revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
@@ -68,10 +75,13 @@ jobs:
   live-p2p:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.source_sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -92,7 +102,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [verify, live-p2p]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write

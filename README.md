@@ -46,25 +46,10 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 ## Публикация
 
-Создайте пустой публичный репозиторий `parcel-panic` в аккаунте GitHub. В распакованном исходном проекте выполните:
+Исходники: https://github.com/djakuzi/parcel-panic. Клонирование: `git clone https://github.com/djakuzi/parcel-panic.git`.
 
-```sh
-npm install
-npm run format
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npx playwright install chromium
-npm run test:e2e
-# Если использован архив без .git:
-# git init -b main
-git add .
-git commit -m 'chore: normalize formatting and lock dependencies'
-git remote add origin https://github.com/djakuzi/parcel-panic.git
-git push -u origin main
-```
+[CI/CD](https://github.com/djakuzi/parcel-panic/actions) запускается на push в main, PR и вручную. При первом запуске CI создаёт lockfile и нормализует исходники; следующие запуски используют npm ci и строгую проверку форматирования. Отдельный обязательный job проверяет реальный P2P между независимыми контекстами. Деплой только после verify и live-p2p.
 
-В Settings → Pages → Build and deployment выберите GitHub Actions. Запустите workflow Verify and publish. Ожидаемый адрес (ещё не опубликован): `https://djakuzi.github.io/parcel-panic/`. Публичная публикация исходников требует собственного решения о лицензии; внешних моделей/текстур нет.
+Для первой публикации владелец включает [Settings → Pages → Source: GitHub Actions](https://github.com/djakuzi/parcel-panic/settings/pages), если это ещё не сделано. Ожидаемый адрес: https://djakuzi.github.io/parcel-panic/; статус проверяется по Actions. До подтверждения успешного deploy игра не считается опубликованной. Лицензия публичного проекта должна быть выбрана владельцем.
 
 Подробнее: [состояние](docs/PROJECT_STATE.md), [ограничения](docs/KNOWN_ISSUES.md), [архитектура](docs/ARCHITECTURE.md), [правила для агентов](AGENTS.md).
