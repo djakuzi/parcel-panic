@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { integrate } from '../dist/src/engine/physics/body.js';
+import { bound, collide } from '../dist/src/engine/physics/collision.js';
+import { blendBody } from '../dist/src/engine/interpolation/blendBody.js';
+import { FixedStep } from '../dist/src/engine/loop/fixedStep.js';
+import { buildScene } from '../dist/src/game/presentation/scene.js';
 import { KeyboardInput } from '../dist/src/core/input/keyboard.js';
 import { stored, store } from '../dist/src/core/platform/tool/storage/index.js';
 import { TrysteroTransport } from '../dist/src/core/network/adapters/trystero/index.js';
@@ -27,6 +32,65 @@ const parcel = (kind, target = 0) => ({
   age: 0,
 });
 export const cases = [
+  [
+    'engine fixed step accumulates time, caps updates and resets',
+    () => {
+      const loop = new FixedStep(0.125, 2);
+      let count = 0;
+      const update = () => count++;
+      loop.advance(0.0625, update);
+      assert.equal(count, 0);
+      loop.advance(0.0625, update);
+      assert.equal(count, 1);
+      loop.advance(0.5, update);
+      assert.equal(count, 3);
+      loop.advance(0, update);
+      assert.equal(count, 5);
+      loop.advance(0.0625, update);
+      loop.reset();
+      loop.advance(0.0625, update);
+      assert.equal(count, 5);
+    },
+  ],
+  [
+    'engine physics integrates, bounds and resolves collisions without game types',
+    () => {
+      const a = { x: 0, z: 0, vx: 2, vz: 0 };
+      integrate(a, 0.5);
+      assert.equal(a.x, 1);
+      bound(a, 0.5, { x: 1, z: 1 });
+      assert.equal(a.x, 0.5);
+      assert.equal(a.vx, -0.7);
+      const b = { x: 1, z: 0, vx: -1, vz: 0 };
+      collide(a, b, 0.5, 0.5, 1, 1);
+      assert.equal(b.x - a.x, 1);
+      assert.ok(a.vx < b.vx);
+    },
+  ],
+  [
+    'engine interpolation preserves current properties without mutating snapshots',
+    () => {
+      const a = { x: 0, z: 2, vx: 1, vz: 0, extra: 0 };
+      const b = { x: 4, z: 0, vx: 3, vz: 2, extra: 1 };
+      assert.deepEqual(blendBody(a, b, 0.5), { ...b, x: 2, z: 1 });
+      assert.equal(a.x, 0);
+      assert.equal(b.x, 4);
+      assert.equal(blendBody(undefined, b, 0.5), b);
+    },
+  ],
+  [
+    'game presentation produces deterministic neutral box commands',
+    () => {
+      const w = make();
+      const before = structuredClone(w);
+      const scene = buildScene(w, 0);
+      assert.deepEqual(buildScene(w, 0), scene);
+      assert.deepEqual(w, before);
+      assert.ok(scene.groundCount > 0 && scene.groundCount < scene.boxes.length);
+      assert.ok(scene.boxes.every((box) => box.length === 7 && box[6].length === 3));
+      assert.ok(buildScene(null, 0).boxes.length > 0);
+    },
+  ],
   [
     'core keyboard clears on blur, visibility, keyup and dispose',
     () => {

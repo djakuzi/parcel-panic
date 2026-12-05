@@ -1,8 +1,12 @@
+import { integrate, type PhysicsBody } from './engine/physics/body.js';
+import { bound, collide, dist } from './engine/physics/collision.js';
+import { blendBody } from './engine/interpolation/blendBody.js';
+
 export type Kind = 'standard' | 'heavy' | 'magnet' | 'volatile' | 'slippery';
 export type Difficulty = 'rookie' | 'normal' | 'chaos';
 export type EventKind = 'calm' | 'wind' | 'blackout' | 'surge';
 export type Input = { x: number; z: number; grab: number; dash: number; stabilize: number };
-export type Body = { x: number; z: number; vx: number; vz: number };
+export type Body = PhysicsBody;
 export type Player = Body & {
   held: number;
   energy: number;
@@ -47,8 +51,6 @@ export const EVENTS: EventKind[] = ['calm', 'wind', 'blackout', 'surge'];
 export const DIFFICULTIES: Difficulty[] = ['rookie', 'normal', 'chaos'];
 export const EMPTY_INPUT: Input = { x: 0, z: 0, grab: 0, dash: 0, stabilize: 0 };
 export const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
-const dist = (a: Body | { x: number; z: number }, b: Body | { x: number; z: number }) =>
-  Math.hypot(a.x - b.x, a.z - b.z);
 const mass = (p: Parcel) => (p.kind === 'heavy' ? 3.4 : p.kind === 'magnet' ? 1.6 : 1);
 const radius = (p: Parcel) => (p.kind === 'heavy' ? 0.75 : 0.52);
 const notice = (w: World, message: string) => {
@@ -116,46 +118,6 @@ export function spawnParcel(w: World, kind?: Kind) {
     heat: 0,
     age: 0,
   });
-}
-function bound(b: Body, r: number) {
-  for (const key of ['x', 'z'] as const) {
-    const v = key === 'x' ? 'vx' : 'vz';
-    const limit = BOUNDS[key] - r;
-    if (Math.abs(b[key]) > limit) {
-      b[key] = Math.sign(b[key]) * limit;
-      b[v] *= -0.35;
-    }
-  }
-}
-function collide(a: Body, b: Body, ra: number, rb: number, ma: number, mb: number) {
-  let dx = b.x - a.x,
-    dz = b.z - a.z,
-    d = Math.hypot(dx, dz);
-  const min = ra + rb;
-  if (d >= min) return;
-  if (d < 0.0001) {
-    dx = 1;
-    dz = 0;
-    d = 0.0001;
-  }
-  const nx = dx / d,
-    nz = dz / d,
-    ia = 1 / ma,
-    ib = 1 / mb,
-    sum = ia + ib;
-  const overlap = min - d;
-  a.x -= (nx * overlap * ia) / sum;
-  a.z -= (nz * overlap * ia) / sum;
-  b.x += (nx * overlap * ib) / sum;
-  b.z += (nz * overlap * ib) / sum;
-  const closing = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
-  if (closing < 0) {
-    const j = (-1.25 * closing) / sum;
-    a.vx -= j * nx * ia;
-    a.vz -= j * nz * ia;
-    b.vx += j * nx * ib;
-    b.vz += j * nz * ib;
-  }
 }
 export function step(w: World, inputs: readonly Input[], dt = DT) {
   if (w.status !== 'running') return;
@@ -232,9 +194,8 @@ export function step(w: World, inputs: readonly Input[], dt = DT) {
       }
     }
     p.energy = clamp(p.energy + dt * (w.event === 'blackout' ? 3 : 13), 0, 100);
-    p.x += p.vx * dt;
-    p.z += p.vz * dt;
-    bound(p, 0.45);
+    integrate(p, dt);
+    bound(p, 0.45, BOUNDS);
   }
   for (const c of w.parcels) {
     c.age += dt;
@@ -270,9 +231,8 @@ export function step(w: World, inputs: readonly Input[], dt = DT) {
       c.vx *= 13 / speed;
       c.vz *= 13 / speed;
     }
-    c.x += c.vx * dt;
-    c.z += c.vz * dt;
-    bound(c, radius(c));
+    integrate(c, dt);
+    bound(c, radius(c), BOUNDS);
   }
   for (let i = 0; i < w.parcels.length; i++) {
     const a = w.parcels[i];
@@ -281,7 +241,7 @@ export function step(w: World, inputs: readonly Input[], dt = DT) {
       collide(a, b, radius(a), radius(b), mass(a), mass(b));
     }
     for (const p of w.players) if (p.held !== a.id) collide(p, a, 0.42, radius(a), 1.6, mass(a));
-    bound(a, radius(a));
+    bound(a, radius(a), BOUNDS);
   }
   if (w.players.length === 2) collide(w.players[0], w.players[1], 0.45, 0.45, 1, 1);
   const remove = new Set<number>();
@@ -334,15 +294,14 @@ export function step(w: World, inputs: readonly Input[], dt = DT) {
   else if (w.time <= 0) w.status = 'lost';
 }
 export function interpolate(a: World, b: World, t: number): World {
-  const blend = <T extends Body>(x: T | undefined, y: T): T =>
-    x ? { ...y, x: x.x + (y.x - x.x) * t, z: x.z + (y.z - x.z) * t } : y;
   return {
     ...b,
-    players: b.players.map((p, i) => blend(a.players[i], p)),
+    players: b.players.map((p, i) => blendBody(a.players[i], p, t)),
     parcels: b.parcels.map((p) =>
-      blend(
+      blendBody(
         a.parcels.find((o) => o.id === p.id),
         p,
+        t,
       ),
     ),
   };

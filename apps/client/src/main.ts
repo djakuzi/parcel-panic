@@ -9,7 +9,10 @@ import {
   type Input,
   type Difficulty,
 } from './world.js';
-import { Renderer } from './renderer.js';
+import { Renderer } from './engine/renderer/renderer.js';
+import { FrameLoop } from './engine/loop/frameLoop.js';
+import { FixedStep } from './engine/loop/fixedStep.js';
+import { buildScene } from './game/presentation/scene.js';
 import { Network, roomCode, validCode } from './network.js';
 import type { Message } from './protocol.js';
 import { $ } from './core/dom/index.js';
@@ -405,14 +408,12 @@ function updateHud(w: World) {
         surge: 'МАГНИТНЫЙ ШТОРМ',
       }[w.event];
 }
-let last = performance.now(),
-  acc = 0,
-  lastHud = 0,
+const fixedStep = new FixedStep(DT);
+const frameLoop = new FrameLoop(frame);
+let lastHud = 0,
   oldScore = 0,
   oldIntegrity = 100;
-function frame(now: number) {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
+function frame(now: number, dt: number) {
   const move = movement();
   local = { ...local, ...(view === 'play' && !paused ? move : { x: 0, z: 0 }) };
   if (net) {
@@ -443,10 +444,9 @@ function frame(now: number) {
   }
   if (world && role !== 'guest') {
     if (!paused && world.status === 'running') {
-      acc += dt;
-      let n = 0;
-      while (acc >= DT && n++ < 6) {
-        const rp = world.players[1];
+      const current = world;
+      fixedStep.advance(dt, () => {
+        const rp = current.players[1];
         const remote =
           now - lastRemote < 350
             ? remoteInput
@@ -457,10 +457,9 @@ function frame(now: number) {
                 dash: rp?.dash ?? 0,
                 stabilize: rp?.stabilize ?? 0,
               };
-        step(world, [local, remote]);
-        acc -= DT;
-      }
-    } else acc = 0;
+        step(current, [local, remote]);
+      });
+    } else fixedStep.reset();
     if (role === 'host' && now - lastSend > 66) {
       lastSend = now;
       sendState();
@@ -476,22 +475,25 @@ function frame(now: number) {
     oldIntegrity = world.integrity;
   }
   renderer.draw(
-    world && role === 'guest' && previous
-      ? interpolate(previous, world, Math.min(1, (now - snapshotAt) / 66))
-      : world,
+    buildScene(
+      world && role === 'guest' && previous
+        ? interpolate(previous, world, Math.min(1, (now - snapshotAt) / 66))
+        : world,
+      performance.now() / 1000,
+    ),
     settings.quality,
   );
-  requestAnimationFrame(frame);
 }
 try {
   renderer = new Renderer($<HTMLCanvasElement>('arena'));
   const hash = location.hash.match(/^#room=([0-9a-f]{24})$/);
   if (hash) openRoom('guest', hash[1]);
   else home();
-  requestAnimationFrame(frame);
+  frameLoop.start();
   window.addEventListener(
     'pagehide',
     () => {
+      frameLoop.stop();
       net?.close();
       renderer.dispose();
       keyboard.dispose();
