@@ -1,5 +1,4 @@
-import { integrate } from '../../engine/physics/body.js';
-import { bound, dist } from '../../engine/physics/collision.js';
+import { integrate, bound, dist } from '../../engine/index.js';
 import { mass, radius } from '../entities/parcel.js';
 import { BOUNDS } from '../scenes/sector07.js';
 import type { World } from '../world/types.js';

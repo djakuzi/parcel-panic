@@ -1,5 +1,5 @@
 import { DIFFICULTIES, EVENTS, KINDS } from '../../config/configs/game.js';
-import type { PhysicsBody } from '../../engine/physics/body.js';
+import type { PhysicsBody } from '../../engine/index.js';
 import type { Input } from '../entities/player.js';
 import type { World } from '../world/types.js';
 export const VERSION = 1;

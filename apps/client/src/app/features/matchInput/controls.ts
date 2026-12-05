@@ -1,4 +1,4 @@
-import { KeyboardInput } from '../../../core/input/keyboard.js';
+import { KeyboardInput } from '../../../core/index.js';
 import type { View } from '../../domain/session/types.js';
 
 export type MatchAction = 'grab' | 'dash' | 'stabilize';

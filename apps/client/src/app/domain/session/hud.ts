@@ -1,4 +1,4 @@
-import type { World } from '../../../game/world/types.js';
+import type { World } from '../../../game/index.js';
 import type { SessionRole } from './types.js';
 
 export function projectHud(w: World, role: SessionRole, remotePaused: boolean) {

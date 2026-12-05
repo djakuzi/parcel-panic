@@ -16,6 +16,7 @@ npm ci
 npm run dev
 npm run test:offline
 npm test
+npm run lint
 npm run build
 npm run build:offline
 npm run preview
@@ -55,3 +56,7 @@ WASD / стрелки — движение; E — захват/отпускан�
 Игра опубликована: https://djakuzi.github.io/parcel-panic/. GitHub Pages успешно настроен, run 47518088883 завершил verify, live-p2p и deploy. Лицензия публичного проекта должна быть выбрана владельцем.
 
 Подробнее: [состояние](docs/PROJECT_STATE.md), [ограничения](docs/KNOWN_ISSUES.md), [архитектура](docs/ARCHITECTURE.md), [правила для агентов](AGENTS.md).
+
+## Архитектурные проверки
+
+`npm run lint` проверяет TypeScript, Vue SFC и граф зависимостей. Отдельно: `npm run architecture:check` и `npm run test:architecture`. Правила: [границы слоёв](docs/ARCHITECTURE.md#границы-слоёв-и-публичные-api).

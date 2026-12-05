@@ -15,6 +15,8 @@ Game: добавлены два теста — устаревший ввод н�
 App 6.1: добавлены тесты маршрутизации и стабильных идентификаторов меню. Старые E2E и offline build сохранены; CI 47526115310 успешно завершил verify и live-p2p.
 Автономная сборка проверяет синтаксис сгенерированного модуля (node --input-type=module --check), включая конфликты идентификаторов.
 
-App 6.2: старые DOM-тесты заменены проверками invite URL, HUD projection и нормализации настроек; добавлены E2E standalone без сети и переходов из паузы в настройки/инструктаж. Vue SFC проверяет vue-tsc; Prettier проверяет формат. Node test использует tsconfig.tests.json. Изолированный CI 47527091925 завершился успешно, включая E2E standalone. Повторный PR CI с live-p2p ожидается.
+App 6.2: старые DOM-тесты заменены проверками invite URL, HUD projection и нормализации настроек; добавлены E2E standalone без сети и переходов из паузы в настройки/инструктаж. Vue SFC проверяет vue-tsc; Prettier проверяет формат. Node test использует tsconfig.tests.json. Изолированный CI 47527091925 завершился успешно, включая E2E standalone. PR CI 47527321299 подтвердил verify и live-p2p.
 
 Запуск автономного E2E: после npm run build и npm run build:offline выполнить PP_STANDALONE=1 npm run test:e2e. В PowerShell используйте `$env:PP_STANDALONE='1'`.
+
+Архитектура: `npm run architecture:check` анализирует граф исходников, `npm run test:architecture` запускает восемь регрессионных проверок, включённых в npm test. Проверки также входят в PR CI через lint и test. Vue SFC проверяются ESLint, vue-tsc и Prettier.

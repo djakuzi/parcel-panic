@@ -1,17 +1,16 @@
-import { DT } from '../../config/configs/game.js';
-import { EMPTY_INPUT, type Input } from '../../game/entities/player.js';
-import type { World } from '../../game/world/types.js';
-import { createWorld } from '../../game/world/createWorld.js';
-import { interpolate } from '../../game/presentation/interpolate.js';
-import { advanceAuthoritative, neutralInput } from '../../game/session/authoritative.js';
-import { Renderer } from '../../engine/renderer/renderer.js';
-import { FrameLoop } from '../../engine/loop/frameLoop.js';
-import { FixedStep } from '../../engine/loop/fixedStep.js';
-import { buildScene } from '../../game/presentation/scene.js';
-import { Network, roomCode, validCode } from '../../game/network/session.js';
-import type { Message } from '../../game/network/protocol.js';
-import { closeAudio, playTone } from '../../core/platform/tool/audio/index.js';
-import { copyText } from '../../core/platform/tool/clipboard/index.js';
+import {
+  EMPTY_INPUT,
+  createWorld,
+  createGameRuntime,
+  neutralInput,
+  Network,
+  roomCode,
+  validCode,
+  type Input,
+  type World,
+  type Message,
+} from '../../game/index.js';
+import { closeAudio, playTone, copyText } from '../../core/index.js';
 import type { SessionRole, View } from '../domain/session/types.js';
 import type { SessionActions } from '../domain/session/actions.js';
 import { inviteUrl, parseInvite } from '../domain/session/invite.js';
@@ -25,7 +24,6 @@ export function createSessionController(
   preferences: ReturnType<typeof usePreferencesStore>,
   navigate: (view: View) => void,
 ) {
-  let renderer: Renderer;
   let world: World | null = null,
     previous: World | null = null,
     snapshotAt = 0,
@@ -281,8 +279,7 @@ export function createSessionController(
       local[action]++;
     },
   );
-  const fixedStep = new FixedStep(DT);
-  const frameLoop = new FrameLoop(frame);
+  const runtime = createGameRuntime(frame);
   let lastHud = 0,
     oldScore = 0,
     oldIntegrity = 100;
@@ -321,8 +318,8 @@ export function createSessionController(
     }
     if (world && role !== 'guest') {
       if (!paused && world.status === 'running') {
-        advanceAuthoritative(world, fixedStep, dt, local, remoteInput, now - lastRemote);
-      } else fixedStep.reset();
+        runtime.advance(world, dt, local, remoteInput, now - lastRemote);
+      } else runtime.reset();
       if (role === 'host' && now - lastSend > 66) {
         lastSend = now;
         sendState();
@@ -337,27 +334,24 @@ export function createSessionController(
       oldScore = world.score;
       oldIntegrity = world.integrity;
     }
-    renderer.draw(
-      buildScene(
-        world && role === 'guest' && previous
-          ? interpolate(previous, world, Math.min(1, (now - snapshotAt) / 66))
-          : world,
-        performance.now() / 1000,
-      ),
+    runtime.draw(
+      world,
+      role === 'guest' ? previous : null,
+      now - snapshotAt,
       preferences.settings.quality,
     );
   }
   function start(canvas: HTMLCanvasElement) {
-    renderer = new Renderer(canvas);
+    runtime.attach(canvas);
     const code = parseInvite(location.hash);
     if (code) openRoom('guest', code);
     else home();
-    frameLoop.start();
+    runtime.start();
   }
   function dispose() {
-    frameLoop.stop();
+    runtime.stop();
     net?.close();
-    renderer?.dispose();
+    runtime.disposeRenderer();
     controls.dispose();
     closeAudio();
   }

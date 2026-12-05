@@ -1,4 +1,4 @@
-import type { PhysicsBody } from '../../engine/physics/body.js';
+import type { PhysicsBody } from '../../engine/index.js';
 
 export type Input = { x: number; z: number; grab: number; dash: number; stabilize: number };
 export type Player = PhysicsBody & {

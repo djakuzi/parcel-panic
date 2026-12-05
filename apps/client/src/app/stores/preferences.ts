@@ -1,16 +1,12 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { store } from '../../core/platform/tool/storage/index.js';
-import {
-  loadBest,
-  loadSettings,
-  normalizeSettings,
-  type Settings,
-} from '../domain/settings/preferences.js';
+import { store, stored } from '../../core/index.js';
+import { normalizeSettings, type Settings } from '../domain/settings/preferences.js';
 
 export const usePreferencesStore = defineStore('preferences', () => {
-  const settings = ref(loadSettings());
-  const best = ref(loadBest());
+  const settings = ref(normalizeSettings(stored<unknown>('pp-settings', null)));
+  const persistedBest = stored('pp-best', 0);
+  const best = ref(Number.isFinite(persistedBest) ? persistedBest : 0);
 
   function saveSettings(next: Settings) {
     settings.value = normalizeSettings(next);
