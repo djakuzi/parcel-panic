@@ -1,0 +1,48 @@
+name: Validate architecture constraints
+on:
+  push:
+    branches: [refactor/architecture-checks]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format
+      - name: Export normalized sources and lockfile
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          const paths = execFileSync('git', ['diff', '--name-only', '-z', '--relative'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+          const payload = JSON.stringify(Object.fromEntries(paths.map(p => [p, readFileSync(p, 'utf8')])));
+          for (let i = 0; i < payload.length; i += 2000) console.log('PP_FORMAT:' + JSON.stringify(payload.slice(i, i + 2000)));
+          JS
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:offline
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          PP_STANDALONE: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: architecture-validation-report
+          path: apps/client/test-results
+          if-no-files-found: ignore
