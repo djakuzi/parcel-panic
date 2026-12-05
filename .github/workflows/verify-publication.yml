@@ -1,0 +1,45 @@
+name: Verify published Pages
+on:
+  push:
+    branches: [refactor/publication-checks]
+permissions:
+  contents: read
+jobs:
+  public-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public HTML and assets
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const base = new URL('https://djakuzi.github.io/parcel-panic/');
+          async function get(url) {
+            const response = await fetch(url, {signal: AbortSignal.timeout(20000), cache: 'no-store'});
+            assert.equal(response.status, 200, String(url));
+            console.log('HTTP 200 ' + url);
+            return response.text();
+          }
+          const game = await get(base);
+          assert.match(game, /id=["']app["']/);
+          const docsUrl = new URL('docs/', base);
+          const docs = await get(docsUrl);
+          assert.match(docs, /Parcel Panic/);
+          assert.match(docs, /\/parcel-panic\/docs\/assets\//);
+          const architecture = await get(new URL('client/architecture/', docsUrl));
+          assert.match(architecture, /Архитектура клиента/);
+          const standalone = await get(new URL('standalone.html', base));
+          assert.match(standalone, /id=["']app["']/);
+          assert.ok(standalone.length > 100000, 'Standalone bundle missing');
+          for (const [html, url] of [[game, base], [docs, docsUrl]]) {
+            const assetPaths = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))(?:\?[^"']*)?["']/g)]
+              .map(match => new URL(match[1], url))
+              .filter(asset => asset.origin === base.origin && asset.pathname.startsWith(base.pathname));
+            assert.ok(assetPaths.length > 0, 'No local JS/CSS assets at ' + url);
+            for (const asset of new Set(assetPaths.map(asset => asset.href))) await get(asset);
+          }
+          console.log('PUBLIC_PAGES_OK: game, docs, nested docs route, standalone and local JS/CSS');
+          JS
