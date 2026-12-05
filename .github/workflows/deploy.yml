@@ -1,7 +1,7 @@
 name: Verify and publish
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
   workflow_dispatch:
 
@@ -16,76 +16,57 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      contents: write
-    outputs:
-      source_sha: ${{ steps.source.outputs.sha }}
+    defaults:
+      run:
+        working-directory: apps/client
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        id: dependencies
-        shell: bash
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Normalize initial import
-        if: steps.dependencies.outputs.bootstrap == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: npm run format
+          cache: npm
+          cache-dependency-path: apps/client/package-lock.json
+      - run: npm ci --no-audit --no-fund
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build:offline
       - run: npm run build
-      - name: Commit initial formatting and dependency lock
-        if: steps.dependencies.outputs.bootstrap == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add package-lock.json package.json src index.html style.css tests e2e scripts '*.json' '*.ts' '*.mjs'
-          if ! git diff --cached --quiet; then
-            git commit -m 'chore: normalize source and lock dependencies'
-            git push origin HEAD:main
-          fi
-      - name: Record verified source revision
-        id: source
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: dist
+          path: apps/client/dist
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
           path: |
-            playwright-report
-            test-results
+            apps/client/playwright-report
+            apps/client/test-results
           if-no-files-found: ignore
   live-p2p:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/client
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.verify.outputs.source_sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          cache: npm
+          cache-dependency-path: apps/client/package-lock.json
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --grep 'two real P2P contexts'
@@ -96,8 +77,8 @@ jobs:
         with:
           name: live-p2p-report
           path: |
-            playwright-report
-            test-results
+            apps/client/playwright-report
+            apps/client/test-results
           if-no-files-found: ignore
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

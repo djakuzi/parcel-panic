@@ -8,9 +8,10 @@
 
 Откройте автономный `standalone.html` из комплекта сборки обычным десктопным браузером. Для одиночной игры интернет не требуется. Для P2P рекомендуется HTTPS (или localhost), интернет и доступ к Nostr-реле; автономная сборка загружает Trystero с esm.sh, а Vite-сборка включает пакет.
 
-Node.js 22+:
+Node.js 22+. Все команды клиента выполняются из `apps/client`:
 
 ```sh
+cd apps/client
 npm ci
 npm run dev
 npm run build
@@ -28,7 +29,7 @@ npm run build:offline
 python -m http.server 4173 --directory dist
 ```
 
-Откройте http://localhost:4173. `dist/standalone.html` тоже можно открыть напрямую. Не запускайте `test:offline` после Vite build перед публикацией: он пересоздаёт dist.
+Откройте http://localhost:4173. `apps/client/dist/standalone.html` (от корня репозитория) тоже можно открыть напрямую. Не запускайте `test:offline` после Vite build перед публикацией: он пересоздаёт dist.
 
 ## Управление
 
@@ -40,6 +41,8 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 ## Структура
 
+Репозиторий организован как монорепозиторий с независимыми приложениями. Игровой клиент находится в `apps/client/`, документация проекта — в `docs/`, CI — в `.github/`. Сайт документации появится на отдельном этапе. Пути ниже относительны `apps/client/`, кроме `docs/`, который расположен в корне.
+
 - `src/world.ts` — независимая модель и физика.
 - `src/renderer.ts` — WebGL и программная проекция 3D-геометрии.
 - `src/protocol.ts`, `src/network.ts` — валидация и Trystero.
@@ -50,7 +53,7 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 Исходники: https://github.com/djakuzi/parcel-panic. Клонирование: `git clone https://github.com/djakuzi/parcel-panic.git`.
 
-[CI/CD](https://github.com/djakuzi/parcel-panic/actions) запускается на push в main, PR и вручную. При первом запуске CI создаёт lockfile и нормализует исходники; следующие запуски используют npm ci и строгую проверку форматирования. Отдельный обязательный job проверяет реальный P2P между независимыми контекстами. Деплой только после verify и live-p2p.
+[CI/CD](https://github.com/djakuzi/parcel-panic/actions) запускается на push в main, PR и вручную. CI использует `apps/client/package-lock.json`, `npm ci` и строгую проверку форматирования; исходники в CI не изменяются. Отдельный обязательный job проверяет реальный P2P между независимыми контекстами в PR и при публикации. Деплой только после verify и live-p2p.
 
 Игра опубликована: https://djakuzi.github.io/parcel-panic/. GitHub Pages успешно настроен, run 47518088883 завершил verify, live-p2p и deploy. Лицензия публичного проекта должна быть выбрана владельцем.
 
