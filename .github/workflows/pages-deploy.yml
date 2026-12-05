@@ -115,6 +115,7 @@ jobs:
   smoke:
     name: Production browser smoke
     needs: assemble
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -146,7 +147,7 @@ jobs:
           if-no-files-found: ignore
   deploy:
     name: Deploy GitHub Pages
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
+    if: ${{ !cancelled() && needs.smoke.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development') }}
     needs: smoke
     runs-on: ubuntu-24.04
     permissions:

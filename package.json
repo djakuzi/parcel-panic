@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
     "lint:client": "eslint apps/client/src && npm run architecture:check",
@@ -21,8 +21,11 @@
     "test:game": "npm run compile:headless && node --test game/tests/*.test.mjs",
     "verify:engine": "npm run typecheck:engine && npm run lint:engine && npm run format:check:engine && npm run test:engine",
     "verify:game": "npm run typecheck:game && npm run lint:game && npm run format:check:game && npm run test:game",
-    "verify:client": "npm --prefix apps/client run format:check && npm --prefix apps/client run lint && npm --prefix apps/client run typecheck && npm --prefix apps/client test && npm --prefix apps/client run build && npm --prefix apps/client run build:offline",
-    "verify": "npm run verify:engine && npm run verify:game && npm run verify:client"
+    "verify:client": "npm --prefix apps/client run verify:docs-versions && npm --prefix apps/client run format:check && npm --prefix apps/client run lint && npm --prefix apps/client run typecheck && npm --prefix apps/client test && npm --prefix apps/client run build && npm --prefix apps/client run build:offline",
+    "verify": "npm run verify:engine && npm run verify:game && npm run verify:client",
+    "lint:client:fix": "eslint apps/client/src --fix",
+    "format:engine": "prettier --write engine",
+    "format:game": "prettier --write game"
   },
   "devDependencies": {
     "@parcel-panic/engine": "file:engine",

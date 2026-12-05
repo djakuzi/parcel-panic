@@ -1,26 +1,87 @@
 version: 2
+
 updates:
   - package-ecosystem: npm
-    directory: /
+    directory: "/"
     target-branch: development
     schedule:
       interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
     open-pull-requests-limit: 5
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: deps
+    groups:
+      tooling-minor-patch:
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: npm
-    directory: /apps/client
+    directory: "/apps/client"
     target-branch: development
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: deps
+    groups:
+      production-minor-patch:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      development-minor-patch:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: npm
-    directory: /apps/documentation
+    directory: "/apps/documentation"
     target-branch: development
     schedule:
       interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
     open-pull-requests-limit: 5
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: deps
+    groups:
+      docusaurus:
+        patterns:
+          - "@docusaurus/*"
+        update-types:
+          - minor
+          - patch
+      documentation-minor-patch:
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
-    directory: /
+    directory: "/"
     target-branch: development
     schedule:
       interval: weekly
+      day: monday
+      time: "09:15"
+      timezone: Etc/UTC
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
