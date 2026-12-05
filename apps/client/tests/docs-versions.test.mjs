@@ -3,7 +3,11 @@ import { test } from 'node:test';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { generate, replaceMarker, versionMarkers } from '../scripts/generators/generateDocsVersions.mjs';
+import {
+  generate,
+  replaceMarker,
+  versionMarkers,
+} from '../scripts/generators/generateDocsVersions.mjs';
 
 const pair = (key, value) =>
   '<span hidden data-doc-marker="' +
@@ -44,7 +48,12 @@ test('check reports drift without writing and generation resolves it', async (t)
   await save('apps/client/package.json', JSON.stringify(client));
   const targets = Object.entries(versionMarkers(client, tooling));
   for (const [path, markers] of targets) {
-    await save(path, Object.keys(markers).map((key) => pair(key, 'old')).join('\n'));
+    await save(
+      path,
+      Object.keys(markers)
+        .map((key) => pair(key, 'old'))
+        .join('\n'),
+    );
   }
   const first = join(root, targets[0][0]);
   const before = await readFile(first, 'utf8');

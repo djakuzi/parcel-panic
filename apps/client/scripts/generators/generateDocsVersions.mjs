@@ -53,14 +53,21 @@ export function versionMarkers(client, tooling) {
 
 export async function generate(directory = root, check = false) {
   const load = async (path) => JSON.parse(await readFile(resolve(directory, path), 'utf8'));
-  const [client, tooling] = await Promise.all([load('apps/client/package.json'), load('package.json')]);
+  const [client, tooling] = await Promise.all([
+    load('apps/client/package.json'),
+    load('package.json'),
+  ]);
   const changed = [];
   for (const [path, markers] of Object.entries(versionMarkers(client, tooling))) {
     const file = resolve(directory, path);
     const before = await readFile(file, 'utf8');
     let after = before;
     for (const [marker, value] of Object.entries(markers)) {
-      after = replaceMarker(after, marker, String.fromCharCode(96) + value + String.fromCharCode(96));
+      after = replaceMarker(
+        after,
+        marker,
+        String.fromCharCode(96) + value + String.fromCharCode(96),
+      );
     }
     if (before === after) continue;
     changed.push({ file, after });

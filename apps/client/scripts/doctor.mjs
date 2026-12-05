@@ -24,7 +24,11 @@ function report(label, ok, detail) {
 }
 for (const dir of ['.', 'apps/client']) {
   const pkg = JSON.parse(readFileSync(resolve(root, dir, 'package.json'), 'utf8'));
-  report(pkg.name, supportsNode(pkg.engines.node), process.version + ' requires ' + pkg.engines.node);
+  report(
+    pkg.name,
+    supportsNode(pkg.engines.node),
+    process.version + ' requires ' + pkg.engines.node,
+  );
   report('lockfile', existsSync(resolve(root, dir, 'package-lock.json')), dir);
 }
 for (const command of ['npm', 'git']) {
