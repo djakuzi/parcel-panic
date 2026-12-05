@@ -1,4 +1,4 @@
-# PARCEL PANIC / Sector 07
+# PARCEL PANIC / Sunny Warehouse
 
 ![Parcel Panic](./apps/documentation/static/img/favicon.svg)
 
@@ -12,7 +12,7 @@ Vue 3 · TypeScript · Vite · WebGL · WebRTC
 
 ## О проекте
 
-За 120 секунд оператор доставляет грузы к трём терминалам. Пять классов грузов, три сложности, аномалии, энергия и целостность станции. Один игрок или два оператора через WebRTC без собственного игрового сервера.
+За 120 секунд оператор доставляет грузы к трём терминалам. Шесть классов грузов, сканирование, пасы, конвейер, препятствия, три сложности и аномалии. Один игрок или два оператора через WebRTC без собственного игрового сервера.
 
 [Механики и правила](./docs/game/index.md).
 
@@ -50,7 +50,7 @@ npm run dev
 
 [Требования и установка](./docs/apps/client/projectSetup/index.md) · [Стек](./docs/apps/client/architecture/sections/stack.md).
 
-WASD/стрелки — движение, E — захват, Q — стабилизация, Space — рывок, Esc — пауза. Для P2P используйте HTTPS или localhost. Автономный HTML генерируется через npm run build:offline.
+WASD/стрелки — движение, E — захват/ловля/отпускание, Q — сканер/охлаждение, Space — рывок/пас, Esc — пауза. Для P2P используйте HTTPS или localhost. Автономный HTML генерируется через npm run build:offline.
 
 ## Документация
 

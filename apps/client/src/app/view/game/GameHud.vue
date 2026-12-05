@@ -22,8 +22,8 @@ const ui = useSessionUiStore();
       </div>
     </div>
     <div class="terminal-key">
-      <span class="sol">● A · SOL</span><span class="ion">◆ B · ION</span>
-      <span class="void">▲ C · VOID</span>
+      <span class="sol">━ A · SOL</span><span class="ion">+ B · ION</span>
+      <span class="void">╫ C · VOID</span>
     </div>
     <div id="notice" class="notice">{{ ui.hud.notice }}</div>
     <div class="bottom">
