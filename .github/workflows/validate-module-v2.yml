@@ -32,7 +32,7 @@ jobs:
           npm ci --no-audit --no-fund
       - name: Normalize formatting
         run: |
-          npx prettier --write engine game scripts apps/client/src apps/client/tests apps/client/scripts apps/client/e2e apps/client/index.html apps/client/*.json apps/client/*.ts apps/client/*.mjs package.json tsconfig*.json eslint.config.mjs prettier.config.mjs
+          npx prettier --write engine game scripts apps/client/src apps/client/tests apps/client/scripts apps/client/e2e apps/client/index.html apps/client/*.json apps/client/*.ts package.json tsconfig*.json eslint.config.mjs prettier.config.mjs
       - name: Export generated tracked files
         run: |
           git add -A

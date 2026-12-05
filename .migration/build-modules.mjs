@@ -153,6 +153,8 @@ json('package.json',tooling);
 client.dependencies[pkg+'engine']='file:../../engine';client.dependencies[pkg+'game']='file:../../game';
 for(const n of ['eslint','eslint-plugin-vue','prettier','typescript-eslint','vue-eslint-parser'])delete dev[n];
 client.scripts.lint='npm --prefix ../.. run lint:client';
+client.scripts.format=client.scripts.format.replace(' *.mjs','');
+client.scripts['format:check']=client.scripts['format:check'].replace(' *.mjs','');
 client.scripts['architecture:check']='npm --prefix ../.. run architecture:check';
 client.scripts['test:architecture']='npm --prefix ../.. run test:architecture';
 json(C+'package.json',client);
