@@ -7,11 +7,21 @@ const rgb = (h: string): Color => [
   parseInt(h.slice(5, 7), 16) / 255,
 ];
 const C = {
-  cream: rgb('#f6e9cb'), sand: rgb('#e4cd9e'), floor: rgb('#f3dfb7'),
-  seam: rgb('#d9c69f'), navy: rgb('#34485c'), steel: rgb('#7794a7'),
-  shadow: rgb('#c2b18f'), white: rgb('#fff8e9'), ink: rgb('#28394e'),
-  orange: rgb('#f49d36'), teal: rgb('#37bfcb'), violet: rgb('#9975e4'),
-  green: rgb('#6fc884'), red: rgb('#ee6951'), blue: rgb('#74d9ff'),
+  cream: rgb('#f6e9cb'),
+  sand: rgb('#e4cd9e'),
+  floor: rgb('#f3dfb7'),
+  seam: rgb('#d9c69f'),
+  navy: rgb('#34485c'),
+  steel: rgb('#7794a7'),
+  shadow: rgb('#c2b18f'),
+  white: rgb('#fff8e9'),
+  ink: rgb('#28394e'),
+  orange: rgb('#f49d36'),
+  teal: rgb('#37bfcb'),
+  violet: rgb('#9975e4'),
+  green: rgb('#6fc884'),
+  red: rgb('#ee6951'),
+  blue: rgb('#74d9ff'),
 };
 class SceneBuilder {
   private boxes: BoxCommand[] = [];
@@ -25,7 +35,15 @@ class SceneBuilder {
   }
   private mark(x: number, y: number, z: number, target: number, scale = 1) {
     for (let i = 0; i <= target; i++) {
-      this.box(x + (i - target / 2) * 0.22 * scale, y, z, 0.14 * scale, 0.035, 0.42 * scale, C.white);
+      this.box(
+        x + (i - target / 2) * 0.22 * scale,
+        y,
+        z,
+        0.14 * scale,
+        0.035,
+        0.42 * scale,
+        C.white,
+      );
     }
   }
   private parcel(c: Parcel, t: number) {
@@ -50,7 +68,15 @@ class SceneBuilder {
     }
     if (c.kind === 'volatile') {
       this.box(c.x, y + r * 1.1, c.z, 0.36, 0.22, 0.36, C.ink);
-      this.box(c.x, y + r * 1.35, c.z, 0.27, 0.18, 0.27, c.heat > 6 && Math.sin(t * 14) > 0 ? C.white : C.red);
+      this.box(
+        c.x,
+        y + r * 1.35,
+        c.z,
+        0.27,
+        0.18,
+        0.27,
+        c.heat > 6 && Math.sin(t * 14) > 0 ? C.white : C.red,
+      );
     }
     if (c.kind === 'slippery') {
       this.box(c.x, y - r * 0.6, c.z, r * 1.8, 0.13, r * 2.2, C.blue);
@@ -59,8 +85,25 @@ class SceneBuilder {
     if (c.kind === 'magnet' || c.kind === 'volatile') {
       const h = y + r * 1.6 + 0.12;
       this.box(c.x, h, c.z, r * 1.7, 0.09, 0.15, C.ink);
-      if (c.work > 0) this.box(c.x - r * 0.8 * (1 - c.work), h + 0.01, c.z, r * 1.6 * c.work, 0.11, 0.17, C.green);
-      this.box(c.x, h + 0.15, c.z, 0.13, 0.13, 0.13, c.work === 1 ? C.green : c.kind === 'magnet' ? C.violet : C.blue);
+      if (c.work > 0)
+        this.box(
+          c.x - r * 0.8 * (1 - c.work),
+          h + 0.01,
+          c.z,
+          r * 1.6 * c.work,
+          0.11,
+          0.17,
+          C.green,
+        );
+      this.box(
+        c.x,
+        h + 0.15,
+        c.z,
+        0.13,
+        0.13,
+        0.13,
+        c.work === 1 ? C.green : c.kind === 'magnet' ? C.violet : C.blue,
+      );
     }
   }
   private robot(p: Player, i: number, t: number, w: World | null) {
@@ -68,13 +111,29 @@ class SceneBuilder {
     const speed = Math.hypot(p.vx, p.vz);
     const bob = Math.sin(t * (speed > 0.5 ? 15 : 3) + i) * (speed > 0.5 ? 0.055 : 0.022);
     this.shadow(p.x, p.z, 0.62);
-    this.box(p.x, 0.40 + bob, p.z, 0.78, 0.64, 0.72, color);
+    this.box(p.x, 0.4 + bob, p.z, 0.78, 0.64, 0.72, color);
     this.box(p.x, 0.37 + bob, p.z + 0.37, 0.44, 0.25, 0.04, C.cream);
     this.box(p.x, 0.91 + bob, p.z, 0.9, 0.53, 0.8, color);
     this.box(p.x, 0.91 + bob, p.z + 0.411, 0.71, 0.31, 0.035, C.ink);
     for (const x of [-0.17, 0.17]) {
-      this.box(p.x + x, 0.93 + bob, p.z + 0.436, 0.12, Math.sin(t * 2 + i) > 0.995 ? 0.035 : 0.15, 0.025, C.white);
-      this.box(p.x + x * 1.45, 0.12, p.z + Math.sin(t * 15 + x * 10) * Math.min(speed * 0.015, 0.1), 0.29, 0.24, 0.47, C.navy);
+      this.box(
+        p.x + x,
+        0.93 + bob,
+        p.z + 0.436,
+        0.12,
+        Math.sin(t * 2 + i) > 0.995 ? 0.035 : 0.15,
+        0.025,
+        C.white,
+      );
+      this.box(
+        p.x + x * 1.45,
+        0.12,
+        p.z + Math.sin(t * 15 + x * 10) * Math.min(speed * 0.015, 0.1),
+        0.29,
+        0.24,
+        0.47,
+        C.navy,
+      );
     }
     for (const side of [-1, 1]) {
       this.box(p.x + side * 0.51, 0.43 + bob, p.z, 0.18, 0.34, 0.29, C.steel);
@@ -87,12 +146,28 @@ class SceneBuilder {
     if (held) {
       for (let n = 1; n < 8; n++) {
         const f = n / 8;
-        this.box(p.x + (held.x - p.x) * f, 0.35 + 0.045 * Math.sin(t * 15 - n), p.z + (held.z - p.z) * f, 0.1, 0.1, 0.1, color);
+        this.box(
+          p.x + (held.x - p.x) * f,
+          0.35 + 0.045 * Math.sin(t * 15 - n),
+          p.z + (held.z - p.z) * f,
+          0.1,
+          0.1,
+          0.1,
+          color,
+        );
       }
     }
     if (p.cooldown > 0.35 && speed > 5) {
       for (let j = 1; j <= 3; j++) {
-        this.box(p.x - p.facingX * j * 0.25, 0.14, p.z - p.facingZ * j * 0.25, 0.17, 0.11, 0.17, C.white);
+        this.box(
+          p.x - p.facingX * j * 0.25,
+          0.14,
+          p.z - p.facingZ * j * 0.25,
+          0.17,
+          0.11,
+          0.17,
+          C.white,
+        );
       }
     }
   }
@@ -115,7 +190,8 @@ class SceneBuilder {
       for (let x = -10; x < 11; x += 2) this.box(x, 0.28, z, 0.65, 0.1, 0.27, C.orange);
     }
     for (let i = 0; i < TERMINALS.length; i++) {
-      const term = TERMINALS[i], color = rgb(term.color);
+      const term = TERMINALS[i],
+        color = rgb(term.color);
       this.box(term.x, 0.045, term.z, 3.1, 0.09, 3.1, color);
       this.box(term.x, 0.105, term.z, 2.72, 0.1, 2.72, C.cream);
       this.mark(term.x, 0.18, term.z, i, 2.5);
@@ -134,14 +210,30 @@ class SceneBuilder {
         this.box(station.x + x, 0.16, station.z, 0.14, 0.1, 2.9, color);
         this.box(station.x + x, 0.14, station.z - 1.5, 0.25, 0.15, 0.25, C.navy);
       }
-      const active = w?.parcels.some(c => c.kind === station.kind && c.work < 1 && Math.hypot(c.x - station.x, c.z - station.z) < station.radius);
+      const active = w?.parcels.some(
+        (c) =>
+          c.kind === station.kind &&
+          c.work < 1 &&
+          Math.hypot(c.x - station.x, c.z - station.z) < station.radius,
+      );
       for (let n = 0; n < 5; n++) {
-        this.box(station.x + (n - 2) * 0.46, 0.145, station.z - 1.45, 0.3, 0.065, 0.12, active && Math.sin(t * 8 - n) > 0 ? C.green : color);
+        this.box(
+          station.x + (n - 2) * 0.46,
+          0.145,
+          station.z - 1.45,
+          0.3,
+          0.065,
+          0.12,
+          active && Math.sin(t * 8 - n) > 0 ? C.green : color,
+        );
       }
       // Distinct floor pictograms: scanner bars and cooling cross.
       this.box(station.x, 0.15, station.z, 1.35, 0.04, 0.16, color);
-      if (station.kind === 'volatile') this.box(station.x, 0.15, station.z, 0.16, 0.04, 1.35, color);
-      else for (const x of [-0.5, 0, 0.5]) this.box(station.x + x, 0.15, station.z, 0.11, 0.04, 1, color);
+      if (station.kind === 'volatile')
+        this.box(station.x, 0.15, station.z, 0.16, 0.04, 1.35, color);
+      else
+        for (const x of [-0.5, 0, 0.5])
+          this.box(station.x + x, 0.15, station.z, 0.11, 0.04, 1, color);
     }
     this.box(0, 0.04, 5.9, 20.1, 0.08, 1.9, C.navy);
     for (let x = -9.75; x < 10; x += 0.75) {
@@ -152,16 +244,44 @@ class SceneBuilder {
       for (const c of w.parcels) this.parcel(c, t);
       w.players.forEach((p, i) => this.robot(p, i, t, w));
     } else {
-      for (let i = 0; i < 5; i++) this.parcel({
-        id: i, kind: ['standard', 'heavy', 'magnet', 'volatile', 'slippery'][i] as Parcel['kind'],
-        target: i % 3, x: -5 + i * 2.5, z: 2 + Math.sin(i) * 1.5,
-        vx: 0, vz: 0, age: 0, heat: 0, work: 0.65, carrier: -1, assists: 0,
-      }, t);
-      for (let i = 0; i < 2; i++) this.robot({
-        x: 2 + i * 2.7 + Math.sin(t * 0.8 + i) * 0.6, z: 0.4 + i * 2,
-        vx: 0.7, vz: 0, held: -1, energy: 100, grab: 0, dash: 0, stabilize: 0,
-        cooldown: 0, facingX: 0, facingZ: 1,
-      }, i, t, null);
+      for (let i = 0; i < 5; i++)
+        this.parcel(
+          {
+            id: i,
+            kind: ['standard', 'heavy', 'magnet', 'volatile', 'slippery'][i] as Parcel['kind'],
+            target: i % 3,
+            x: -5 + i * 2.5,
+            z: 2 + Math.sin(i) * 1.5,
+            vx: 0,
+            vz: 0,
+            age: 0,
+            heat: 0,
+            work: 0.65,
+            carrier: -1,
+            assists: 0,
+          },
+          t,
+        );
+      for (let i = 0; i < 2; i++)
+        this.robot(
+          {
+            x: 2 + i * 2.7 + Math.sin(t * 0.8 + i) * 0.6,
+            z: 0.4 + i * 2,
+            vx: 0.7,
+            vz: 0,
+            held: -1,
+            energy: 100,
+            grab: 0,
+            dash: 0,
+            stabilize: 0,
+            cooldown: 0,
+            facingX: 0,
+            facingZ: 1,
+          },
+          i,
+          t,
+          null,
+        );
     }
     return { boxes: this.boxes, groundCount: this.groundCount };
   }

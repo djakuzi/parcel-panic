@@ -467,16 +467,62 @@ kbd {
 }
 
 /* Sunny Warehouse: HUD and menus use the same warm paper / painted metal palette. */
-.notice:empty { display: none; }
-.timer { background: #33475a; border-color: #33475a; }
-.timer small { color: #e3e9e8; }
-.timer strong { color: #fff9ed; }
-.energy { border-left: 5px solid #f49d36; }
-.energy.guest { border-left-color: #37bfcb; }
-.energy #player-id { display: inline; font-weight: 800; }
-.tag { border-radius: 999px; background: #fff9eddf; }
-.code, select, input { border-radius: 9px; }
-.notice:not(:empty) { animation: notice-in .18s ease-out; }
-@keyframes notice-in { from { opacity: 0; margin-top: 7px; } to { opacity: 1; margin-top: 0; } }
-@media (max-width: 700px) { .terminal-key { flex-wrap: wrap; justify-content: center; max-width: 94%; gap: 4px 9px; white-space: normal; } }
-@media (prefers-reduced-motion: reduce) { .notice { animation: none !important; } }
+.notice:empty {
+  display: none;
+}
+.timer {
+  background: #33475a;
+  border-color: #33475a;
+}
+.timer small {
+  color: #e3e9e8;
+}
+.timer strong {
+  color: #fff9ed;
+}
+.energy {
+  border-left: 5px solid #f49d36;
+}
+.energy.guest {
+  border-left-color: #37bfcb;
+}
+.energy #player-id {
+  display: inline;
+  font-weight: 800;
+}
+.tag {
+  border-radius: 999px;
+  background: #fff9eddf;
+}
+.code,
+select,
+input {
+  border-radius: 9px;
+}
+.notice:not(:empty) {
+  animation: notice-in 0.18s ease-out;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    margin-top: 7px;
+  }
+  to {
+    opacity: 1;
+    margin-top: 0;
+  }
+}
+@media (max-width: 700px) {
+  .terminal-key {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 94%;
+    gap: 4px 9px;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none !important;
+  }
+}

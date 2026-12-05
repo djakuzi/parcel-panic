@@ -384,7 +384,10 @@ export const cases = [
       assert.equal(a.held, -1);
       assert.ok(c.vx > 5);
       for (let i = 0; i < 10; i++) step(w, [{ ...idle(), stabilize: 1 }, idle()]);
-      step(w, [{ ...idle(), stabilize: 1 }, { ...idle(), grab: 1 }]);
+      step(w, [
+        { ...idle(), stabilize: 1 },
+        { ...idle(), grab: 1 },
+      ]);
       assert.equal(b.held, c.id);
       assert.ok(c.assists & 1);
       b.held = -1;

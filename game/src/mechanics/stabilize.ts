@@ -18,7 +18,11 @@ export function applyStabilize(w: World, p: Player, input: Input) {
   }
   for (const c of w.parcels) {
     if (dist(p, c) >= 3.2) continue;
-    if (c.kind === 'volatile' && c.heat >= 2 && w.players.some((other) => other !== p && other.held === c.id)) {
+    if (
+      c.kind === 'volatile' &&
+      c.heat >= 2 &&
+      w.players.some((other) => other !== p && other.held === c.id)
+    ) {
       if (!(c.assists & 4)) notice(w, 'Поддержка напарника! +80 при доставке');
       c.assists |= 4;
     }
@@ -26,5 +30,6 @@ export function applyStabilize(w: World, p: Player, input: Input) {
     c.vx *= 0.2;
     c.vz *= 0.2;
   }
-  if (!w.parcels.some((c) => c.kind === 'volatile' && (c.assists & 4) && dist(p, c) < 3.2)) notice(w, 'Стабилизирующий импульс');
+  if (!w.parcels.some((c) => c.kind === 'volatile' && c.assists & 4 && dist(p, c) < 3.2))
+    notice(w, 'Стабилизирующий импульс');
 }

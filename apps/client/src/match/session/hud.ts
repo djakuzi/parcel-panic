@@ -15,13 +15,19 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
     energyWidth: `${p.energy}%`,
     playerId: role === 'guest' ? '02' : '01',
     held: held
-      ? held.kind === 'magnet' && held.work < 1 ? 'Магнит · сканер слева'
-        : held.kind === 'volatile' ? (held.work < 1 ? 'Охладитель справа · ' : 'На отправку · ') + Math.round(held.heat * 10) + '% нагрев'
-        : held.kind === 'heavy' ? 'Тяжёлый · E: вдвоём'
-        : 'Q: бросить · E: отпустить'
+      ? held.kind === 'magnet' && held.work < 1
+        ? 'Магнит · сканер слева'
+        : held.kind === 'volatile'
+          ? (held.work < 1 ? 'Охладитель справа · ' : 'На отправку · ') +
+            Math.round(held.heat * 10) +
+            '% нагрев'
+          : held.kind === 'heavy'
+            ? 'Тяжёлый · E: вдвоём'
+            : 'Q: бросить · E: отпустить'
       : 'E: захват · Q: импульс',
     combo: '×' + Math.max(1, w.combo),
-    partner: w.players.length === 2 ? Math.round(w.players[role === 'guest' ? 0 : 1].energy) + '%' : '',
+    partner:
+      w.players.length === 2 ? Math.round(w.players[role === 'guest' ? 0 : 1].energy) + '%' : '',
     task: w.parcels.filter((c) => c.work < 1).length + ' на обработке',
     notice: w.noticeTime > 0 ? w.notice : '',
     event: remotePaused

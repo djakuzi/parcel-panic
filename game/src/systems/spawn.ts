@@ -5,9 +5,12 @@ import type { World } from '../world/types.js';
 export function spawnParcel(w: World, kind?: Kind) {
   if (w.parcels.length >= MAX_PARCELS) return;
   const offset = Math.floor(random(w) * 8);
-  const lane = Array.from({ length: 8 }, (_, i) => -8.75 + ((i + offset) % 8) * 2.5).find((x) => w.parcels.every((c) => Math.hypot(c.x - x, c.z - 5.7) > 1.65));
+  const lane = Array.from({ length: 8 }, (_, i) => -8.75 + ((i + offset) % 8) * 2.5).find((x) =>
+    w.parcels.every((c) => Math.hypot(c.x - x, c.z - 5.7) > 1.65),
+  );
   if (lane === undefined) return;
-  const x = lane, z = 5.7;
+  const x = lane,
+    z = 5.7;
   const cargoKind = kind ?? KINDS[Math.floor(random(w) * KINDS.length)];
   w.parcels.push({
     id: w.nextId++,

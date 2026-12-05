@@ -16,7 +16,5 @@ const ui = useSessionUiStore();
   </header>
   <main id="screen" class="screen" aria-live="polite"><RouterView /></main>
   <GameHud />
-  <footer class="footer">
-    <span>WAREHOUSE EDITION</span><span>СОЛО · КООПЕРАТИВ</span>
-  </footer>
+  <footer class="footer"><span>WAREHOUSE EDITION</span><span>СОЛО · КООПЕРАТИВ</span></footer>
 </template>

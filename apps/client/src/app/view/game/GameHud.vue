@@ -14,11 +14,14 @@ const ui = useSessionUiStore();
         <small>ДО ЗАКРЫТИЯ</small><strong id="time">{{ ui.hud.time }}</strong>
       </div>
       <div class="metric">
-        <small>ОЧКИ · {{ ui.hud.combo }}</small><strong id="score">{{ ui.hud.score }}</strong>
+        <small>ОЧКИ · {{ ui.hud.combo }}</small
+        ><strong id="score">{{ ui.hud.score }}</strong>
       </div>
       <div class="metric">
         <small>СКЛАД</small><strong id="integrity">{{ ui.hud.integrity }}</strong>
-        <div class="meter"><i id="integrity-bar" :style="{ width: ui.hud.integrityWidth }"></i></div>
+        <div class="meter">
+          <i id="integrity-bar" :style="{ width: ui.hud.integrityWidth }"></i>
+        </div>
       </div>
     </div>
     <div class="terminal-key">
@@ -28,7 +31,9 @@ const ui = useSessionUiStore();
     <div id="notice" class="notice" :key="ui.hud.notice">{{ ui.hud.notice }}</div>
     <div class="bottom">
       <div class="energy" :class="{ guest: ui.role === 'guest' }">
-        <small>РОБОТ <span id="player-id">{{ ui.hud.playerId }}</span></small>
+        <small
+          >РОБОТ <span id="player-id">{{ ui.hud.playerId }}</span></small
+        >
         <div class="meter"><i id="energy-bar" :style="{ width: ui.hud.energyWidth }"></i></div>
         <span id="held">{{ ui.hud.held }}</span>
         <span v-if="ui.hud.partner">Напарник · {{ ui.hud.partner }}</span>

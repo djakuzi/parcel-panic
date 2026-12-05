@@ -41,6 +41,7 @@ export function createWorld(
     notice: 'Sunny Warehouse! Сканируйте, охлаждайте, доставляйте!',
     noticeTime: 4,
   };
-  for (let i = 0; i < 4; i++) spawnParcel(w, i === 0 ? 'standard' : i === 1 ? 'heavy' : i === 2 ? 'magnet' : 'volatile');
+  for (let i = 0; i < 4; i++)
+    spawnParcel(w, i === 0 ? 'standard' : i === 1 ? 'heavy' : i === 2 ? 'magnet' : 'volatile');
   return w;
 }

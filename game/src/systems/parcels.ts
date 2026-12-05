@@ -12,7 +12,10 @@ export function updateParcels(w: World, dt: number) {
       c.assists |= 2;
     }
     if (holders.length) {
-      let x = 0, z = 0, vx = 0, vz = 0;
+      let x = 0,
+        z = 0,
+        vx = 0,
+        vz = 0;
       const reach = radius(c) + 0.65;
       for (const p of holders) {
         x += p.x + p.facingX * reach;
@@ -20,7 +23,8 @@ export function updateParcels(w: World, dt: number) {
         vx += p.vx;
         vz += p.vz;
       }
-      const n = holders.length, gain = n === 2 ? 42 : 32 / Math.sqrt(mass(c));
+      const n = holders.length,
+        gain = n === 2 ? 42 : 32 / Math.sqrt(mass(c));
       c.vx += ((x / n - c.x) * gain + (vx / n - c.vx) * 9) * dt;
       c.vz += ((z / n - c.z) * gain + (vz / n - c.vz) * 9) * dt;
     } else if (c.z > 5.0 && c.z < 6.8) {

@@ -32,7 +32,11 @@ export function resolveDeliveries(w: World) {
         w.combo++;
         w.comboTime = 12;
         w.score += 100 + Math.min(w.combo - 1, 5) * 25 + (c.kind === 'heavy' ? 50 : 0);
-        const bonus = (c.assists & 1 ? 60 : 0) + (c.assists & 2 ? 100 : 0) + (c.assists & 4 ? 80 : 0) + (c.kind === 'magnet' || c.kind === 'volatile' ? 40 : 0);
+        const bonus =
+          (c.assists & 1 ? 60 : 0) +
+          (c.assists & 2 ? 100 : 0) +
+          (c.assists & 4 ? 80 : 0) +
+          (c.kind === 'magnet' || c.kind === 'volatile' ? 40 : 0);
         w.score += bonus;
         notice(w, bonus ? `Отличная работа! ×${w.combo} +${bonus} бонус` : `Доставка! ×${w.combo}`);
       } else {

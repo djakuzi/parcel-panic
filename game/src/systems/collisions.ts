@@ -10,10 +10,19 @@ export function resolveCollisions(w: World) {
   // Revisit contact chains: a correction against one crate may create a new contact.
   for (let pass = 0; pass < 5; pass++) {
     for (let i = 0; i < w.parcels.length; i++) {
-      const a = w.parcels[i], sa = shape(radius(a));
+      const a = w.parcels[i],
+        sa = shape(radius(a));
       for (let j = i + 1; j < w.parcels.length; j++) {
         const b = w.parcels[j];
-        solveContact(a, sa, 1 / mass(a), b, shape(radius(b)), 1 / mass(b), a.kind === 'slippery' || b.kind === 'slippery' ? 0.25 : 0.08);
+        solveContact(
+          a,
+          sa,
+          1 / mass(a),
+          b,
+          shape(radius(b)),
+          1 / mass(b),
+          a.kind === 'slippery' || b.kind === 'slippery' ? 0.25 : 0.08,
+        );
       }
       for (const p of w.players) {
         solveContact(p, robot, 0.5, a, sa, 1 / mass(a));
