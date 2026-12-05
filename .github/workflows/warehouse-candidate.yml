@@ -1,0 +1,49 @@
+name: Sunny Warehouse / Candidate checks
+on:
+  push:
+    branches: [refactor/warehouse-checks]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps/client
+      - name: Normalize changed runtime and test files
+        run: |
+          git diff --name-only --diff-filter=ACM ece9cb0e6dc8c5fa2331697f9b9c3dd59572443f HEAD | grep -E '^(engine|game|apps/client)/.*\.(ts|vue|mjs|css)$' | xargs -r npx prettier --write
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const paths=execFileSync('git',['diff','--name-only'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+          for(const path of paths) {
+            const content=readFileSync(path,'utf8');
+            for(let at=0;at<content.length;at+=3000) console.log('PP_FMT:'+JSON.stringify({path,at,content:content.slice(at,at+3000)}));
+          }
+          console.log('PP_FMT_END');
+          JS
+      - run: npm run verify
+      - run: node --test .ai-core/tests/skills.test.mjs
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/client
+      - run: PP_STANDALONE=1 npm run test:e2e
+        working-directory: apps/client
+      - run: PP_LIVE_P2P=1 npm run test:e2e -- --grep 'two real P2P contexts'
+        working-directory: apps/client
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warehouse-candidate-report
+          path: |
+            apps/client/test-results
+            apps/client/playwright-report
+          if-no-files-found: ignore
