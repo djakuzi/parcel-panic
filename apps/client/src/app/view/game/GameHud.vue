@@ -28,6 +28,7 @@ const ui = useSessionUiStore();
       <span class="sol">■ A</span><span class="ion">■ B</span><span class="void">■ C</span>
       <span>◆ Сканер слева</span><span>❄ Охладитель справа</span>
     </div>
+    <div id="gate-status" class="gate-status">{{ ui.hud.gate }}</div>
     <div id="notice" class="notice" :key="ui.hud.notice">{{ ui.hud.notice }}</div>
     <div class="bottom">
       <div class="energy" :class="{ guest: ui.role === 'guest' }">

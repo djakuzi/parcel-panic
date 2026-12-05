@@ -7,6 +7,7 @@ export type BoxCommand = [
   height: number,
   depth: number,
   color: Color,
+  yaw?: number,
 ];
 export type RenderScene = {
   boxes: readonly BoxCommand[];

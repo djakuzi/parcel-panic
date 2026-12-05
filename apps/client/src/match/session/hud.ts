@@ -29,6 +29,7 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
     partner:
       w.players.length === 2 ? Math.round(w.players[role === 'guest' ? 0 : 1].energy) + '%' : '',
     task: w.parcels.filter((c) => c.work < 1).length + ' на обработке',
+    gate: w.gateTime > 0 ? 'Ворота открыты · ' + Math.ceil(w.gateTime) + ' с' : 'Ворота закрыты · наступи на кнопку',
     notice: w.noticeTime > 0 ? w.notice : '',
     event: remotePaused
       ? 'ПАУЗА ХОСТА'

@@ -27,6 +27,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
     combo: '×1',
     partner: '',
     task: '0 на обработке',
+    gate: 'Ворота закрыты',
     notice: '',
     event: 'СТАБИЛЬНАЯ ЗОНА',
   });

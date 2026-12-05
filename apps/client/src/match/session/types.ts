@@ -35,6 +35,7 @@ export interface HudSnapshot {
   combo: string;
   partner: string;
   task: string;
+  gate: string;
   notice: string;
   event: string;
 }

@@ -52,7 +52,7 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(0.77, 0.86, 0.87, 1);
   }
-  private box(x: number, y: number, z: number, w: number, h: number, d: number, color: Color) {
+  private box(x: number, y: number, z: number, w: number, h: number, d: number, color: Color, yaw = 0) {
     const X = w / 2,
       Y = h / 2,
       Z = d / 2;
@@ -74,10 +74,15 @@ export class Renderer {
       [3, 2, 6, 7, 1.08],
       [0, 1, 5, 4, 0.4],
     ];
-    for (const [a, b, c, e, shade] of faces)
+    const cosine = Math.cos(yaw), sine = Math.sin(yaw);
+    const normals = [[0,-1],[0,1],[-1,0],[1,0],[0,0],[0,0]];
+    for (const [face, [a,b,c,e,baseShade]] of faces.entries())
       for (const n of [a, b, c, a, c, e]) {
         const p = pts[n];
-        this.data.push(p[0] + x, p[1] + y, p[2] + z, ...color.map((v) => Math.min(1, v * shade)));
+        const [nx,nz] = normals[face];
+        const rx=nx*cosine-nz*sine, rz=nx*sine+nz*cosine;
+        const shade=face<4 ? 0.78+0.17*Math.max(0,rx*0.6+rz*0.8) : baseShade;
+        this.data.push(p[0]*cosine-p[2]*sine+x,p[1]+y,p[0]*sine+p[2]*cosine+z,...color.map((v)=>Math.min(1,v*shade)));
       }
   }
   draw(scene: RenderScene, quality: number) {
@@ -119,7 +124,12 @@ export class Renderer {
     const boxes: { depth: number; start: number }[] = [];
     const boxSize = 216;
     const paint = (start: number) => {
-      for (const face of [1, 3, 4]) {
+      const depth = (face:number) => {
+        let total=0;
+        for(let j=0;j<36;j+=6) total+=0.38*this.data[start+face*36+j]+0.64*this.data[start+face*36+j+2];
+        return total;
+      };
+      for (const face of [depth(0)>depth(1)?0:1,depth(2)>depth(3)?2:3,4]) {
         const i = start + face * 36;
         const v = this.data;
         ctx.beginPath();
