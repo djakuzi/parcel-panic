@@ -1,6 +1,18 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const read = (p) => readFileSync(p, 'utf8');
-const code = ['world', 'protocol', 'renderer', 'network', 'main']
+const code = [
+  'core/dom/index',
+  'core/input/keyboard',
+  'core/platform/tool/audio/index',
+  'core/platform/tool/clipboard/index',
+  'core/platform/tool/storage/index',
+  'core/network/adapters/trystero/index',
+  'world',
+  'protocol',
+  'renderer',
+  'network',
+  'main',
+]
   .map((n) =>
     read(`dist/src/${n}.js`)
       .replace(/^import\s+[\s\S]*?;\r?\n/gm, '')

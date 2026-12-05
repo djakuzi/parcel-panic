@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { KeyboardInput } from '../dist/src/core/input/keyboard.js';
+import { stored, store } from '../dist/src/core/platform/tool/storage/index.js';
+import { TrysteroTransport } from '../dist/src/core/network/adapters/trystero/index.js';
 import {
   createWorld,
   step,
@@ -24,6 +27,122 @@ const parcel = (kind, target = 0) => ({
   age: 0,
 });
 export const cases = [
+  [
+    'core keyboard clears on blur, visibility, keyup and dispose',
+    () => {
+      const source = new EventTarget();
+      const doc = new EventTarget();
+      let changes = 0;
+      const keyboard = new KeyboardInput(
+        (event) => keyboard.press(event.code),
+        () => changes++,
+        source,
+        doc,
+      );
+      const key = (type) => Object.assign(new Event(type), { code: 'KeyW' });
+      source.dispatchEvent(key('keydown'));
+      assert.equal(keyboard.has('KeyW'), true);
+      source.dispatchEvent(key('keyup'));
+      assert.equal(keyboard.has('KeyW'), false);
+      source.dispatchEvent(key('keydown'));
+      source.dispatchEvent(new Event('blur'));
+      assert.equal(keyboard.has('KeyW'), false);
+      source.dispatchEvent(key('keydown'));
+      doc.dispatchEvent(new Event('visibilitychange'));
+      assert.equal(keyboard.has('KeyW'), false);
+      assert.equal(changes, 1);
+      keyboard.dispose();
+      source.dispatchEvent(key('keydown'));
+      doc.dispatchEvent(new Event('visibilitychange'));
+      assert.equal(keyboard.has('KeyW'), false);
+      assert.equal(changes, 1);
+    },
+  ],
+  [
+    'core storage handles unavailable or invalid persisted values',
+    () => {
+      const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+      const data = new Map();
+      try {
+        Object.defineProperty(globalThis, 'localStorage', {
+          configurable: true,
+          value: {
+            getItem: (key) => data.get(key) ?? null,
+            setItem: (key, value) => data.set(key, value),
+          },
+        });
+        assert.deepEqual(stored('settings', { sound: true }), { sound: true });
+        store('settings', { sound: false });
+        assert.deepEqual(stored('settings', {}), { sound: false });
+        data.set('settings', '{invalid');
+        assert.equal(stored('settings', 42), 42);
+        Object.defineProperty(globalThis, 'localStorage', {
+          configurable: true,
+          get: () => {
+            throw Error('storage unavailable');
+          },
+        });
+        assert.equal(stored('settings', 42), 42);
+        assert.doesNotThrow(() => store('settings', 1));
+      } finally {
+        if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+        else delete globalThis.localStorage;
+      }
+    },
+  ],
+  [
+    'core transport is protocol-neutral and ignores callbacks after close',
+    async () => {
+      const sent = [];
+      const received = [];
+      let receive;
+      let left = 0;
+      const transport = new TrysteroTransport(
+        {
+          appId: 'test',
+          identity: 'none',
+          password: 'test',
+          maxReceiveBytes: 1024,
+          maxUsers: 2,
+        },
+        'room',
+        'channel',
+        async () => () => ({
+          makeAction: (name) => {
+            assert.equal(name, 'channel');
+            return {
+              send: async (data, target) => sent.push([data, target]),
+              onMessage: (callback) => {
+                receive = callback;
+              },
+            };
+          },
+          onPeerJoin: () => {},
+          onPeerLeave: () => {},
+          onError: () => {},
+          leave: async () => {
+            left++;
+          },
+        }),
+      );
+      await transport.connect({
+        message: (raw, peer) => received.push([raw, peer]),
+        joined: () => {},
+        left: () => {},
+        error: () => {},
+      });
+      assert.equal(transport.isOpen, true);
+      await transport.send('arbitrary text', 'peer');
+      receive('raw message', { peerId: 'peer' });
+      assert.deepEqual(sent, [['arbitrary text', { target: 'peer' }]]);
+      assert.deepEqual(received, [['raw message', 'peer']]);
+      transport.close();
+      assert.equal(transport.isOpen, false);
+      assert.equal(left, 1);
+      receive('late message', { peerId: 'peer' });
+      assert.equal(received.length, 1);
+    },
+  ],
   [
     'network adapter: two simulated peers, role checks, input, reconnect',
     async () => {

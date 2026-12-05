@@ -12,7 +12,11 @@ import {
 import { Renderer } from './renderer.js';
 import { Network, roomCode, validCode } from './network.js';
 import type { Message } from './protocol.js';
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+import { $ } from './core/dom/index.js';
+import { KeyboardInput } from './core/input/keyboard.js';
+import { closeAudio, playTone } from './core/platform/tool/audio/index.js';
+import { copyText } from './core/platform/tool/clipboard/index.js';
+import { store, stored } from './core/platform/tool/storage/index.js';
 const screen = $('screen'),
   hud = $('hud'),
   status = $('link-status');
@@ -38,46 +42,12 @@ let world: World | null = null,
   networkError = '',
   saved = false;
 let local: Input = { ...EMPTY_INPUT };
-const keys = new Set<string>();
-const stored = <T>(key: string, fallback: T): T => {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const store = (key: string, val: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(val));
-  } catch {}
-};
 let settings = stored('pp-settings', { quality: 1.5, sound: true });
 if (![1, 1.5, 2].includes(settings.quality)) settings.quality = 1.5;
 let best = stored('pp-best', 0);
 if (!Number.isFinite(best)) best = 0;
-let audio: AudioContext | null = null;
 function beep(freq = 420) {
-  if (!settings.sound) return;
-  try {
-    audio ??= new AudioContext();
-    if (audio.state === 'suspended') void audio.resume().catch(() => {});
-    const o = audio.createOscillator(),
-      g = audio.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(freq, audio.currentTime);
-    g.gain.setValueAtTime(0.035, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
-    o.connect(g);
-    g.connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + 0.13);
-    o.onended = () => {
-      o.disconnect();
-      g.disconnect();
-    };
-  } catch {
-    /* audio optional */
-  }
+  if (settings.sound) playTone(freq);
 }
 const btn = (id: string, text: string, tag = '', kind = '') =>
   `<button class="btn ${kind}" id="${id}">${text}<span>${tag}</span></button>`;
@@ -92,7 +62,7 @@ function bind(id: string, fn: () => void) {
 }
 function setView(next: string) {
   view = next;
-  keys.clear();
+  keyboard.clear();
 }
 function difficultyField() {
   return `<label>Уровень сложности<select id="difficulty"><option value="rookie">Стажёр / 6 грузов</option><option value="normal">Оператор / 9 грузов</option><option value="chaos">Катастрофа / 12 грузов</option></select></label>`;
@@ -174,8 +144,7 @@ function lobby() {
   bind('copy', () => {
     const url = new URL(location.href);
     url.hash = `room=${code}`;
-    void navigator.clipboard
-      .writeText(url.toString())
+    void copyText(url.toString())
       .then(() => {
         $('room-info').textContent = 'Ссылка скопирована.';
       })
@@ -367,11 +336,11 @@ function options(back: () => void) {
 }
 const movement = () => {
   const sx =
-      Number(keys.has('KeyD') || keys.has('ArrowRight')) -
-      Number(keys.has('KeyA') || keys.has('ArrowLeft')),
+      Number(keyboard.has('KeyD') || keyboard.has('ArrowRight')) -
+      Number(keyboard.has('KeyA') || keyboard.has('ArrowLeft')),
     sy =
-      Number(keys.has('KeyS') || keys.has('ArrowDown')) -
-      Number(keys.has('KeyW') || keys.has('ArrowUp'));
+      Number(keyboard.has('KeyS') || keyboard.has('ArrowDown')) -
+      Number(keyboard.has('KeyW') || keyboard.has('ArrowUp'));
   const len = Math.max(1, Math.hypot(sx, sy));
   return { x: (sx * 0.86 + sy * 0.51) / len, z: (-sx * 0.51 + sy * 0.86) / len };
 };
@@ -389,7 +358,7 @@ const relevant = new Set([
   'Space',
   'Escape',
 ]);
-window.addEventListener('keydown', (e) => {
+function handleKeyDown(e: KeyboardEvent) {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
   if (!relevant.has(e.code)) return;
   if (view === 'play' || view === 'pause') {
@@ -401,16 +370,13 @@ window.addEventListener('keydown', (e) => {
     }
   }
   if (view !== 'play') return;
-  keys.add(e.code);
+  keyboard.press(e.code);
   if (e.repeat) return;
   if (e.code === 'KeyE') local.grab++;
   if (e.code === 'Space') local.dash++;
   if (e.code === 'KeyQ') local.stabilize++;
-});
-window.addEventListener('keyup', (e) => keys.delete(e.code));
-window.addEventListener('blur', () => keys.clear());
-document.addEventListener('visibilitychange', () => {
-  keys.clear();
+}
+const keyboard = new KeyboardInput(handleKeyDown, () => {
   if (document.hidden && view === 'play' && role === 'solo') pause();
 });
 function updateHud(w: World) {
@@ -528,7 +494,8 @@ try {
     () => {
       net?.close();
       renderer.dispose();
-      void audio?.close();
+      keyboard.dispose();
+      closeAudio();
     },
     { once: true },
   );
