@@ -189,7 +189,7 @@ export function createMatch(
     if (m.type === 'pong') rtt = Math.max(0, Math.round(now - m.at));
   }
   function sendState() {
-    if (world && role === 'host') net?.send({ v: 1, type: 'state', world, paused });
+    if (world && role === 'host') net?.send({ v: 2, type: 'state', world, paused });
   }
   function startWorld(count: 1 | 2) {
     world = createWorld(count, ui.difficulty);
@@ -251,7 +251,7 @@ export function createMatch(
       world = null;
       previous = null;
       ui.hudVisible = false;
-      net?.send({ v: 1, type: 'lobby' });
+      net?.send({ v: 2, type: 'lobby' });
       lobby();
     }
   }
@@ -281,11 +281,11 @@ export function createMatch(
       ui.linkStatus = net.connected ? `● P2P / ${rtt || '—'} MS` : '○ P2P / WAIT';
       if (net.connected && now - lastPing > 2000) {
         lastPing = now;
-        net.send({ v: 1, type: 'ping', at: now });
+        net.send({ v: 2, type: 'ping', at: now });
       }
       if (role === 'guest' && world && net.connected && now - lastSend > 50) {
         lastSend = now;
-        net.send({ v: 1, type: 'input', seq: ++seq, input: local });
+        net.send({ v: 2, type: 'input', seq: ++seq, input: local });
       }
       if (ui.view === 'lobby' && !net.connected && now - lastReady > 25000 && !networkError) {
         networkError = 'Поиск может занять время. Проверьте код, firewall и сеть.';

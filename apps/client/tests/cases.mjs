@@ -35,6 +35,10 @@ const parcel = (kind, target = 0) => ({
   vz: 0,
   heat: 0,
   age: 0,
+  processed: false,
+  flight: 0,
+  lastThrower: -1,
+  relayed: false,
 });
 export const cases = [
   [
@@ -327,10 +331,10 @@ export const cases = [
       endpoints.get('h').joined({ peerId: 'g' });
       endpoints.get('g').joined({ peerId: 'h' });
       assert.deepEqual(ready, [1, 1]);
-      g.send({ v: 1, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
+      g.send({ v: 2, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
       await Promise.resolve();
       assert.equal(inbox[0][0].type, 'input');
-      h.send({ v: 1, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
+      h.send({ v: 2, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
       await Promise.resolve();
       assert.equal(inbox[1][0].type, 'state');
       endpoints.get('h').left({ peerId: 'g' });
@@ -497,12 +501,12 @@ export const cases = [
       assert.equal(decode('{'), null);
       assert.equal(decode('x'.repeat(35001)), null);
       assert.equal(
-        decode(JSON.stringify({ v: 1, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
+        decode(JSON.stringify({ v: 2, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
         null,
       );
       assert.equal(decode(JSON.stringify({ v: 99, type: 'lobby' })), null);
       assert.equal(
-        decode(JSON.stringify({ v: 1, type: 'input', seq: 1, input: idle() })).type,
+        decode(JSON.stringify({ v: 2, type: 'input', seq: 1, input: idle() })).type,
         'input',
       );
     },
@@ -513,7 +517,7 @@ export const cases = [
       const w = createWorld(2, 'normal', 42);
       assert.ok(validWorld(w));
       assert.equal(
-        decode(JSON.stringify({ v: 1, type: 'state', world: w, paused: false })).type,
+        decode(JSON.stringify({ v: 2, type: 'state', world: w, paused: false })).type,
         'state',
       );
       w.parcels[0].target = 99;

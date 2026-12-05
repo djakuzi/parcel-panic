@@ -16,8 +16,6 @@ export function applyThrow(w: World, p: Player, input: Input): boolean {
   p.energy -= 12;
   p.cooldown = 0.35;
   p.held = -1;
-  c.x = p.x + p.facingX * 1.15;
-  c.z = p.z + p.facingZ * 1.15;
   c.vx = p.facingX * 10.8 + p.vx * 0.2;
   c.vz = p.facingZ * 10.8 + p.vz * 0.2;
   c.flight = 1.15;
