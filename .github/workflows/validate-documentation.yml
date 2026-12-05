@@ -1,0 +1,37 @@
+name: Validate documentation migration
+on:
+  push:
+    branches: [refactor/documentation-checks]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/documentation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Export dependency lock
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const raw = JSON.stringify(JSON.parse(readFileSync('package-lock.json', 'utf8')));
+          for (let i = 0; i < raw.length; i += 4000) console.log('PP_DOC_LOCK:' + JSON.stringify(raw.slice(i, i + 4000)));
+          JS
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-preview
+          path: apps/documentation/build
+          if-no-files-found: error
