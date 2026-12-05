@@ -87,15 +87,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: client-dist
           path: .pages-input/client
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: documentation-main
           path: .pages-input/documentation
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: documentation-development
           path: .pages-input/development
@@ -129,7 +129,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             apps/client/package-lock.json
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: pages-preview
           path: .pages-output
