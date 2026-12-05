@@ -1,6 +1,58 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09131d"><title>PARCEL PANIC / Sector 07</title><link rel="stylesheet" href="./style.css"></head><body>
-<canvas id="arena" aria-label="Трёхмерная игровая арена"></canvas><div class="vignette"></div>
-<header class="mast"><div class="brand"><b>PP<span> / </span>07</b><small>ANOMALY LOGISTICS DIVISION</small></div><div id="link-status" class="tag">● OFFLINE</div></header>
-<main id="screen" class="screen" aria-live="polite"></main>
-<section id="hud" class="hud" hidden><div class="metrics"><div class="metric"><small>КВОТА / QUOTA</small><strong id="quota">0/9</strong><div class="meter"><i id="quota-bar"></i></div></div><div class="metric"><small>ЦЕЛОСТНОСТЬ</small><strong id="integrity">100%</strong><div class="meter"><i id="integrity-bar"></i></div></div><div class="metric timer"><small>ДО КОНЦА СМЕНЫ</small><strong id="time">02:00</strong></div><div class="metric"><small>ОЧКИ / SCORE</small><strong id="score">0000</strong></div></div><div class="terminal-key"><span class="sol">■ SOL / A</span><span class="ion">■ ION / B</span><span class="void">■ VOID / C</span></div><div id="notice" class="notice"></div><div class="bottom"><div class="energy"><small>ЗАРЯД ОПЕРАТОРА <span id="player-id"></span></small><div class="meter"><i id="energy-bar"></i></div><span id="held">МАНИПУЛЯТОР СВОБОДЕН</span></div><div class="event" id="event">СТАБИЛЬНАЯ ЗОНА</div><div class="shortcuts"><kbd>WASD</kbd> ходьба <kbd>E</kbd> захват / отпускание <kbd>SPACE</kbd> рывок <kbd>Q</kbd> стабилизация <kbd>ESC</kbd> меню</div></div></section>
-<footer class="footer"><span>SECTOR 07 / BUILD 0.1.0</span><span>DESKTOP OPERATORS ONLY</span></footer><script type="module" src="./src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#09131d" />
+    <title>PARCEL PANIC / Sector 07</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="arena" aria-label="Трёхмерная игровая арена"></canvas>
+    <div class="vignette"></div>
+    <header class="mast">
+      <div class="brand">
+        <b>PP<span> / </span>07</b><small>ANOMALY LOGISTICS DIVISION</small>
+      </div>
+      <div id="link-status" class="tag">● OFFLINE</div>
+    </header>
+    <main id="screen" class="screen" aria-live="polite"></main>
+    <section id="hud" class="hud" hidden>
+      <div class="metrics">
+        <div class="metric">
+          <small>КВОТА / QUOTA</small><strong id="quota">0/9</strong>
+          <div class="meter"><i id="quota-bar"></i></div>
+        </div>
+        <div class="metric">
+          <small>ЦЕЛОСТНОСТЬ</small><strong id="integrity">100%</strong>
+          <div class="meter"><i id="integrity-bar"></i></div>
+        </div>
+        <div class="metric timer">
+          <small>ДО КОНЦА СМЕНЫ</small><strong id="time">02:00</strong>
+        </div>
+        <div class="metric"><small>ОЧКИ / SCORE</small><strong id="score">0000</strong></div>
+      </div>
+      <div class="terminal-key">
+        <span class="sol">■ SOL / A</span><span class="ion">■ ION / B</span
+        ><span class="void">■ VOID / C</span>
+      </div>
+      <div id="notice" class="notice"></div>
+      <div class="bottom">
+        <div class="energy">
+          <small>ЗАРЯД ОПЕРАТОРА <span id="player-id"></span></small>
+          <div class="meter"><i id="energy-bar"></i></div>
+          <span id="held">МАНИПУЛЯТОР СВОБОДЕН</span>
+        </div>
+        <div class="event" id="event">СТАБИЛЬНАЯ ЗОНА</div>
+        <div class="shortcuts">
+          <kbd>WASD</kbd> ходьба <kbd>E</kbd> захват / отпускание <kbd>SPACE</kbd> рывок
+          <kbd>Q</kbd> стабилизация <kbd>ESC</kbd> меню
+        </div>
+      </div>
+    </section>
+    <footer class="footer">
+      <span>SECTOR 07 / BUILD 0.1.0</span><span>DESKTOP OPERATORS ONLY</span>
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
