@@ -4,7 +4,7 @@
 
 - session — lifecycle, команды, приглашение, HUD и результат.
 - authority — fixed step и подавление просроченного remote input.
-- network — протокол v3, Network, room code, валидация.
+- network — протокол v4, Network, room code, валидация.
 - synchronization — интерполяция объектов по id без мутации снимка.
 - presentation — преобразование World в RenderScene.
 - runtime — FrameLoop, Renderer и управление ресурсами.
