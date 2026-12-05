@@ -22,7 +22,8 @@
     "test:architecture": "npm --prefix ../.. run test:architecture",
     "lint:fix": "npm --prefix ../.. run lint:client:fix",
     "app:generate:docs-versions": "node scripts/generators/generateDocsVersions.mjs",
-    "verify:docs-versions": "node scripts/generators/generateDocsVersions.mjs --check && node --test tests/docs-versions.test.mjs"
+    "verify:docs-versions": "node scripts/generators/generateDocsVersions.mjs --check && node --test tests/docs-versions.test.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
     "pinia": "3.0.3",

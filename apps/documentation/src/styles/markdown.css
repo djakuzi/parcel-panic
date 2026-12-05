@@ -1,1 +1,21 @@
 .markdown h1 { letter-spacing: -0.035em; }
+
+.markdown .pp-overview-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: .75rem;
+  list-style: none;
+  padding-left: 0;
+}
+.markdown .pp-overview-cards > li {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  padding: .85rem;
+  margin: 0;
+}
+.markdown img[alt="Parcel Panic"] {
+  display: block;
+  width: 100px;
+  height: auto;
+  margin-block: 1rem;
+}

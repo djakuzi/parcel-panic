@@ -14,6 +14,7 @@
 npm ci
 cd apps/client
 npm ci
+npm run doctor
 npm run dev
 ```
 

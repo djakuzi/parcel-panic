@@ -8,6 +8,7 @@ import { baseUrls, variant, sourceRef } from './src/config/branches';
 import { rootDocuments, getDocumentSlug } from './src/config/documents';
 import { generateSidebarItems } from './src/navigation/generateSidebarItems';
 import buildMetadata from './src/config/buildMetadata';
+import overviewCards from './src/remark/overviewCards';
 const config: Config = {
   title: 'Parcel Panic',
   tagline: 'Sector 07 — техническая документация',
@@ -42,6 +43,7 @@ const config: Config = {
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           sidebarItemsGenerator: generateSidebarItems,
+          beforeDefaultRemarkPlugins: [[overviewCards, { repositoryRoot }]],
           editUrl: repositoryUrl + '/edit/' + sourceRef + '/',
           sidebarCollapsed: true,
         },

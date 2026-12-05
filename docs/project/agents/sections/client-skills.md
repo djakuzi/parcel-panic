@@ -9,3 +9,6 @@
 | parcel-panic-engine | `game-physics`, `game-rendering`, `engine-architecture` |
 
 Проверка: node --test .ai-core/tests/skills.test.mjs.
+
+
+Локальные настройки Claude используют пути относительно владельца: ../../.ai-core из apps/client; ../.ai-core из engine и game. Тест проверяет разрешение до единого marketplace; фактическое подключение в приложении агента не подтверждено.

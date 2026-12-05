@@ -34,6 +34,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: .
       - run: npm ci --no-audit --no-fund
+      - run: npm run doctor
       - run: npm run verify:docs-versions
       - run: npm run format:check
       - run: npm run lint

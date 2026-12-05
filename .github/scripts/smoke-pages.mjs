@@ -184,7 +184,23 @@ try {
     await page.goto(game+'docs/');
     await expect(page.getByText('Недавно открытые',{exact:true})).toBeVisible();
   });
-  console.log('Pages browser smoke: ' + (5 - failures.length) + '/5 scenarios passed.');
+  await scenario('documentation-repository-overviews', async page => {
+    await page.goto(game + 'docs/about/');
+    await expect(page.locator('main h1')).toContainText('PARCEL PANIC');
+    await expect(page.locator('main img[alt="Parcel Panic"]')).toBeVisible();
+    await expect(page.locator('.pp-overview-cards > li').first()).toBeVisible();
+    await page.goto(game + 'docs/contributing/');
+    await expect(page.locator('main h1')).toHaveText('Работа над проектом');
+    await expect(page.locator('.theme-doc-markdown > ol > li')).toHaveCount(5);
+    await expect(page.locator('.pp-overview-cards > li')).toHaveCount(4);
+    await page.setViewportSize({width:390,height:844});
+    for (const route of ['about/','contributing/','client/projectSetup/','client/architecture/sections/stack/']) {
+      await page.goto(game + 'docs/' + route);
+      await expect(page.locator('main h1')).toBeVisible();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'horizontal overflow on ' + route);
+    }
+  });
+  console.log('Pages browser smoke: ' + (6 - failures.length) + '/6 scenarios passed.');
   if (failures.length) throw new AggregateError(failures, 'Production browser smoke failed');
 } finally {
   await browser?.close();

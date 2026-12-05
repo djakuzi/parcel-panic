@@ -4,6 +4,7 @@
 
 | Команда | Назначение |
 |---|---|
+| npm run doctor | Node.js, npm, Git, lockfiles |
 | npm run verify:docs-versions | Актуальность версий без записи |
 | npm run format:check | Prettier |
 | npm run lint | ESLint и архитектурные границы |

@@ -1,31 +1,75 @@
 # PARCEL PANIC / Sector 07
 
-Браузерная 3D-игра о сортировке аномальных грузов. 120 секунд, три терминала, пять классов грузов, solo или два оператора через WebRTC/Trystero.
+![Parcel Panic](./apps/documentation/static/img/favicon.svg)
 
-[Играть онлайн](https://djakuzi.github.io/parcel-panic/) · [Документация](https://djakuzi.github.io/parcel-panic/docs/) · [Исходники](https://github.com/djakuzi/parcel-panic)
+**Браузерная 3D-аркада о сортировке аномальных грузов.**
 
-## Запуск
+Web · Desktop browser · Solo / P2P co-op
 
-~~~sh
+Vue 3 · TypeScript · Vite · WebGL · WebRTC
+
+[Играть](https://djakuzi.github.io/parcel-panic/) · [Документация](https://djakuzi.github.io/parcel-panic/docs/) · [Development](https://djakuzi.github.io/parcel-panic/docs/development/) · [Разработка](./CONTRIBUTING.md) · [История изменений](./CHANGELOG.md)
+
+## О проекте
+
+За 120 секунд оператор доставляет грузы к трём терминалам. Пять классов грузов, три сложности, аномалии, энергия и целостность станции. Один игрок или два оператора через WebRTC без собственного игрового сервера.
+
+[Механики и правила](./docs/game/index.md).
+
+## Архитектура
+
+```mermaid
+flowchart LR
+  App[App / Vue] --> Match[Match / Session]
+  Match --> Core[Core / Platform]
+  Match --> Game[Game / Simulation]
+  Match --> Browser[Engine / Browser]
+  Game --> Engine[Engine / Headless]
+```
+
+| Каталог | Назначение |
+|---|---|
+| apps/client | App, Core, Match и Config |
+| apps/documentation | Самостоятельный Docusaurus |
+| engine | Физика, время и рендеринг |
+| game | Headless симуляция и правила |
+| docs | Документация по владельцам |
+| .ai-core | Skills Client, Game и Engine |
+
+## Быстрый старт
+
+```sh
+git clone --branch development https://github.com/djakuzi/parcel-panic.git
+cd parcel-panic
 npm ci
 cd apps/client
 npm ci
+npm run doctor
 npm run dev
-~~~
+```
 
-Из apps/client: npm run build, npm run build:offline, npm run preview. Готовый dist/standalone.html запускается без сети в solo. WASD/стрелки — движение, E — захват, Q — стабилизация, Space — рывок, Esc — пауза. Для P2P используйте HTTPS, секретный код комнаты и доступные публичные реле.
+[Требования и установка](./docs/apps/client/projectSetup/index.md) · [Стек](./docs/apps/client/architecture/sections/stack.md).
 
-## Модули
+WASD/стрелки — движение, E — захват, Q — стабилизация, Space — рывок, Esc — пауза. Для P2P используйте HTTPS или localhost. Автономный HTML генерируется через npm run build:offline.
 
-- engine: @parcel-panic/engine (headless) и /browser.
-- game: @parcel-panic/game, независимые правила и World.
-- apps/client: App, Core, Match, Config.
-- apps/documentation: независимый Docusaurus.
-- docs: project, apps, engine, game.
-- .ai-core: три плагина skills.
+## Документация
+
+### Приложения и модули
+
+- [Client](./docs/apps/client/index.md) — интерфейс, Match, Core, ввод и запуск.
+- [Documentation](./docs/apps/documentation/index.md) — навигация, поиск, чтение и публикация.
+- [Engine](./docs/engine/index.md) — физика, время и рендеринг.
+- [Game](./docs/game/index.md) — правила и симуляция.
+
+### Разработка
+
+- [Общие правила кода](./docs/project/code/index.md).
+- [Процесс работы](./docs/project/workflow/index.md).
+- [AI-агенты](./docs/project/agents/index.md).
+- [Состояние проекта](./docs/project/projectState/index.md).
 
 ## Проверки
 
-Из корня: npm run verify:engine, npm run verify:game, npm run verify:client, npm run verify. Из apps/client: npx playwright install chromium, npm run test:e2e. Live P2P: PP_LIVE_P2P=1 npm run test:e2e -- --grep "two real P2P contexts". Документация: npm ci и npm run build в apps/documentation.
+Из корня: npm run verify:engine, npm run verify:game, npm run verify:client, npm run verify. Для Chromium E2E установите браузер через npx playwright install chromium в apps/client. Все gates публикации описаны в [CI/CD](./docs/project/workflow/sections/deployment.md). [GitHub Actions](https://github.com/djakuzi/parcel-panic/actions).
 
-[Общие правила](docs/project/code/index.md) · [Состояние](docs/project/projectState/sections/project-state.md) · [Ограничения](docs/project/projectState/sections/known-issues.md) · [Публикация](docs/project/workflow/sections/deployment.md). CI не меняет исходники. Лицензия должна быть выбрана владельцем.
+Лицензия должна быть выбрана владельцем.
