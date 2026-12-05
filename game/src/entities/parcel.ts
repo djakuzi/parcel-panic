@@ -10,8 +10,10 @@ export type Parcel = PhysicsBody & {
   angle: number;
   spin: number;
   work: number;
+  deadline: number;
+  damage: number;
   carrier: number;
   assists: number;
 };
-export const mass = (p: Parcel) => (p.kind === 'heavy' ? 3.4 : p.kind === 'magnet' ? 1.6 : 1);
+export const mass = (p: Parcel) => (p.kind === 'heavy' ? 3.4 : p.kind === 'magnet' || p.kind === 'reactor' ? 1.6 : 1);
 export const radius = (p: Parcel) => (p.kind === 'heavy' ? 0.75 : 0.52);

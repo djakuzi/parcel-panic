@@ -1,5 +1,6 @@
 import { dist } from '@parcel-panic/engine';
 import { TERMINALS } from '../scenes/sector07.js';
+import { recordOrder, stationHint } from './orders.js';
 import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
@@ -23,7 +24,7 @@ export function resolveDeliveries(w: World) {
     const terminal = TERMINALS.findIndex((t) => dist(t, c) < 1.35);
     if (terminal >= 0 && !w.players.some((p) => p.held === c.id) && Math.hypot(c.vx, c.vz) < 2.5) {
       if (terminal === c.target && c.work < 1) {
-        notice(w, c.kind === 'magnet' ? 'Сначала сканер слева!' : 'Сначала охладитель справа!');
+        notice(w, stationHint(c));
         continue;
       }
       remove.add(c.id);
@@ -37,6 +38,8 @@ export function resolveDeliveries(w: World) {
           (c.assists & 2 ? 100 : 0) +
           (c.assists & 4 ? 80 : 0) +
           (c.assists & 8 ? 120 : 0) +
+          (c.assists & 16 ? 120 : 0) +
+          recordOrder(w,c) +
           (c.kind === 'magnet' || c.kind === 'volatile' ? 40 : 0);
         w.score += bonus;
         notice(w, bonus ? `Отличная работа! ×${w.combo} +${bonus} бонус` : `Доставка! ×${w.combo}`);

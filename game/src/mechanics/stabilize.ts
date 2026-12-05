@@ -9,7 +9,7 @@ export function applyStabilize(w: World, p: Player, input: Input) {
   if (p.energy < 20) return;
   p.energy -= 20;
   const held = w.parcels.find((c) => c.id === p.held);
-  if (held && held.kind !== 'heavy' && held.kind !== 'volatile') {
+  if (held && held.kind !== 'heavy' && held.kind !== 'volatile' && held.kind !== 'reactor' && held.kind !== 'fragile') {
     p.held = -1;
     held.vx = p.facingX * 11 + p.vx * 0.2;
     held.vz = p.facingZ * 11 + p.vz * 0.2;

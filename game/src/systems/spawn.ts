@@ -1,4 +1,5 @@
 import { KINDS, MAX_PARCELS, SPAWN_INTERVALS, type Kind } from '../config/game.js';
+import { initialWork } from '../systems/orders.js';
 import { notice, random } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
@@ -11,7 +12,7 @@ export function spawnParcel(w: World, kind?: Kind) {
   if (lane === undefined) return;
   const x = lane,
     z = 5.7;
-  const cargoKind = kind ?? KINDS[Math.floor(random(w) * KINDS.length)];
+  const cargoKind = kind ?? (w.nextId === 5 ? 'reactor' : w.nextId === 6 ? 'fragile' : KINDS[Math.floor(random(w) * KINDS.length)]);
   w.parcels.push({
     id: w.nextId++,
     kind: cargoKind,
@@ -24,7 +25,9 @@ export function spawnParcel(w: World, kind?: Kind) {
     age: 0,
     angle: 0,
     spin: 0,
-    work: cargoKind === 'magnet' || cargoKind === 'volatile' ? 0 : 1,
+    work: initialWork(cargoKind),
+    deadline: !kind && (w.nextId - 1) % 2 === 1 ? 38 : 0,
+    damage: 0,
     carrier: -1,
     assists: 0,
   });

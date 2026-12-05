@@ -11,6 +11,9 @@ export type World = {
   parcels: Parcel[];
   score: number;
   delivered: number;
+  expressDelivered: number;
+  teamDelivered: number;
+  complexDelivered: number;
   quota: number;
   integrity: number;
   time: number;

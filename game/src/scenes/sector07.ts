@@ -16,3 +16,6 @@ export const BARRIERS = [
   { x: 2.6, z: -2.8, halfX: 1.15, halfZ: 0.38 },
 ] as const;
 export const SWITCH = { x: -4.5, z: -0.8, radius: 0.9 } as const;
+
+export const PACKER = { x: 0, z: 1.9, radius: 1.35, color: '#e8a64b', name: 'Упаковщик' } as const;
+export const POWER_PAD = { x: 4.1, z: -0.95, radius: 0.9 } as const;
