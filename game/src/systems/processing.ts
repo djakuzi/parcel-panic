@@ -13,7 +13,7 @@ export function updateProcessing(w:World,dt:number) {
       c.heat=Math.max(0,c.heat-8*dt);
     if(!station||dist(c,station)>station.radius||Math.hypot(c.vx,c.vz)>2.5)continue;
     const reactor=c.kind==='reactor';
-    const boost=reactor&&w.players.length===2&&w.players.some(p=>p.held!==c.id&&dist(p,POWER_PAD)<=POWER_PAD.radius);
+    const boost=reactor&&w.players.length===2&&w.players.some((p,i)=>p.held!==c.id&&dist(p,POWER_PAD)<=POWER_PAD.radius&&dist(w.players[1-i],c)<=3.2);
     const limit=reactor&&needed==='magnet'?0.5:1;
     const previous=c.work;
     const duration=reactor?(boost?0.65:1.8):needed==='packer'?1.1:0.8;

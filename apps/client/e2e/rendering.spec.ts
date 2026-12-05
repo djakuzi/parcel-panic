@@ -12,6 +12,8 @@ test('renderer starts and draws the warehouse and first order guide', async ({ p
   await page.locator('#start').click();
   await expect(page.locator('#first-order-guide')).toContainText('Подойдите');
   await expect(page.locator('#quota')).toHaveText('0/6');
+  await expect(page.locator('#contracts')).toContainText('Срочные 0/2 · Сложные 0/2');
+  await expect(page.locator('#urgent-order')).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath('warehouse-play.png') });
   expect(errors).toEqual([]);
