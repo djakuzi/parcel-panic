@@ -101,7 +101,7 @@ jobs:
           path: .pages-input/development
       - run: node --test .github/tests/pages.test.mjs
       - run: node .github/scripts/assemble-pages.mjs .pages-input/client .pages-input/documentation .pages-output .pages-input/development
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pages-preview
           path: .pages-output
@@ -139,7 +139,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: apps/client
       - run: node .github/scripts/smoke-pages.mjs .pages-output .pages-smoke
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pages-smoke-report
