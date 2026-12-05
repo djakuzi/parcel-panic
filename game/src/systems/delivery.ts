@@ -22,12 +22,16 @@ export function resolveDeliveries(w: World) {
     }
     const terminal = TERMINALS.findIndex((t) => dist(t, c) < 1.35);
     if (terminal >= 0 && !w.players.some((p) => p.held === c.id) && Math.hypot(c.vx, c.vz) < 2.5) {
+      if (terminal === c.target && c.kind === 'sealed' && !c.processed) {
+        if (w.noticeTime < 0.25) notice(w, 'Сначала на сканер: фиолетовая зона + Q');
+        continue;
+      }
       remove.add(c.id);
       if (terminal === c.target) {
         w.delivered++;
         w.combo++;
         w.comboTime = 12;
-        w.score += 100 + Math.min(w.combo - 1, 5) * 25 + (c.kind === 'heavy' ? 50 : 0);
+        w.score += 100 + Math.min(w.combo - 1, 5) * 25 + (c.kind === 'heavy' ? 50 : 0) + (c.kind === 'sealed' ? 50 : 0) + (c.relayed ? 75 : 0);
         notice(w, `Доставка принята ×${w.combo}`);
       } else {
         w.integrity -= 12;

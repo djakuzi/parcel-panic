@@ -16,6 +16,10 @@ export function spawnParcel(w: World, kind?: Kind) {
     vz: 0,
     heat: 0,
     age: 0,
+    processed: false,
+    flight: 0,
+    lastThrower: -1,
+    relayed: false,
   });
 }
 

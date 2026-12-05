@@ -1,6 +1,7 @@
 import { integrate, bound } from '@parcel-panic/engine';
 import { EMPTY_INPUT, type Input } from '../entities/player.js';
 import { applyGrab } from '../mechanics/grab.js';
+import { applyThrow } from '../mechanics/throw.js';
 import { applyDash } from '../mechanics/dash.js';
 import { applyStabilize } from '../mechanics/stabilize.js';
 import { BOUNDS } from '../scenes/sector07.js';
@@ -22,11 +23,12 @@ export function updatePlayers(w: World, inputs: readonly Input[], dt: number) {
     const held = w.parcels.find((c) => c.id === p.held);
     if (!held) p.held = -1;
     p.cooldown = Math.max(0, p.cooldown - dt);
-    const speed = held?.kind === 'heavy' ? 2.9 : held ? 4.2 : 5.5;
-    const friction = 1 - Math.exp(-10 * dt);
+    const together = held?.kind === 'heavy' && w.players.filter((other) => other.held === held.id).length === 2;
+    const speed = together ? 5.1 : held?.kind === 'heavy' ? 3.3 : held ? 5.1 : 6.8;
+    const friction = 1 - Math.exp(-16 * dt);
     p.vx += (x * speed - p.vx) * friction;
     p.vz += (z * speed - p.vz) * friction;
-    applyDash(p, input);
+    if (!applyThrow(w, p, input)) applyDash(p, input);
     applyStabilize(w, p, input);
     p.energy = clamp(p.energy + dt * (w.event === 'blackout' ? 3 : 13), 0, 100);
     integrate(p, dt);
