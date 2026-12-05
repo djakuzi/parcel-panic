@@ -1,5 +1,9 @@
 import {
   STATIONS,
+  PACKER,
+  POWER_PAD,
+  nextStation,
+  isExpress,
   TERMINALS,
   GATE,
   BARRIERS,
@@ -120,8 +124,22 @@ class SceneBuilder {
       this.box(c.x, y - r * 0.6, c.z, r * 1.8, 0.13, r * 2.2, C.blue);
       this.box(c.x, y + r * 1.03, c.z, r * 1.3, 0.12, r * 0.38, C.blue);
     }
+    if(c.kind==='reactor'){
+      this.box(c.x,y+r*1.15,c.z,0.65,0.28,0.65,C.ink,0.06);
+      this.box(c.x,y+r*1.46,c.z,0.35,0.35,0.35,c.work>=1?C.green:c.work>=0.5?C.blue:C.violet,0.09);
+      for(const x of [-0.31,0.31])this.box(c.x+x,y+r*0.94,c.z,0.1,0.2,0.78,C.steel);
+    }
+    if(c.kind==='fragile'){
+      this.box(c.x,y+r*0.95,c.z,0.72,0.085,0.72,c.work>=1?C.cream:C.blue,0.02);
+      for(const x of [-0.37,0.37])this.box(c.x+x,y,c.z,0.12,r*1.75,1.06,c.work>=1?C.navy:C.white,0.025);
+      if(c.damage>0)this.box(c.x,y+r*1.06,c.z,0.12+c.damage*0.45,0.065,0.12,C.red);
+    }
     this.rotateFrom(start, c.x, c.z, c.angle);
-    if (c.kind === 'magnet' || c.kind === 'volatile') {
+    if(isExpress(c)){
+      const pulse=0.14+Math.sin(t*7+c.id)*0.035;
+      this.box(c.x,y+r*1.75+0.45,c.z,pulse,0.26,pulse,C.orange,0.025);
+    }
+    if (['magnet','volatile','reactor','fragile'].includes(c.kind)) {
       const h = y + r * 1.6 + 0.12;
       this.box(c.x, h, c.z, r * 1.7, 0.09, 0.15, C.ink);
       if (c.work > 0)
@@ -141,7 +159,7 @@ class SceneBuilder {
         0.13,
         0.13,
         0.13,
-        c.work === 1 ? C.green : c.kind === 'magnet' ? C.violet : C.blue,
+        c.work === 1 ? C.green : nextStation(c)==='magnet'?C.violet:nextStation(c)==='packer'?C.orange:C.blue,
       );
     }
   }
@@ -294,7 +312,7 @@ class SceneBuilder {
         this.box(term.x + (n - 2) * 0.42, 0.53, term.z - 1.3, 0.24, 0.12, 0.04, color, 0.012);
       this.mark(term.x, 1.36, term.z - 1.25, i, 2);
     }
-    for (const station of STATIONS) {
+    for (const station of [...STATIONS,{...PACKER,kind:'packer' as const}]) {
       const color = rgb(station.color);
       this.box(station.x, 0.035, station.z, 3.35, 0.07, 3.35, color);
       this.box(station.x, 0.08, station.z, 2.9, 0.09, 2.9, C.cream);
@@ -304,7 +322,7 @@ class SceneBuilder {
       }
       const active = w?.parcels.some(
         (c) =>
-          c.kind === station.kind &&
+          nextStation(c) === station.kind &&
           c.work < 1 &&
           Math.hypot(c.x - station.x, c.z - station.z) < station.radius,
       );
@@ -352,6 +370,10 @@ class SceneBuilder {
         for (const x of [-0.5, 0, 0.5])
           this.box(station.x + x, 0.15, station.z, 0.11, 0.04, 1, color);
     }
+    const powered=w?.players.some(p=>Math.hypot(p.x-POWER_PAD.x,p.z-POWER_PAD.z)<=POWER_PAD.radius);
+    this.box(POWER_PAD.x,0.07,POWER_PAD.z,1.7,0.14,1.7,C.navy,0.05);
+    this.box(POWER_PAD.x,0.16,POWER_PAD.z,1.45,0.10,1.45,powered?C.green:C.violet,0.045);
+    for(let k=-1;k<=1;k++)this.box(POWER_PAD.x+k*0.29,0.225,POWER_PAD.z,0.15,0.04,0.84,C.white);
     this.equipment(w, t);
     this.box(0, 0.04, 5.9, 20.1, 0.08, 1.9, C.navy);
     for (let x = -9.75; x < 10; x += 0.75) {
@@ -393,6 +415,8 @@ class SceneBuilder {
             angle: 0.18 * i,
             spin: 0,
             work: 0.65,
+            deadline: 0,
+            damage: 0,
             carrier: -1,
             assists: 0,
           },

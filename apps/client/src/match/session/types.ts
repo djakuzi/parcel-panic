@@ -15,6 +15,10 @@ export type View =
 
 export type MatchResult = {
   won: boolean;
+  stars: number;
+  expressDelivered: number;
+  teamDelivered: number;
+  complexDelivered: number;
   delivered: number;
   quota: number;
   score: number;
@@ -24,6 +28,8 @@ export type MatchResult = {
 import type { Difficulty } from '@parcel-panic/game';
 export interface HudSnapshot {
   guide: string;
+  urgent: string;
+  contracts: string;
   quota: string;
   integrity: string;
   score: string;

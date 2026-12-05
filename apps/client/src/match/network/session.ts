@@ -59,7 +59,7 @@ export class Network {
               (this.peer && this.peer !== peerId) ||
               (this.reserved && this.reserved !== m.token)
             ) {
-              this.direct({ v: 3, type: 'reject' }, peerId);
+              this.direct({ v: 4, type: 'reject' }, peerId);
               return;
             }
             const first = !this.peer;
@@ -67,7 +67,7 @@ export class Network {
             this.reserved = m.token;
             if (first) {
               this.seq = -1;
-              this.direct({ v: 3, type: 'hello', role: this.role, token: this.token }, peerId);
+              this.direct({ v: 4, type: 'hello', role: this.role, token: this.token }, peerId);
               this.callbacks.ready();
             }
             return;
@@ -89,13 +89,13 @@ export class Network {
           }
           if ((m.type === 'state' || m.type === 'lobby') && this.role !== 'guest') return;
           if (m.type === 'ping') {
-            this.direct({ v: 3, type: 'pong', at: m.at }, peerId);
+            this.direct({ v: 4, type: 'pong', at: m.at }, peerId);
             return;
           }
           this.callbacks.message(m);
         },
         joined: (peerId) => {
-          this.direct({ v: 3, type: 'hello', role: this.role, token: this.token }, peerId);
+          this.direct({ v: 4, type: 'hello', role: this.role, token: this.token }, peerId);
         },
         left: (peerId) => {
           if (peerId === this.peer) {

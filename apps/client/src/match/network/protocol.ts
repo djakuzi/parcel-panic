@@ -2,14 +2,14 @@ import { DIFFICULTIES, EVENTS, KINDS } from '@parcel-panic/game';
 import type { PhysicsBody } from '@parcel-panic/engine';
 import type { Input } from '@parcel-panic/game';
 import type { World } from '@parcel-panic/game';
-export const VERSION = 3;
+export const VERSION = 4;
 export type Message =
-  | { v: 3; type: 'hello'; role: 'host' | 'guest'; token: string }
-  | { v: 3; type: 'input'; seq: number; input: Input }
-  | { v: 3; type: 'state'; world: World; paused: boolean }
-  | { v: 3; type: 'lobby' }
-  | { v: 3; type: 'reject' }
-  | { v: 3; type: 'ping' | 'pong'; at: number };
+  | { v: 4; type: 'hello'; role: 'host' | 'guest'; token: string }
+  | { v: 4; type: 'input'; seq: number; input: Input }
+  | { v: 4; type: 'state'; world: World; paused: boolean }
+  | { v: 4; type: 'lobby' }
+  | { v: 4; type: 'reject' }
+  | { v: 4; type: 'ping' | 'pong'; at: number };
 const obj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (n: unknown, min: number, max: number): n is number =>
@@ -63,8 +63,10 @@ export function validWorld(v: unknown): v is World {
         num(p.heat, 0, 11) &&
         num(p.age, 0, 130) &&
         num(p.work, 0, 1) &&
+        num(p.deadline, 0, 60) &&
+        num(p.damage, 0, 1) &&
         int(p.carrier, -1, 1) &&
-        int(p.assists, 0, 15) &&
+        int(p.assists, 0, 31) &&
         num(p.angle, -Math.PI, Math.PI) &&
         num(p.spin, -10, 10),
     )
@@ -74,6 +76,9 @@ export function validWorld(v: unknown): v is World {
     num(v.gateTime, 0, 6) &&
     int(v.score, 0, 1e6) &&
     int(v.delivered, 0, 100) &&
+    int(v.expressDelivered, 0, v.delivered) &&
+    int(v.teamDelivered, 0, v.delivered) &&
+    int(v.complexDelivered, 0, v.delivered) &&
     int(v.quota, 1, 30) &&
     num(v.integrity, 0, 100) &&
     num(v.time, 0, 120) &&
