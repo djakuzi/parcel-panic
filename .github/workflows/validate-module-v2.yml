@@ -1,0 +1,87 @@
+name: Migration v2 / Validate candidate
+on:
+  push:
+    branches: [refactor/module-v2-checks]
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate migration
+        run: |
+          node .migration/build-modules.mjs
+          node .migration/build-architecture.mjs
+          node .migration/build-docs-ai.mjs
+          node .migration/build-docs-app.mjs
+          node .migration/build-ci.mjs
+      - name: Resolve independent npm locks
+        run: |
+          npm install --package-lock-only --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          cd apps/client
+          npm install --package-lock-only --no-audit --no-fund
+          npm ci --no-audit --no-fund
+      - name: Normalize formatting
+        run: |
+          npx prettier --write engine game scripts apps/client/src apps/client/tests apps/client/scripts apps/client/e2e apps/client/index.html apps/client/*.json apps/client/*.ts apps/client/*.mjs package.json tsconfig*.json eslint.config.mjs prettier.config.mjs
+      - name: Export generated tracked files
+        run: |
+          git add -A
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const paths = execFileSync('git',['diff','--cached','--name-status','--no-renames','-z'],{encoding:'utf8',maxBuffer:10000000}).split('\0');
+          for(let i=0;i+1<paths.length;i+=2){
+            const [status,path]=[paths[i],paths[i+1]];
+            if(path.startsWith('.migration/')||path==='.github/workflows/validate-module-v2.yml')continue;
+            if(status==='D'){console.log('PP_MIGRATION:'+JSON.stringify({path,delete:true}));continue;}
+            const content=readFileSync(path,'utf8');
+            for(let at=0;at<content.length;at+=3500)console.log('PP_MIGRATION:'+JSON.stringify({path,at,content:content.slice(at,at+3500)}));
+          }
+          console.log('PP_MIGRATION_END');
+          JS
+      - name: Verify Engine, Game, Client and architecture
+        run: npm run verify
+      - name: AI and Pages assembler
+        run: |
+          node --test .ai-core/tests/skills.test.mjs
+          node --test .github/tests/pages.test.mjs
+      - name: Browser client regression tests
+        working-directory: apps/client
+        run: |
+          npx playwright install --with-deps chromium
+          PP_STANDALONE=1 npm run test:e2e
+          PP_LIVE_P2P=1 npm run test:e2e -- --grep 'two real P2P contexts'
+      - name: Build both documentation variants
+        working-directory: apps/documentation
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          DOCS_VARIANT=main npm run build
+          npm run test:site
+          mv build ../../.docs-main
+          DOCS_VARIANT=development npm run build
+          npm run test:site
+          mv build ../../.docs-development
+      - name: Assemble and exercise actual Pages artifact
+        run: |
+          node .github/scripts/assemble-pages.mjs apps/client/dist .docs-main .pages-output .docs-development
+          node .github/scripts/smoke-pages.mjs .pages-output .pages-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: migration-v2-report
+          path: |
+            .pages-smoke
+            apps/client/test-results
+            apps/client/playwright-report
+          if-no-files-found: ignore
