@@ -17,10 +17,10 @@ export function resolveCollisions(w: World) {
     { x: 0, z: -BOUNDS.z - 1, halfX: BOUNDS.x + 2, halfZ: 1 },
     { x: 0, z: BOUNDS.z + 1, halfX: BOUNDS.x + 2, halfZ: 1 },
   ];
-  const solveWalls = (body: PhysicsBody, s: Shape, invMass: number, parcel?:Parcel) => {
+  const solveWalls = (body: PhysicsBody, s: Shape, invMass: number, parcel?: Parcel) => {
     for (const wall of walls) {
       // Static wall data must never be mutated across ticks.
-      const impulse=solveRigidContact(
+      const impulse = solveRigidContact(
         body,
         s,
         invMass,
@@ -30,7 +30,7 @@ export function resolveCollisions(w: World) {
         0.05,
         0.4,
       );
-      if(parcel)damageFragile(w,parcel,impulse);
+      if (parcel) damageFragile(w, parcel, impulse);
     }
     const lx = BOUNDS.x - extent(body, s, { x: 1, z: 0 }),
       lz = BOUNDS.z - extent(body, s, { x: 0, z: 1 });
@@ -49,7 +49,7 @@ export function resolveCollisions(w: World) {
         sa = shape(radius(a));
       for (let j = i + 1; j < w.parcels.length; j++) {
         const b = w.parcels[j];
-        const impulse=solveRigidContact(
+        const impulse = solveRigidContact(
           a,
           sa,
           1 / mass(a),
@@ -58,10 +58,12 @@ export function resolveCollisions(w: World) {
           1 / mass(b),
           a.kind === 'slippery' || b.kind === 'slippery' ? 0.25 : 0.08,
         );
-        damageFragile(w,a,impulse);damageFragile(w,b,impulse);
+        damageFragile(w, a, impulse);
+        damageFragile(w, b, impulse);
       }
-      for (const p of w.players) damageFragile(w,a,solveRigidContact(p, robot, 0.5, a, sa, 1 / mass(a)));
-      solveWalls(a, sa, 1 / mass(a),a);
+      for (const p of w.players)
+        damageFragile(w, a, solveRigidContact(p, robot, 0.5, a, sa, 1 / mass(a)));
+      solveWalls(a, sa, 1 / mass(a), a);
     }
     if (w.players.length === 2)
       solveRigidContact(w.players[0], robot, 0.5, w.players[1], robot, 0.5);

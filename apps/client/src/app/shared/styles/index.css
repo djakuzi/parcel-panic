@@ -615,12 +615,67 @@ input {
   }
 }
 
-.order-board {position:absolute;top:calc(10% + 120px);right:3%;display:grid;gap:4px;max-width:235px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff9edee;color:var(--ink);font-size:12px;box-shadow:0 3px 9px #34485c15;}
-.order-board b {font-size:10px;letter-spacing:.06em;color:var(--muted);}
-#urgent-order {color:#a64d0e;font-weight:700;}
-.shift-stars {display:flex;justify-content:center;gap:12px;font-size:52px;color:#ddd2bb;margin:6px 0 16px;}
-.shift-stars .earned {color:#e8a03c;text-shadow:0 2px 0 #ae6b22;}
-.result-contracts {display:grid;gap:6px;background:#f5e9cd;padding:12px;border-radius:12px;}
-.result-contracts span {display:flex;justify-content:space-between;font-size:14px;}
-@media(max-width:1000px){.order-board{top:calc(10% + 120px);max-width:190px;font-size:11px;}}
-@media(max-width:700px){.order-board{top:auto;bottom:15%;max-width:90%;right:5%;font-size:10px;}}
+.order-board {
+  position: absolute;
+  top: calc(10% + 120px);
+  right: 3%;
+  display: grid;
+  gap: 4px;
+  max-width: 235px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff9edee;
+  color: var(--ink);
+  font-size: 12px;
+  box-shadow: 0 3px 9px #34485c15;
+}
+.order-board b {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+#urgent-order {
+  color: #a64d0e;
+  font-weight: 700;
+}
+.shift-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 52px;
+  color: #ddd2bb;
+  margin: 6px 0 16px;
+}
+.shift-stars .earned {
+  color: #e8a03c;
+  text-shadow: 0 2px 0 #ae6b22;
+}
+.result-contracts {
+  display: grid;
+  gap: 6px;
+  background: #f5e9cd;
+  padding: 12px;
+  border-radius: 12px;
+}
+.result-contracts span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+@media (max-width: 1000px) {
+  .order-board {
+    top: calc(10% + 120px);
+    max-width: 190px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 700px) {
+  .order-board {
+    top: auto;
+    bottom: 15%;
+    max-width: 90%;
+    right: 5%;
+    font-size: 10px;
+  }
+}

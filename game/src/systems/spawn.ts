@@ -12,7 +12,13 @@ export function spawnParcel(w: World, kind?: Kind) {
   if (lane === undefined) return;
   const x = lane,
     z = 5.7;
-  const cargoKind = kind ?? (w.nextId === 5 ? 'reactor' : w.nextId === 6 ? 'fragile' : KINDS[Math.floor(random(w) * KINDS.length)]);
+  const cargoKind =
+    kind ??
+    (w.nextId === 5
+      ? 'reactor'
+      : w.nextId === 6
+        ? 'fragile'
+        : KINDS[Math.floor(random(w) * KINDS.length)]);
   w.parcels.push({
     id: w.nextId++,
     kind: cargoKind,

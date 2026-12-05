@@ -1,7 +1,22 @@
-export type Kind = 'standard' | 'heavy' | 'magnet' | 'volatile' | 'slippery' | 'reactor' | 'fragile';
+export type Kind =
+  | 'standard'
+  | 'heavy'
+  | 'magnet'
+  | 'volatile'
+  | 'slippery'
+  | 'reactor'
+  | 'fragile';
 export type Difficulty = 'rookie' | 'normal' | 'chaos';
 export type EventKind = 'calm' | 'wind' | 'blackout' | 'surge';
-export const KINDS: Kind[] = ['standard', 'heavy', 'magnet', 'volatile', 'slippery', 'reactor', 'fragile'];
+export const KINDS: Kind[] = [
+  'standard',
+  'heavy',
+  'magnet',
+  'volatile',
+  'slippery',
+  'reactor',
+  'fragile',
+];
 export const EVENTS: EventKind[] = ['calm', 'wind', 'blackout', 'surge'];
 export const DIFFICULTIES: Difficulty[] = ['rookie', 'normal', 'chaos'];
 export const DT = 1 / 60;

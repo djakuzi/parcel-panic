@@ -4,25 +4,46 @@ import { notice } from '../world/helpers.js';
 import { nextStation } from './orders.js';
 import type { World } from '../world/types.js';
 
-export function updateProcessing(w:World,dt:number) {
-  for(const c of w.parcels) {
-    const needed=nextStation(c);
-    const station=needed==='packer'?PACKER:STATIONS.find(s=>s.kind===needed);
+export function updateProcessing(w: World, dt: number) {
+  for (const c of w.parcels) {
+    const needed = nextStation(c);
+    const station = needed === 'packer' ? PACKER : STATIONS.find((s) => s.kind === needed);
     // Cooling remains available after processing volatile cargo.
-    if(c.kind==='volatile' && dist(c,STATIONS[1])<=STATIONS[1].radius && Math.hypot(c.vx,c.vz)<=2.5)
-      c.heat=Math.max(0,c.heat-8*dt);
-    if(!station||dist(c,station)>station.radius||Math.hypot(c.vx,c.vz)>2.5)continue;
-    const reactor=c.kind==='reactor';
-    const boost=reactor&&w.players.length===2&&w.players.some((p,i)=>p.held!==c.id&&dist(p,POWER_PAD)<=POWER_PAD.radius&&dist(w.players[1-i],c)<=3.2);
-    const limit=reactor&&needed==='magnet'?0.5:1;
-    const previous=c.work;
-    const duration=reactor?(boost?0.65:1.8):needed==='packer'?1.1:0.8;
-    c.work=Math.min(limit,c.work+dt*(reactor?0.5:1)/duration);
-    if(boost&&!(c.assists&16)&&c.work===limit){
-      c.assists|=16;
-      notice(w,'Питание от напарника! +120 при доставке');
-    }else if(previous<limit&&c.work===limit){
-      notice(w,limit===0.5?'Реактор отсканирован — в охладитель!':needed==='packer'?'Упаковано — на отправку!':needed==='magnet'?'Сканирование завершено!':'Груз охлаждён — на отправку!');
+    if (
+      c.kind === 'volatile' &&
+      dist(c, STATIONS[1]) <= STATIONS[1].radius &&
+      Math.hypot(c.vx, c.vz) <= 2.5
+    )
+      c.heat = Math.max(0, c.heat - 8 * dt);
+    if (!station || dist(c, station) > station.radius || Math.hypot(c.vx, c.vz) > 2.5) continue;
+    const reactor = c.kind === 'reactor';
+    const boost =
+      reactor &&
+      w.players.length === 2 &&
+      w.players.some(
+        (p, i) =>
+          p.held !== c.id &&
+          dist(p, POWER_PAD) <= POWER_PAD.radius &&
+          dist(w.players[1 - i], c) <= 3.2,
+      );
+    const limit = reactor && needed === 'magnet' ? 0.5 : 1;
+    const previous = c.work;
+    const duration = reactor ? (boost ? 0.65 : 1.8) : needed === 'packer' ? 1.1 : 0.8;
+    c.work = Math.min(limit, c.work + (dt * (reactor ? 0.5 : 1)) / duration);
+    if (boost && !(c.assists & 16) && c.work === limit) {
+      c.assists |= 16;
+      notice(w, 'Питание от напарника! +120 при доставке');
+    } else if (previous < limit && c.work === limit) {
+      notice(
+        w,
+        limit === 0.5
+          ? 'Реактор отсканирован — в охладитель!'
+          : needed === 'packer'
+            ? 'Упаковано — на отправку!'
+            : needed === 'magnet'
+              ? 'Сканирование завершено!'
+              : 'Груз охлаждён — на отправку!',
+      );
     }
   }
 }
