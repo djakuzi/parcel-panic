@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 test('solo, pause, settings persistence', async ({ page }) => {
   await page.goto('/');
   await page.locator('#solo').click();
@@ -56,4 +58,35 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     await a.close();
     await b.close();
   }
+});
+
+test('standalone Vue build runs solo without network', async ({ page }) => {
+  test.skip(process.env.PP_STANDALONE !== '1', 'Requires standalone build');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('https://**/*', (route) => route.abort());
+  await page.goto(pathToFileURL(resolve('dist/standalone.html')).href);
+  await page.locator('#solo').click();
+  await page.locator('#difficulty').selectOption('rookie');
+  await page.locator('#start').click();
+  await expect(page.locator('#quota')).toHaveText('0/6');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#resume')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Vue overlays return to the paused match', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solo').click();
+  await page.locator('#start').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#settings').click();
+  await expect(page.locator('#quality')).toBeVisible();
+  await page.locator('#back').click();
+  await expect(page.locator('#resume')).toBeVisible();
+  await page.locator('#help').click();
+  await page.locator('#back').click();
+  await expect(page.locator('#resume')).toBeVisible();
+  await page.locator('#resume').click();
+  await expect(page.locator('#resume')).not.toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { KeyboardInput } from '../../../core/input/keyboard.js';
-import type { View } from '../../router/viewState.js';
+import type { View } from '../../domain/session/types.js';
 
 export type MatchAction = 'grab' | 'dash' | 'stabilize';
 

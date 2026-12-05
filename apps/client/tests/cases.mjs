@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { createViewRouter } from '../dist/src/app/router/viewState.js';
-import { homeScreen, soloScreen, multiScreen } from '../dist/src/app/view/menu/screens.js';
+import { inviteUrl, parseInvite } from '../dist/src/app/domain/session/invite.js';
+import { projectHud } from '../dist/src/app/domain/session/hud.js';
+import { normalizeSettings } from '../dist/src/app/domain/settings/preferences.js';
 import { integrate } from '../dist/src/engine/physics/body.js';
 import { bound, collide } from '../dist/src/engine/physics/collision.js';
 import { blendBody } from '../dist/src/engine/interpolation/blendBody.js';
@@ -34,25 +35,34 @@ const parcel = (kind, target = 0) => ({
 });
 export const cases = [
   [
-    'app view router keeps transitions independent of DOM',
+    'app invite links preserve base path and legacy hash',
     () => {
-      let transitions = 0;
-      const router = createViewRouter(() => transitions++);
-      assert.equal(router.current, 'home');
-      router.go('solo');
-      assert.equal(router.current, 'solo');
-      router.go('play');
-      assert.equal(router.current, 'play');
-      assert.equal(transitions, 2);
+      const code = 'a'.repeat(24);
+      assert.equal(parseInvite('#room=' + code), code);
+      assert.equal(parseInvite('#room=bad'), null);
+      assert.equal(inviteUrl('https://example.test/parcel-panic/', code), 'https://example.test/parcel-panic/#room=' + code);
     },
   ],
   [
-    'app menu views keep stable action and input identifiers',
+    'app HUD is a detached scalar snapshot of world',
     () => {
-      assert.ok(homeScreen(42).includes('42 очков'));
-      assert.ok(homeScreen(42).includes('id="solo"'));
-      assert.ok(soloScreen().includes('id="difficulty"'));
-      assert.ok(multiScreen().includes('id="room-input"'));
+      const w = make();
+      const hud = projectHud(w, 'solo', false);
+      assert.equal(hud.quota, '0/6');
+      assert.equal(hud.time, '02:00');
+      w.time = 30;
+      w.players[0].energy = 50;
+      assert.equal(hud.time, '02:00');
+      assert.equal(hud.energyWidth, '100%');
+      assert.equal(projectHud(w, 'solo', false).energyWidth, '50%');
+    },
+  ],
+  [
+    'app settings normalize invalid stored data',
+    () => {
+      assert.deepEqual(normalizeSettings(null), { quality: 1.5, sound: true });
+      assert.deepEqual(normalizeSettings({ quality: 1, sound: false }), { quality: 1, sound: false });
+      assert.deepEqual(normalizeSettings({ quality: 3, sound: 'bad' }), { quality: 1.5, sound: true });
     },
   ],
   [

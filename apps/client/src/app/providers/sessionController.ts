@@ -1,38 +1,30 @@
-import { DT, type Difficulty } from '../../../config/configs/game.js';
-import { EMPTY_INPUT, type Input } from '../../../game/entities/player.js';
-import type { World } from '../../../game/world/types.js';
-import { createWorld } from '../../../game/world/createWorld.js';
-import { interpolate } from '../../../game/presentation/interpolate.js';
-import { advanceAuthoritative, neutralInput } from '../../../game/session/authoritative.js';
-import { Renderer } from '../../../engine/renderer/renderer.js';
-import { FrameLoop } from '../../../engine/loop/frameLoop.js';
-import { FixedStep } from '../../../engine/loop/fixedStep.js';
-import { buildScene } from '../../../game/presentation/scene.js';
-import { Network, roomCode, validCode } from '../../../game/network/session.js';
-import type { Message } from '../../../game/network/protocol.js';
-import { closeAudio, playTone } from '../../../core/platform/tool/audio/index.js';
-import { copyText } from '../../../core/platform/tool/clipboard/index.js';
-import type { SessionRole } from '../../domain/session/types.js';
-import { createViewRouter, type View } from '../../router/viewState.js';
-import { createPreferences } from '../../stores/preferences.js';
-import { createPanel } from '../../shared/components/panel.js';
-import {
-  homeScreen,
-  soloScreen,
-  multiScreen,
-  helpScreen,
-  readRoomCode,
-} from '../../view/menu/screens.js';
-import { lobbyScreen, setLaunchEnabled, setRoomInfo } from '../../view/lobby/screen.js';
-import { pauseScreen, disconnectScreen } from '../../overlay/screens.js';
-import { resultScreen } from '../../view/result/screen.js';
-import { settingsScreen, bindSettings } from '../../view/settings/screen.js';
-import { setHudVisible, updateHud } from '../../view/game/hud.js';
-import { setLinkStatus } from '../../layouts/status.js';
-import { bindDifficulty } from '../matchSetup/difficulty.js';
-import { createMatchControls } from '../matchInput/controls.js';
+import { DT } from '../../config/configs/game.js';
+import { EMPTY_INPUT, type Input } from '../../game/entities/player.js';
+import type { World } from '../../game/world/types.js';
+import { createWorld } from '../../game/world/createWorld.js';
+import { interpolate } from '../../game/presentation/interpolate.js';
+import { advanceAuthoritative, neutralInput } from '../../game/session/authoritative.js';
+import { Renderer } from '../../engine/renderer/renderer.js';
+import { FrameLoop } from '../../engine/loop/frameLoop.js';
+import { FixedStep } from '../../engine/loop/fixedStep.js';
+import { buildScene } from '../../game/presentation/scene.js';
+import { Network, roomCode, validCode } from '../../game/network/session.js';
+import type { Message } from '../../game/network/protocol.js';
+import { closeAudio, playTone } from '../../core/platform/tool/audio/index.js';
+import { copyText } from '../../core/platform/tool/clipboard/index.js';
+import type { SessionRole, View } from '../domain/session/types.js';
+import type { SessionActions } from '../domain/session/actions.js';
+import { inviteUrl, parseInvite } from '../domain/session/invite.js';
+import { projectHud } from '../domain/session/hud.js';
+import type { usePreferencesStore } from '../stores/preferences.js';
+import type { useSessionUiStore } from '../stores/sessionUi.js';
+import { createMatchControls } from '../features/matchInput/controls.js';
 
-export function createSessionController(canvas: HTMLCanvasElement) {
+export function createSessionController(
+  ui: ReturnType<typeof useSessionUiStore>,
+  preferences: ReturnType<typeof usePreferencesStore>,
+  navigate: (view: View) => void,
+) {
   let renderer: Renderer;
   let world: World | null = null,
     previous: World | null = null,
@@ -41,7 +33,6 @@ export function createSessionController(canvas: HTMLCanvasElement) {
     role: SessionRole = 'solo',
     paused = false,
     remotePaused = false,
-    difficulty: Difficulty = 'normal',
     seq = 0,
     lastRemote = 0,
     remoteInput: Input = { ...EMPTY_INPUT },
@@ -54,22 +45,20 @@ export function createSessionController(canvas: HTMLCanvasElement) {
     networkError = '',
     saved = false;
   let local: Input = { ...EMPTY_INPUT };
-  const preferences = createPreferences();
+  let backTarget: () => void = home;
+
   function beep(freq = 420) {
     if (preferences.settings.sound) playTone(freq);
   }
-  const screen = createPanel(beep);
-  const panel = screen.show;
-  const bind = screen.bind;
-  const router = createViewRouter(() => controls.clear());
+
   function setView(next: View) {
-    router.go(next);
+    ui.view = next;
+    ui.role = role;
+    ui.error = '';
+    controls.clear();
+    navigate(next);
   }
-  function bindMatchDifficulty() {
-    bindDifficulty(difficulty, (next) => {
-      difficulty = next;
-    });
-  }
+
   function leave() {
     net?.close();
     net = null;
@@ -81,63 +70,61 @@ export function createSessionController(canvas: HTMLCanvasElement) {
     networkError = '';
     disconnectAt = 0;
     lastState = 0;
-    setHudVisible(false);
-    setLinkStatus('● OFFLINE');
+    ui.hudVisible = false;
+    ui.linkStatus = '● OFFLINE';
+    ui.connected = false;
+    ui.roomCode = '';
+    ui.roomInfo = '';
+    ui.result = null;
   }
   function home() {
     leave();
     setView('home');
-    panel(homeScreen(preferences.best), true);
-    bind('solo', soloMenu);
-    bind('multi', multiMenu);
-    bind('help', () => help(home));
-    bind('settings', () => options(home));
   }
+
   function soloMenu() {
     setView('solo');
-    panel(soloScreen());
-    bindMatchDifficulty();
-    bind('start', () => startWorld(1));
-    bind('back', home);
   }
+
   function multiMenu() {
     setView('multi');
-    panel(multiScreen());
-    bind('create', () => openRoom('host', roomCode()));
-    bind('join', () => {
-      const code = readRoomCode();
-      if (!validCode(code)) {
-        screen.error('Нужен код из 24 шестнадцатеричных символов.');
-        return;
-      }
-      openRoom('guest', code);
-    });
-    bind('back', home);
   }
+
+  function joinRoom(value: string) {
+    const code = value.trim().toLowerCase();
+    if (!validCode(code)) {
+      ui.error = 'Нужен код из 24 шестнадцатеричных символов.';
+      return;
+    }
+    openRoom('guest', code);
+  }
+
   function lobby() {
     if (!net) return;
     setView('lobby');
-    const code = net.code;
-    panel(lobbyScreen(role, code, net.connected));
-    screen.error(networkError);
-    bindMatchDifficulty();
-    setLaunchEnabled(net.connected);
-    bind('launch', () => {
-      if (net?.connected) startWorld(2);
-    });
-    bind('copy', () => {
-      const url = new URL(location.href);
-      url.hash = `room=${code}`;
-      void copyText(url.toString())
-        .then(() => {
-          setRoomInfo('Ссылка скопирована.');
-        })
-        .catch(() => {
-          window.prompt('Скопируйте ссылку:', url.toString());
-        });
-    });
-    bind('back', home);
+    ui.roomCode = net.code;
+    ui.connected = net.connected;
+    ui.roomInfo = net.connected
+      ? 'Напарник подключён.'
+      : 'Поиск напарника через публичные ретрансляторы…';
+    ui.error = networkError;
   }
+
+  function copyInvite() {
+    if (!net) return;
+    const code = net.code;
+    const url = inviteUrl(location.href, code);
+    void copyText(url)
+      .then(() => {
+        if (ui.view === 'lobby' && ui.roomCode === code) {
+          ui.roomInfo = 'Ссылка скопирована.';
+        }
+      })
+      .catch(() => {
+        window.prompt('Скопируйте ссылку:', url);
+      });
+  }
+
   function openRoom(mode: 'host' | 'guest', code: string) {
     leave();
     role = mode;
@@ -167,12 +154,12 @@ export function createSessionController(canvas: HTMLCanvasElement) {
         if (world && world.status === 'running') {
           paused = true;
           connectionLost();
-        } else if (router.current === 'lobby') lobby();
+        } else if (ui.view === 'lobby') lobby();
       },
       message: receive,
       error: (s) => {
         networkError = s;
-        screen.error(s);
+        ui.error = s;
       },
     });
     lobby();
@@ -185,7 +172,7 @@ export function createSessionController(canvas: HTMLCanvasElement) {
       lastRemote = now;
     }
     if (m.type === 'state' && role === 'guest') {
-      if (world && m.world.tick < world.tick && router.current !== 'lobby') return;
+      if (world && m.world.tick < world.tick && ui.view !== 'lobby') return;
       const first = !world;
       previous = world ?? m.world;
       world = m.world;
@@ -197,16 +184,16 @@ export function createSessionController(canvas: HTMLCanvasElement) {
         saved = false;
         playing();
       }
-      if (router.current === 'disconnect' && net?.connected) {
+      if (ui.view === 'disconnect' && net?.connected) {
         paused = false;
         playing();
       }
-      if (world.status !== 'running' && router.current !== 'result') result();
+      if (world.status !== 'running' && ui.view !== 'result') result();
     }
     if (m.type === 'lobby' && role === 'guest') {
       world = null;
       previous = null;
-      setHudVisible(false);
+      ui.hudVisible = false;
       paused = false;
       lobby();
     }
@@ -216,7 +203,7 @@ export function createSessionController(canvas: HTMLCanvasElement) {
     if (world && role === 'host') net?.send({ v: 1, type: 'state', world, paused });
   }
   function startWorld(count: 1 | 2) {
-    world = createWorld(count, difficulty);
+    world = createWorld(count, ui.difficulty);
     previous = null;
     local = { ...EMPTY_INPUT };
     remoteInput = { ...EMPTY_INPUT };
@@ -230,20 +217,17 @@ export function createSessionController(canvas: HTMLCanvasElement) {
   }
   function playing() {
     setView('play');
-    screen.clear();
-    setHudVisible(true);
+    if (world) ui.hud = projectHud(world, role, remotePaused);
+    ui.hudVisible = true;
   }
+
   function pause() {
     if (!world || world.status !== 'running') return;
     paused = true;
     sendState();
     setView('pause');
-    panel(pauseScreen(role));
-    bind('resume', resume);
-    bind('settings', () => options(pause));
-    bind('help', () => help(pause));
-    bind('exit', home);
   }
+
   function resume() {
     paused = false;
     playing();
@@ -251,47 +235,45 @@ export function createSessionController(canvas: HTMLCanvasElement) {
   }
   function connectionLost() {
     setView('disconnect');
-    panel(disconnectScreen());
-    bind('exit', home);
   }
+
   function result() {
     if (!world) return;
-    setView('result');
     const won = world.status === 'won';
     if (!saved) {
       saved = true;
       preferences.saveScore(world.score);
       beep(won ? 740 : 140);
     }
-    panel(resultScreen(world, role, preferences.best));
-    bind('retry', () => {
-      if (role === 'solo') startWorld(1);
-      else {
-        world = null;
-        previous = null;
-        setHudVisible(false);
-        net?.send({ v: 1, type: 'lobby' });
-        lobby();
-      }
-    });
-    bind('exit', home);
+    ui.result = {
+      won,
+      delivered: world.delivered,
+      quota: world.quota,
+      score: world.score,
+      integrity: Math.round(world.integrity),
+    };
+    setView('result');
   }
-  function help(back: () => void) {
-    setView('help');
-    panel(helpScreen());
-    bind('back', back);
+
+  function retry() {
+    if (role === 'guest') return;
+    if (role === 'solo') startWorld(1);
+    else {
+      world = null;
+      previous = null;
+      ui.hudVisible = false;
+      net?.send({ v: 1, type: 'lobby' });
+      lobby();
+    }
   }
-  function options(back: () => void) {
-    setView('settings');
-    panel(settingsScreen());
-    const save = bindSettings(preferences.settings, preferences.saveSettings);
-    bind('back', () => {
-      save();
-      back();
-    });
+
+  function secondary(next: 'help' | 'settings') {
+    backTarget = ui.view === 'pause' ? pause : home;
+    setView(next);
   }
+
   const controls = createMatchControls(
-    () => router.current,
+    () => ui.view,
     () => role === 'solo',
     pause,
     resume,
@@ -306,9 +288,9 @@ export function createSessionController(canvas: HTMLCanvasElement) {
     oldIntegrity = 100;
   function frame(now: number, dt: number) {
     const move = controls.movement();
-    local = { ...local, ...(router.current === 'play' && !paused ? move : { x: 0, z: 0 }) };
+    local = { ...local, ...(ui.view === 'play' && !paused ? move : { x: 0, z: 0 }) };
     if (net) {
-      setLinkStatus(net.connected ? `● P2P / ${rtt || '—'} MS` : '○ P2P / WAIT');
+      ui.linkStatus = net.connected ? `● P2P / ${rtt || '—'} MS` : '○ P2P / WAIT';
       if (net.connected && now - lastPing > 2000) {
         lastPing = now;
         net.send({ v: 1, type: 'ping', at: now });
@@ -318,28 +300,28 @@ export function createSessionController(canvas: HTMLCanvasElement) {
         net.send({ v: 1, type: 'input', seq: ++seq, input: local });
       }
       if (
-        router.current === 'lobby' &&
+        ui.view === 'lobby' &&
         !net.connected &&
         now - lastReady > 25000 &&
         !networkError
       ) {
         networkError = 'Поиск может занять время. Проверьте код, firewall и сеть.';
-        screen.error(networkError);
+        ui.error = networkError;
       }
       if (
         world &&
         role === 'guest' &&
         net.connected &&
         now - lastState > 8000 &&
-        router.current === 'play'
+        ui.view === 'play'
       ) {
         paused = true;
         connectionLost();
       }
-      if (disconnectAt && now - disconnectAt > 30000 && router.current === 'disconnect') {
+      if (disconnectAt && now - disconnectAt > 30000 && ui.view === 'disconnect') {
         net.close();
         net = null;
-        screen.error('Время ожидания истекло. Вернитесь в меню.');
+        ui.error = 'Время ожидания истекло. Вернитесь в меню.';
       }
     }
     if (world && role !== 'guest') {
@@ -350,11 +332,11 @@ export function createSessionController(canvas: HTMLCanvasElement) {
         lastSend = now;
         sendState();
       }
-      if (world.status !== 'running' && router.current !== 'result') result();
+      if (world.status !== 'running' && ui.view !== 'result') result();
     }
     if (world && now - lastHud > 80) {
       lastHud = now;
-      updateHud(world, role, remotePaused);
+      ui.hud = projectHud(world, role, remotePaused);
       if (world.score > oldScore) beep(690);
       if (world.integrity < oldIntegrity) beep(180);
       oldScore = world.score;
@@ -370,10 +352,10 @@ export function createSessionController(canvas: HTMLCanvasElement) {
       preferences.settings.quality,
     );
   }
-  function start() {
+  function start(canvas: HTMLCanvasElement) {
     renderer = new Renderer(canvas);
-    const hash = location.hash.match(/^#room=([0-9a-f]{24})$/);
-    if (hash) openRoom('guest', hash[1]);
+    const code = parseInvite(location.hash);
+    if (code) openRoom('guest', code);
     else home();
     frameLoop.start();
   }
@@ -384,5 +366,29 @@ export function createSessionController(canvas: HTMLCanvasElement) {
     controls.dispose();
     closeAudio();
   }
-  return { start, dispose };
+  function click<Args extends unknown[]>(fn: (...args: Args) => void) {
+    return (...args: Args) => {
+      beep();
+      fn(...args);
+    };
+  }
+
+  const actions: SessionActions = {
+    home: click(home),
+    soloMenu: click(soloMenu),
+    multiMenu: click(multiMenu),
+    startSolo: click(() => startWorld(1)),
+    createRoom: click(() => openRoom('host', roomCode())),
+    joinRoom: click(joinRoom),
+    launch: click(() => {
+      if (net?.connected && role === 'host') startWorld(2);
+    }),
+    copyInvite: click(copyInvite),
+    resume: click(resume),
+    retry: click(retry),
+    showHelp: click(() => secondary('help')),
+    showSettings: click(() => secondary('settings')),
+    back: click(() => backTarget()),
+  };
+  return { start, dispose, actions };
 }
