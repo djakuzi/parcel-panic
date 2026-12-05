@@ -1,0 +1,31 @@
+/* Parcel Panic documentation, independent from the game UI. */
+:root {
+  --ifm-color-primary: #176f78;
+  --ifm-color-primary-dark: #14646c;
+  --ifm-color-primary-darker: #135e66;
+  --ifm-color-primary-darkest: #104e54;
+  --ifm-color-primary-light: #197a84;
+  --ifm-color-primary-lighter: #1b808a;
+  --ifm-color-primary-lightest: #1f919c;
+  --ifm-font-family-base: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ifm-code-font-size: 92%;
+  --ifm-navbar-height: 3.75rem;
+  --ifm-heading-font-weight: 700;
+}
+[data-theme='dark'] {
+  --ifm-background-color: #101b25;
+  --ifm-background-surface-color: #162531;
+  --ifm-color-primary: #78d8d1;
+  --ifm-color-primary-dark: #54cbc3;
+  --ifm-color-primary-darker: #43c5bc;
+  --ifm-color-primary-darkest: #2d9f97;
+  --ifm-color-primary-light: #9ce5df;
+  --ifm-color-primary-lighter: #adebe6;
+  --ifm-color-primary-lightest: #e3f8f6;
+  --ifm-navbar-background-color: #15232f;
+  --ifm-footer-background-color: #0b141d;
+}
+.navbar__brand { font-family: var(--ifm-font-family-monospace); letter-spacing: 0.08em; }
+.markdown h1 { letter-spacing: -0.035em; }
+.theme-doc-sidebar-container { font-size: 0.94rem; }
+.footer__copyright { font-size: 0.75rem; letter-spacing: 0.06em; }

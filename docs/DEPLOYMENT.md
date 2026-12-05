@@ -1,3 +1,0 @@
-# Deployment
-
-Репозиторий: https://github.com/djakuzi/parcel-panic, ветка main. Vite base `./`, относительные пути и hash `#room=...` поддерживают GitHub Pages в подпапке. Workflow: verify → live-p2p → deploy. Runner Ubuntu 24.04 для Playwright 1.56.1. Первый запуск: npm install, Prettier, проверки, коммит lockfile и форматирования; затем npm ci и строгий format:check. E2E и реальные P2P E2E — обязательные gates публикации. Live job получает SHA проверенного дерева с lockfile. GitHub Pages уже настроен; deployment run 47518088883 завершился успешно. Публичный адрес: https://djakuzi.github.io/parcel-panic/. CI: https://github.com/djakuzi/parcel-panic/actions. Публичные Nostr-реле не требуют собственного бэкенда; их доступность не гарантирована.

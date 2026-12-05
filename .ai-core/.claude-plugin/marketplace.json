@@ -1,0 +1,14 @@
+{
+  "name": "parcel-panic-local",
+  "description": "Локальный marketplace Parcel Panic.",
+  "owner": {
+    "name": "djakuzi"
+  },
+  "plugins": [
+    {
+      "name": "parcel-panic-client",
+      "source": "./client",
+      "description": "Специализированные skills Parcel Panic: архитектура, дизайн, физика, P2P, рендеринг, UI/UX, анимация и визуальный аудит."
+    }
+  ]
+}

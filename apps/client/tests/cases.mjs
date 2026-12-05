@@ -1,0 +1,541 @@
+import assert from 'node:assert/strict';
+import { inviteUrl, parseInvite } from '../dist/src/app/domain/session/invite.js';
+import { projectHud } from '../dist/src/app/domain/session/hud.js';
+import { normalizeSettings } from '../dist/src/app/domain/settings/preferences.js';
+import { integrate } from '../dist/src/engine/physics/body.js';
+import { bound, collide } from '../dist/src/engine/physics/collision.js';
+import { blendBody } from '../dist/src/engine/interpolation/blendBody.js';
+import { FixedStep } from '../dist/src/engine/loop/fixedStep.js';
+import { buildScene } from '../dist/src/game/presentation/scene.js';
+import { KeyboardInput } from '../dist/src/core/input/keyboard.js';
+import { stored, store } from '../dist/src/core/platform/tool/storage/index.js';
+import { TrysteroTransport } from '../dist/src/core/network/adapters/trystero/index.js';
+import { DT } from '../dist/src/config/configs/game.js';
+import { EMPTY_INPUT } from '../dist/src/game/entities/player.js';
+import { TERMINALS } from '../dist/src/game/scenes/sector07.js';
+import { createWorld } from '../dist/src/game/world/createWorld.js';
+import { step } from '../dist/src/game/world/step.js';
+import { interpolate } from '../dist/src/game/presentation/interpolate.js';
+import { spawnParcel } from '../dist/src/game/systems/spawn.js';
+import { Network } from '../dist/src/game/network/session.js';
+import { decode, validWorld } from '../dist/src/game/network/protocol.js';
+import { advanceAuthoritative, neutralInput } from '../dist/src/game/session/authoritative.js';
+const make = () => createWorld(1, 'rookie', 42);
+const idle = () => ({ ...EMPTY_INPUT });
+const parcel = (kind, target = 0) => ({
+  id: 55,
+  kind,
+  target,
+  x: 0,
+  z: 0,
+  vx: 0,
+  vz: 0,
+  heat: 0,
+  age: 0,
+});
+export const cases = [
+  [
+    'app invite links preserve base path and legacy hash',
+    () => {
+      const code = 'a'.repeat(24);
+      assert.equal(parseInvite('#room=' + code), code);
+      assert.equal(parseInvite('#room=bad'), null);
+      assert.equal(
+        inviteUrl('https://example.test/parcel-panic/', code),
+        'https://example.test/parcel-panic/#room=' + code,
+      );
+    },
+  ],
+  [
+    'app HUD is a detached scalar snapshot of world',
+    () => {
+      const w = make();
+      const hud = projectHud(w, 'solo', false);
+      assert.equal(hud.quota, '0/6');
+      assert.equal(hud.time, '02:00');
+      w.time = 30;
+      w.players[0].energy = 50;
+      assert.equal(hud.time, '02:00');
+      assert.equal(hud.energyWidth, '100%');
+      assert.equal(projectHud(w, 'solo', false).energyWidth, '50%');
+    },
+  ],
+  [
+    'app settings normalize invalid stored data',
+    () => {
+      assert.deepEqual(normalizeSettings(null), { quality: 1.5, sound: true });
+      assert.deepEqual(normalizeSettings({ quality: 1, sound: false }), {
+        quality: 1,
+        sound: false,
+      });
+      assert.deepEqual(normalizeSettings({ quality: 3, sound: 'bad' }), {
+        quality: 1.5,
+        sound: true,
+      });
+    },
+  ],
+  [
+    'game authoritative session drops stale movement and keeps action counters',
+    () => {
+      const w = createWorld(2, 'rookie', 42);
+      const p = w.players[1];
+      p.grab = 3;
+      p.dash = 4;
+      p.stabilize = 5;
+      assert.deepEqual(neutralInput(p), { x: 0, z: 0, grab: 3, dash: 4, stabilize: 5 });
+      advanceAuthoritative(w, new FixedStep(DT), DT, idle(), { ...idle(), x: 1 }, 350);
+      assert.equal(w.tick, 1);
+      assert.equal(p.grab, 3);
+      assert.equal(p.dash, 4);
+      assert.equal(p.stabilize, 5);
+      assert.equal(p.energy, 100);
+    },
+  ],
+  [
+    'game delivery takes precedence over timeout when quota is reached on the last tick',
+    () => {
+      const w = make();
+      w.time = DT;
+      w.delivered = w.quota - 1;
+      w.parcels = [{ ...parcel('standard'), x: TERMINALS[0].x, z: TERMINALS[0].z }];
+      step(w, [idle()]);
+      assert.equal(w.time, 0);
+      assert.equal(w.status, 'won');
+      assert.equal(w.score, 100);
+    },
+  ],
+  [
+    'engine fixed step accumulates time, caps updates and resets',
+    () => {
+      const loop = new FixedStep(0.125, 2);
+      let count = 0;
+      const update = () => count++;
+      loop.advance(0.0625, update);
+      assert.equal(count, 0);
+      loop.advance(0.0625, update);
+      assert.equal(count, 1);
+      loop.advance(0.5, update);
+      assert.equal(count, 3);
+      loop.advance(0, update);
+      assert.equal(count, 5);
+      loop.advance(0.0625, update);
+      loop.reset();
+      loop.advance(0.0625, update);
+      assert.equal(count, 5);
+    },
+  ],
+  [
+    'engine physics integrates, bounds and resolves collisions without game types',
+    () => {
+      const a = { x: 0, z: 0, vx: 2, vz: 0 };
+      integrate(a, 0.5);
+      assert.equal(a.x, 1);
+      bound(a, 0.5, { x: 1, z: 1 });
+      assert.equal(a.x, 0.5);
+      assert.equal(a.vx, -0.7);
+      const b = { x: 1, z: 0, vx: -1, vz: 0 };
+      collide(a, b, 0.5, 0.5, 1, 1);
+      assert.equal(b.x - a.x, 1);
+      assert.ok(a.vx < b.vx);
+    },
+  ],
+  [
+    'engine interpolation preserves current properties without mutating snapshots',
+    () => {
+      const a = { x: 0, z: 2, vx: 1, vz: 0, extra: 0 };
+      const b = { x: 4, z: 0, vx: 3, vz: 2, extra: 1 };
+      assert.deepEqual(blendBody(a, b, 0.5), { ...b, x: 2, z: 1 });
+      assert.equal(a.x, 0);
+      assert.equal(b.x, 4);
+      assert.equal(blendBody(undefined, b, 0.5), b);
+    },
+  ],
+  [
+    'game presentation produces deterministic neutral box commands',
+    () => {
+      const w = make();
+      const before = structuredClone(w);
+      const scene = buildScene(w, 0);
+      assert.deepEqual(buildScene(w, 0), scene);
+      assert.deepEqual(w, before);
+      assert.ok(scene.groundCount > 0 && scene.groundCount < scene.boxes.length);
+      assert.ok(scene.boxes.every((box) => box.length === 7 && box[6].length === 3));
+      assert.ok(buildScene(null, 0).boxes.length > 0);
+    },
+  ],
+  [
+    'core keyboard clears on blur, visibility, keyup and dispose',
+    () => {
+      const source = new EventTarget();
+      const doc = new EventTarget();
+      let changes = 0;
+      const keyboard = new KeyboardInput(
+        (event) => keyboard.press(event.code),
+        () => changes++,
+        source,
+        doc,
+      );
+      const key = (type) => Object.assign(new Event(type), { code: 'KeyW' });
+      source.dispatchEvent(key('keydown'));
+      assert.equal(keyboard.has('KeyW'), true);
+      source.dispatchEvent(key('keyup'));
+      assert.equal(keyboard.has('KeyW'), false);
+      source.dispatchEvent(key('keydown'));
+      source.dispatchEvent(new Event('blur'));
+      assert.equal(keyboard.has('KeyW'), false);
+      source.dispatchEvent(key('keydown'));
+      doc.dispatchEvent(new Event('visibilitychange'));
+      assert.equal(keyboard.has('KeyW'), false);
+      assert.equal(changes, 1);
+      keyboard.dispose();
+      source.dispatchEvent(key('keydown'));
+      doc.dispatchEvent(new Event('visibilitychange'));
+      assert.equal(keyboard.has('KeyW'), false);
+      assert.equal(changes, 1);
+    },
+  ],
+  [
+    'core storage handles unavailable or invalid persisted values',
+    () => {
+      const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+      const data = new Map();
+      try {
+        Object.defineProperty(globalThis, 'localStorage', {
+          configurable: true,
+          value: {
+            getItem: (key) => data.get(key) ?? null,
+            setItem: (key, value) => data.set(key, value),
+          },
+        });
+        assert.deepEqual(stored('settings', { sound: true }), { sound: true });
+        store('settings', { sound: false });
+        assert.deepEqual(stored('settings', {}), { sound: false });
+        data.set('settings', '{invalid');
+        assert.equal(stored('settings', 42), 42);
+        Object.defineProperty(globalThis, 'localStorage', {
+          configurable: true,
+          get: () => {
+            throw Error('storage unavailable');
+          },
+        });
+        assert.equal(stored('settings', 42), 42);
+        assert.doesNotThrow(() => store('settings', 1));
+      } finally {
+        if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+        else delete globalThis.localStorage;
+      }
+    },
+  ],
+  [
+    'core transport is protocol-neutral and ignores callbacks after close',
+    async () => {
+      const sent = [];
+      const received = [];
+      let receive;
+      let left = 0;
+      const transport = new TrysteroTransport(
+        {
+          appId: 'test',
+          identity: 'none',
+          password: 'test',
+          maxReceiveBytes: 1024,
+          maxUsers: 2,
+        },
+        'room',
+        'channel',
+        async () => () => ({
+          makeAction: (name) => {
+            assert.equal(name, 'channel');
+            return {
+              send: async (data, target) => sent.push([data, target]),
+              onMessage: (callback) => {
+                receive = callback;
+              },
+            };
+          },
+          onPeerJoin: () => {},
+          onPeerLeave: () => {},
+          onError: () => {},
+          leave: async () => {
+            left++;
+          },
+        }),
+      );
+      await transport.connect({
+        message: (raw, peer) => received.push([raw, peer]),
+        joined: () => {},
+        left: () => {},
+        error: () => {},
+      });
+      assert.equal(transport.isOpen, true);
+      await transport.send('arbitrary text', 'peer');
+      receive('raw message', { peerId: 'peer' });
+      assert.deepEqual(sent, [['arbitrary text', { target: 'peer' }]]);
+      assert.deepEqual(received, [['raw message', 'peer']]);
+      transport.close();
+      assert.equal(transport.isOpen, false);
+      assert.equal(left, 1);
+      receive('late message', { peerId: 'peer' });
+      assert.equal(received.length, 1);
+    },
+  ],
+  [
+    'network adapter: two simulated peers, role checks, input, reconnect',
+    async () => {
+      const endpoints = new Map();
+      const load = (id) => async () => () => {
+        const ep = { id, msg: () => {}, joined: () => {}, left: () => {} };
+        endpoints.set(id, ep);
+        return {
+          makeAction: () => ({
+            send: async (data, { target }) => {
+              const remote = endpoints.get(target);
+              if (remote) remote.msg(data, { peerId: id });
+            },
+            onMessage: (cb) => {
+              ep.msg = cb;
+            },
+          }),
+          onPeerJoin: (cb) => {
+            ep.joined = cb;
+          },
+          onPeerLeave: (cb) => {
+            ep.left = cb;
+          },
+          onError: () => {},
+          leave: async () => {},
+        };
+      };
+      const inbox = [[], []],
+        ready = [0, 0],
+        lost = [0, 0];
+      const cb = (i) => ({
+        ready: () => ready[i]++,
+        lost: () => lost[i]++,
+        message: (m) => inbox[i].push(m),
+        error: (message) => {
+          throw Error(message);
+        },
+      });
+      const h = new Network('host', 'a'.repeat(24), cb(0), load('h')),
+        g = new Network('guest', 'a'.repeat(24), cb(1), load('g'));
+      await h.connect();
+      await g.connect();
+      endpoints.get('h').joined({ peerId: 'g' });
+      endpoints.get('g').joined({ peerId: 'h' });
+      assert.deepEqual(ready, [1, 1]);
+      g.send({ v: 1, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
+      await Promise.resolve();
+      assert.equal(inbox[0][0].type, 'input');
+      h.send({ v: 1, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
+      await Promise.resolve();
+      assert.equal(inbox[1][0].type, 'state');
+      endpoints.get('h').left({ peerId: 'g' });
+      endpoints.get('g').left({ peerId: 'h' });
+      assert.deepEqual(lost, [1, 1]);
+      endpoints.get('h').joined({ peerId: 'g' });
+      assert.deepEqual(ready, [2, 2]);
+      h.close();
+      g.close();
+    },
+  ],
+  ['seeded world is deterministic', () => assert.deepEqual(make(), make())],
+  [
+    'movement and dash consume energy',
+    () => {
+      const w = make();
+      const x = w.players[0].x;
+      step(w, [{ ...idle(), x: 1, dash: 1 }]);
+      assert.ok(w.players[0].x > x);
+      assert.ok(w.players[0].energy < 80);
+    },
+  ],
+  [
+    'grab edge is not repeated; release works',
+    () => {
+      const w = make();
+      w.players[0].x = 0;
+      w.players[0].z = 0;
+      w.parcels = [{ ...parcel('standard'), x: 1 }];
+      step(w, [{ ...idle(), grab: 1 }]);
+      assert.equal(w.players[0].held, 55);
+      step(w, [{ ...idle(), grab: 1 }]);
+      assert.equal(w.players[0].held, 55);
+      step(w, [{ ...idle(), grab: 2 }]);
+      assert.equal(w.players[0].held, -1);
+    },
+  ],
+  [
+    'correct delivery awards score and wins at quota',
+    () => {
+      const w = make();
+      w.delivered = w.quota - 1;
+      w.parcels = [{ ...parcel('heavy'), x: TERMINALS[0].x, z: TERMINALS[0].z }];
+      step(w, [idle()]);
+      assert.equal(w.status, 'won');
+      assert.equal(w.score, 150);
+      assert.equal(w.parcels.length, 0);
+    },
+  ],
+  [
+    'wrong delivery damages station',
+    () => {
+      const w = make();
+      w.parcels = [{ ...parcel('standard', 1), x: TERMINALS[0].x, z: TERMINALS[0].z }];
+      step(w, [idle()]);
+      assert.equal(w.integrity, 88);
+      assert.equal(w.delivered, 0);
+    },
+  ],
+  [
+    'volatile explosion causes damage and releases held parcel',
+    () => {
+      const w = make();
+      const p = w.players[0];
+      p.x = 0;
+      p.z = 0;
+      p.held = 55;
+      w.parcels = [{ ...parcel('volatile'), heat: 9.999 }];
+      step(w, [idle()]);
+      assert.equal(w.integrity, 82);
+      assert.equal(p.held, -1);
+    },
+  ],
+  [
+    'stabilization cools a nearby parcel',
+    () => {
+      const w = make();
+      w.players[0].x = 0;
+      w.players[0].z = 0;
+      w.parcels = [{ ...parcel('volatile'), heat: 8, x: 1 }];
+      step(w, [{ ...idle(), stabilize: 1 }]);
+      assert.ok(w.parcels[0].heat < 3);
+      assert.ok(w.players[0].energy < 81);
+    },
+  ],
+  [
+    'magnetic force attracts a neighboring parcel',
+    () => {
+      const w = make();
+      w.parcels = [parcel('magnet'), { ...parcel('standard'), id: 56, x: 2 }];
+      step(w, [idle()]);
+      assert.ok(w.parcels[1].vx < 0);
+    },
+  ],
+  [
+    'dual heavy grab is permitted',
+    () => {
+      const w = createWorld(2, 'rookie', 1);
+      w.players[0].x = -1;
+      w.players[0].z = 0;
+      w.players[1].x = 1;
+      w.players[1].z = 0;
+      w.parcels = [parcel('heavy')];
+      step(w, [
+        { ...idle(), grab: 1 },
+        { ...idle(), grab: 1 },
+      ]);
+      assert.equal(w.players[0].held, 55);
+      assert.equal(w.players[1].held, 55);
+    },
+  ],
+  [
+    'regular parcel cannot have two holders',
+    () => {
+      const w = createWorld(2, 'rookie', 1);
+      w.players[0].x = -1;
+      w.players[0].z = 0;
+      w.players[1].x = 1;
+      w.players[1].z = 0;
+      w.parcels = [parcel('standard')];
+      step(w, [
+        { ...idle(), grab: 1 },
+        { ...idle(), grab: 1 },
+      ]);
+      assert.equal(w.players[0].held, 55);
+      assert.equal(w.players[1].held, -1);
+    },
+  ],
+  [
+    'timeout stops game permanently',
+    () => {
+      const w = make();
+      w.time = DT / 2;
+      step(w, [idle()]);
+      assert.equal(w.status, 'lost');
+      const tick = w.tick;
+      step(w, [idle()]);
+      assert.equal(w.tick, tick);
+    },
+  ],
+  [
+    'parcel count is capped',
+    () => {
+      const w = make();
+      for (let i = 0; i < 40; i++) spawnParcel(w);
+      assert.equal(w.parcels.length, 18);
+    },
+  ],
+  [
+    'interpolation blends positions by ID',
+    () => {
+      const a = make(),
+        b = structuredClone(a);
+      b.players[0].x += 2;
+      b.parcels[0].x += 2;
+      const c = interpolate(a, b, 0.5);
+      assert.equal(c.players[0].x, a.players[0].x + 1);
+      assert.equal(c.parcels[0].x, a.parcels[0].x + 1);
+    },
+  ],
+  [
+    'protocol rejects malformed and hostile inputs',
+    () => {
+      assert.equal(decode('{'), null);
+      assert.equal(decode('x'.repeat(35001)), null);
+      assert.equal(
+        decode(JSON.stringify({ v: 1, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
+        null,
+      );
+      assert.equal(decode(JSON.stringify({ v: 99, type: 'lobby' })), null);
+      assert.equal(
+        decode(JSON.stringify({ v: 1, type: 'input', seq: 1, input: idle() })).type,
+        'input',
+      );
+    },
+  ],
+  [
+    'snapshot validation accepts actual state, rejects invalid IDs',
+    () => {
+      const w = createWorld(2, 'normal', 42);
+      assert.ok(validWorld(w));
+      assert.equal(
+        decode(JSON.stringify({ v: 1, type: 'state', world: w, paused: false })).type,
+        'state',
+      );
+      w.parcels[0].target = 99;
+      assert.equal(validWorld(w), false);
+    },
+  ],
+  [
+    '120s of simulation is bounded and serializable',
+    () => {
+      const w = createWorld(2, 'chaos', 123);
+      for (let n = 0; n < 7201; n++) {
+        step(w, [
+          {
+            ...idle(),
+            x: Math.sin(n / 100),
+            z: Math.cos(n / 200),
+            grab: Math.floor(n / 120),
+            dash: Math.floor(n / 150),
+            stabilize: Math.floor(n / 200),
+          },
+          idle(),
+        ]);
+        assert.ok(validWorld(w));
+      }
+      assert.equal(w.status, 'lost');
+    },
+  ],
+];

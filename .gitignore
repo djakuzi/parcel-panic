@@ -1,5 +1,9 @@
 node_modules/
 dist/
+dist-standalone/
 playwright-report/
 test-results/
 *.log
+.pages-input/
+.pages-output/
+.pages-smoke/

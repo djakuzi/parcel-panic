@@ -1,0 +1,8 @@
+# Repository owner; ruleset enforcement is configured separately.
+* @djakuzi
+/.github/ @djakuzi
+/.ai-core/ @djakuzi
+/.agents/ @djakuzi
+/apps/client/ @djakuzi
+/apps/documentation/ @djakuzi
+/docs/ @djakuzi

@@ -1,0 +1,92 @@
+import { test, expect } from '@playwright/test';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+test('solo, pause, settings persistence', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solo').click();
+  await page.locator('#difficulty').selectOption('rookie');
+  await page.locator('#start').click();
+  await expect(page.locator('#quota')).toHaveText('0/6');
+  await page.keyboard.down('s');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('s');
+  await page.keyboard.press('e');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#resume')).toBeVisible();
+  const time = await page.locator('#time').textContent();
+  await page.waitForTimeout(1300);
+  await expect(page.locator('#time')).toHaveText(time!);
+  await page.locator('#exit').click();
+  await page.locator('#settings').click();
+  await page.locator('#quality').selectOption('1');
+  await page.locator('#sound').uncheck();
+  await page.locator('#back').click();
+  await page.reload();
+  await page.locator('#settings').click();
+  await expect(page.locator('#quality')).toHaveValue('1');
+  await expect(page.locator('#sound')).not.toBeChecked();
+});
+test('invalid room code', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#multi').click();
+  await page.locator('#room-input').fill('bad');
+  await page.locator('#join').click();
+  await expect(page.locator('#err')).toContainText('24');
+});
+test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
+  test.skip(process.env.PP_LIVE_P2P !== '1', 'Requires public relays and WebRTC');
+  test.setTimeout(120000);
+  const a = await browser.newContext(),
+    b = await browser.newContext();
+  try {
+    const host = await a.newPage(),
+      guest = await b.newPage();
+    await host.goto(baseURL!);
+    await host.locator('#multi').click();
+    await host.locator('#create').click();
+    const code = await host.locator('.code').textContent();
+    await guest.goto(`${baseURL}/#room=${code}`);
+    await expect(host.locator('#launch')).toBeEnabled({ timeout: 75000 });
+    await host.locator('#launch').click();
+    await expect(guest.locator('#quota')).toHaveText('0/13', { timeout: 15000 });
+    await guest.keyboard.down('w');
+    await guest.waitForTimeout(600);
+    await guest.keyboard.up('w');
+    await guest.close();
+    await expect(host.locator('#screen')).toContainText('Связь потеряна', { timeout: 30000 });
+  } finally {
+    await a.close();
+    await b.close();
+  }
+});
+
+test('standalone Vue build runs solo without network', async ({ page }) => {
+  test.skip(process.env.PP_STANDALONE !== '1', 'Requires standalone build');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('https://**/*', (route) => route.abort());
+  await page.goto(pathToFileURL(resolve('dist/standalone.html')).href);
+  await page.locator('#solo').click();
+  await page.locator('#difficulty').selectOption('rookie');
+  await page.locator('#start').click();
+  await expect(page.locator('#quota')).toHaveText('0/6');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#resume')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Vue overlays return to the paused match', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solo').click();
+  await page.locator('#start').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#settings').click();
+  await expect(page.locator('#quality')).toBeVisible();
+  await page.locator('#back').click();
+  await expect(page.locator('#resume')).toBeVisible();
+  await page.locator('#help').click();
+  await page.locator('#back').click();
+  await expect(page.locator('#resume')).toBeVisible();
+  await page.locator('#resume').click();
+  await expect(page.locator('#resume')).not.toBeVisible();
+});
