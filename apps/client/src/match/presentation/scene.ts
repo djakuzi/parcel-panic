@@ -1,4 +1,13 @@
-import { STATIONS, TERMINALS, GATE, BARRIERS, SWITCH, type Parcel, type Player, type World } from '@parcel-panic/game';
+import {
+  STATIONS,
+  TERMINALS,
+  GATE,
+  BARRIERS,
+  SWITCH,
+  type Parcel,
+  type Player,
+  type World,
+} from '@parcel-panic/game';
 import type { BoxCommand, Color, RenderScene } from '@parcel-panic/engine/browser';
 
 const rgb = (h: string): Color => [
@@ -34,10 +43,15 @@ class SceneBuilder {
     this.box(x, 0.016, z, r * 2, 0.016, r * 1.65, C.shadow);
   }
   private rotateFrom(start: number, x: number, z: number, yaw: number) {
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    for(let i=start;i<this.boxes.length;i++) {
-      const b=this.boxes[i],dx=b[0]-x,dz=b[2]-z;
-      b[0]=x+dx*c-dz*s;b[2]=z+dx*s+dz*c;b[7]=yaw;
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    for (let i = start; i < this.boxes.length; i++) {
+      const b = this.boxes[i],
+        dx = b[0] - x,
+        dz = b[2] - z;
+      b[0] = x + dx * c - dz * s;
+      b[2] = z + dx * s + dz * c;
+      b[7] = yaw;
     }
   }
   private mark(x: number, y: number, z: number, target: number, scale = 1) {
@@ -58,7 +72,7 @@ class SceneBuilder {
     const color = rgb(TERMINALS[c.target].color);
     const y = r * 0.83 + 0.018 * Math.sin(t * 6 + c.id);
     this.shadow(c.x, c.z, r * 1.2);
-    const start=this.boxes.length;
+    const start = this.boxes.length;
     this.box(c.x, y, c.z, r * 2, r * 1.66, r * 2, color);
     this.box(c.x, y - r * 0.56, c.z, r * 2.03, 0.14, r * 2.03, C.navy);
     this.box(c.x, y + r * 0.82, c.z, r * 1.9, 0.11, r * 1.9, C.cream);
@@ -90,7 +104,7 @@ class SceneBuilder {
       this.box(c.x, y - r * 0.6, c.z, r * 1.8, 0.13, r * 2.2, C.blue);
       this.box(c.x, y + r * 1.03, c.z, r * 1.3, 0.12, r * 0.38, C.blue);
     }
-    this.rotateFrom(start,c.x,c.z,c.angle);
+    this.rotateFrom(start, c.x, c.z, c.angle);
     if (c.kind === 'magnet' || c.kind === 'volatile') {
       const h = y + r * 1.6 + 0.12;
       this.box(c.x, h, c.z, r * 1.7, 0.09, 0.15, C.ink);
@@ -120,7 +134,7 @@ class SceneBuilder {
     const speed = Math.hypot(p.vx, p.vz);
     const bob = Math.sin(t * (speed > 0.5 ? 15 : 3) + i) * (speed > 0.5 ? 0.055 : 0.022);
     this.shadow(p.x, p.z, 0.62);
-    const start=this.boxes.length;
+    const start = this.boxes.length;
     this.box(p.x, 0.4 + bob, p.z, 0.78, 0.64, 0.72, color);
     this.box(p.x, 0.37 + bob, p.z + 0.37, 0.44, 0.25, 0.04, C.cream);
     this.box(p.x, 0.91 + bob, p.z, 0.9, 0.53, 0.8, color);
@@ -151,7 +165,7 @@ class SceneBuilder {
     }
     this.box(p.x, 1.26 + bob, p.z, 0.07, 0.23, 0.07, C.navy);
     this.box(p.x, 1.41 + bob, p.z, 0.18, 0.16, 0.18, color);
-    this.rotateFrom(start,p.x,p.z,Math.atan2(-p.facingX,p.facingZ));
+    this.rotateFrom(start, p.x, p.z, Math.atan2(-p.facingX, p.facingZ));
     this.box(p.x + p.facingX * 0.57, 0.045, p.z + p.facingZ * 0.57, 0.26, 0.07, 0.26, color);
     const held = w?.parcels.find((c) => c.id === p.held);
     if (held) {
@@ -182,28 +196,41 @@ class SceneBuilder {
       }
     }
   }
-  private equipment(w:World|null,t:number) {
-    const open=w ? w.gateTime>0 : Math.sin(t)>-0.3;
-    for(const b of BARRIERS) {
-      this.box(b.x,0.25,b.z,b.halfX*2,0.5,b.halfZ*2,C.steel);
-      this.box(b.x,0.55,b.z,b.halfX*2,0.1,b.halfZ*2,C.orange);
-      for(let i=-1;i<=1;i++) this.box(b.x+i*0.65,0.62,b.z,0.27,0.04,b.halfZ*2,C.navy);
+  private equipment(w: World | null, t: number) {
+    const open = w ? w.gateTime > 0 : Math.sin(t) > -0.3;
+    for (const b of BARRIERS) {
+      this.box(b.x, 0.25, b.z, b.halfX * 2, 0.5, b.halfZ * 2, C.steel);
+      this.box(b.x, 0.55, b.z, b.halfX * 2, 0.1, b.halfZ * 2, C.orange);
+      for (let i = -1; i <= 1; i++)
+        this.box(b.x + i * 0.65, 0.62, b.z, 0.27, 0.04, b.halfZ * 2, C.navy);
     }
-    this.box(GATE.x,0.04,GATE.z,GATE.halfX*2,0.08,0.55,open?C.green:C.red);
-    if(!open) {
-      this.box(GATE.x,0.48,GATE.z,GATE.halfX*2,0.96,GATE.halfZ*2,C.orange);
-      for(let x=-1.2;x<=1.2;x+=0.4)this.box(x,0.5,GATE.z+0.28,0.09,0.85,0.035,C.navy);
+    this.box(GATE.x, 0.04, GATE.z, GATE.halfX * 2, 0.08, 0.55, open ? C.green : C.red);
+    if (!open) {
+      this.box(GATE.x, 0.48, GATE.z, GATE.halfX * 2, 0.96, GATE.halfZ * 2, C.orange);
+      for (let x = -1.2; x <= 1.2; x += 0.4)
+        this.box(x, 0.5, GATE.z + 0.28, 0.09, 0.85, 0.035, C.navy);
     }
-    for(const x of [-GATE.halfX,GATE.halfX]){
-      this.box(x,0.8,GATE.z,0.2,1.6,0.44,C.navy);
-      this.box(x,1.66,GATE.z,0.3,0.18,0.4,open?C.green:C.red);
+    for (const x of [-GATE.halfX, GATE.halfX]) {
+      this.box(x, 0.8, GATE.z, 0.2, 1.6, 0.44, C.navy);
+      this.box(x, 1.66, GATE.z, 0.3, 0.18, 0.4, open ? C.green : C.red);
     }
-    const pressed=w?.players.some(p=>Math.hypot(p.x-SWITCH.x,p.z-SWITCH.z)<=SWITCH.radius);
-    this.box(SWITCH.x,0.065,SWITCH.z,1.8,0.13,1.8,C.navy);
-    this.box(SWITCH.x,pressed?0.14:0.22,SWITCH.z,1.5,0.15,1.5,open?C.green:C.orange);
-    this.box(SWITCH.x,pressed?0.23:0.31,SWITCH.z,0.18,0.035,1.1,C.white);
-    this.box(SWITCH.x,pressed?0.23:0.31,SWITCH.z,1.1,0.035,0.18,C.white);
-    for(let i=0;i<6;i++)this.box(SWITCH.x+(GATE.x-SWITCH.x)*i/6,0.026,SWITCH.z+(GATE.z-SWITCH.z)*i/6,0.18,0.022,0.18,open?C.green:C.steel);
+    const pressed = w?.players.some(
+      (p) => Math.hypot(p.x - SWITCH.x, p.z - SWITCH.z) <= SWITCH.radius,
+    );
+    this.box(SWITCH.x, 0.065, SWITCH.z, 1.8, 0.13, 1.8, C.navy);
+    this.box(SWITCH.x, pressed ? 0.14 : 0.22, SWITCH.z, 1.5, 0.15, 1.5, open ? C.green : C.orange);
+    this.box(SWITCH.x, pressed ? 0.23 : 0.31, SWITCH.z, 0.18, 0.035, 1.1, C.white);
+    this.box(SWITCH.x, pressed ? 0.23 : 0.31, SWITCH.z, 1.1, 0.035, 0.18, C.white);
+    for (let i = 0; i < 6; i++)
+      this.box(
+        SWITCH.x + ((GATE.x - SWITCH.x) * i) / 6,
+        0.026,
+        SWITCH.z + ((GATE.z - SWITCH.z) * i) / 6,
+        0.18,
+        0.022,
+        0.18,
+        open ? C.green : C.steel,
+      );
   }
 
   build(w: World | null, t: number): RenderScene {

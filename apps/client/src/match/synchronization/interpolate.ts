@@ -8,7 +8,9 @@ export function interpolate(a: World, b: World, t: number): World {
     parcels: b.parcels.map((p) => {
       const previous = a.parcels.find((o) => o.id === p.id);
       const next = blendBody(previous, p, t);
-      return previous ? { ...next, angle: wrapAngle(previous.angle + wrapAngle(p.angle - previous.angle) * t) } : next;
+      return previous
+        ? { ...next, angle: wrapAngle(previous.angle + wrapAngle(p.angle - previous.angle) * t) }
+        : next;
     }),
   };
 }

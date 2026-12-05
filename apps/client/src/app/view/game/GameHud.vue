@@ -38,7 +38,10 @@ const ui = useSessionUiStore();
         <span id="held">{{ ui.hud.held }}</span>
         <span v-if="ui.hud.partner">Напарник · {{ ui.hud.partner }}</span>
       </div>
-      <div class="event" id="event">{{ ui.hud.event }} · {{ ui.hud.task }}<div id="gate-status" class="gate-status">{{ ui.hud.gate }}</div></div>
+      <div class="event" id="event">
+        {{ ui.hud.event }} · {{ ui.hud.task }}
+        <div id="gate-status" class="gate-status">{{ ui.hud.gate }}</div>
+      </div>
       <div class="shortcuts">
         <kbd>WASD</kbd> движение <kbd>E</kbd> взять / отпустить <kbd>Q</kbd> бросок / охлаждение
         <kbd>SPACE</kbd> рывок <kbd>ESC</kbd> пауза

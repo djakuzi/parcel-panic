@@ -12,7 +12,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   const fixedStep = new FixedStep(DT);
   const loop = new FrameLoop(frame);
   let renderer: Renderer | undefined;
-  const effects=new MatchEffects();
+  const effects = new MatchEffects();
 
   return {
     attach(canvas: HTMLCanvasElement) {
@@ -36,9 +36,9 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     },
     draw(w: World | null, previous: World | null, snapshotAge: number, quality: number) {
       const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
-      const now=performance.now()/1000;
-      const render=buildScene(scene,now);
-      renderer?.draw({...render,boxes:[...render.boxes,...effects.update(w,now)]},quality);
+      const now = performance.now() / 1000;
+      const render = buildScene(scene, now);
+      renderer?.draw({ ...render, boxes: [...render.boxes, ...effects.update(w, now)] }, quality);
     },
   };
 }

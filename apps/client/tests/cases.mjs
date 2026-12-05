@@ -169,7 +169,9 @@ export const cases = [
       assert.deepEqual(buildScene(w, 0), scene);
       assert.deepEqual(w, before);
       assert.ok(scene.groundCount > 0 && scene.groundCount < scene.boxes.length);
-      assert.ok(scene.boxes.every((box) => (box.length === 7 || box.length === 8) && box[6].length === 3));
+      assert.ok(
+        scene.boxes.every((box) => (box.length === 7 || box.length === 8) && box[6].length === 3),
+      );
       assert.ok(buildScene(null, 0).boxes.length > 0);
     },
   ],
@@ -386,8 +388,8 @@ export const cases = [
       step(w, [{ ...idle(), stabilize: 1 }, idle()]);
       assert.equal(a.held, -1);
       assert.ok(c.vx > 5);
-      assert.ok(Math.abs(c.spin)>0.1);
-      assert.notEqual(c.angle,0);
+      assert.ok(Math.abs(c.spin) > 0.1);
+      assert.notEqual(c.angle, 0);
       for (let i = 0; i < 10; i++) step(w, [{ ...idle(), stabilize: 1 }, idle()]);
       step(w, [
         { ...idle(), stabilize: 1 },
@@ -419,65 +421,74 @@ export const cases = [
   [
     'closed gate blocks a robot; switch opens the shortcut for solo',
     () => {
-      const w=make();w.parcels=[];w.spawn=100;
-      const p=w.players[0];
-      Object.assign(p,{x:0,z:GATE.z+1});
-      for(let i=0;i<60;i++)step(w,[{...idle(),z:-1}]);
-      assert.ok(p.z>GATE.z+GATE.halfZ+0.4);
-      Object.assign(p,{x:SWITCH.x,z:SWITCH.z,vx:0,vz:0});
-      step(w,[idle()]);
-      assert.equal(w.gateTime,6);
-      Object.assign(p,{x:0,z:GATE.z+1,vx:0,vz:0});
-      for(let i=0;i<40;i++)step(w,[{...idle(),z:-1}]);
-      assert.ok(p.z<GATE.z-1);
+      const w = make();
+      w.parcels = [];
+      w.spawn = 100;
+      const p = w.players[0];
+      Object.assign(p, { x: 0, z: GATE.z + 1 });
+      for (let i = 0; i < 60; i++) step(w, [{ ...idle(), z: -1 }]);
+      assert.ok(p.z > GATE.z + GATE.halfZ + 0.4);
+      Object.assign(p, { x: SWITCH.x, z: SWITCH.z, vx: 0, vz: 0 });
+      step(w, [idle()]);
+      assert.equal(w.gateTime, 6);
+      Object.assign(p, { x: 0, z: GATE.z + 1, vx: 0, vz: 0 });
+      for (let i = 0; i < 40; i++) step(w, [{ ...idle(), z: -1 }]);
+      assert.ok(p.z < GATE.z - 1);
     },
   ],
   [
     'gate remains open around occupied cargo and rewards a partner-assisted crossing',
     () => {
-      const w=createWorld(2,'rookie',42);
-      const [a,b]=w.players;
-      const c={...parcel('standard'),x:0,z:GATE.z+0.035,vz:-5,carrier:1};
-      w.parcels=[c];
-      Object.assign(a,{x:SWITCH.x,z:SWITCH.z});
-      Object.assign(b,{x:0,z:GATE.z+1.3,held:c.id,facingX:0,facingZ:-1});
-      step(w,[idle(),{...idle(),z:-1}]);
-      assert.ok(w.gateTime>0);
-      assert.ok(c.assists&8);
-      assert.ok(c.z<GATE.z);
-      Object.assign(a,{x:-7,z:2});
-      b.held=-1;b.x=3;b.z=2;
-      Object.assign(c,{x:0,z:GATE.z,vx:0,vz:0,spin:0});
-      w.gateTime=0.01;
-      step(w,[idle(),idle()]);
-      assert.ok(w.gateTime>0);
-      Object.assign(c,{x:TERMINALS[0].x,z:TERMINALS[0].z,vx:0,vz:0});
-      step(w,[idle(),idle()]);
-      assert.equal(w.score,220);
-      for(let i=0;i<30;i++)step(w,[idle(),idle()]);
-      assert.equal(w.gateTime,0);
+      const w = createWorld(2, 'rookie', 42);
+      const [a, b] = w.players;
+      const c = { ...parcel('standard'), x: 0, z: GATE.z + 0.035, vz: -5, carrier: 1 };
+      w.parcels = [c];
+      Object.assign(a, { x: SWITCH.x, z: SWITCH.z });
+      Object.assign(b, { x: 0, z: GATE.z + 1.3, held: c.id, facingX: 0, facingZ: -1 });
+      step(w, [idle(), { ...idle(), z: -1 }]);
+      assert.ok(w.gateTime > 0);
+      assert.ok(c.assists & 8);
+      assert.ok(c.z < GATE.z);
+      Object.assign(a, { x: -7, z: 2 });
+      b.held = -1;
+      b.x = 3;
+      b.z = 2;
+      Object.assign(c, { x: 0, z: GATE.z, vx: 0, vz: 0, spin: 0 });
+      w.gateTime = 0.01;
+      step(w, [idle(), idle()]);
+      assert.ok(w.gateTime > 0);
+      Object.assign(c, { x: TERMINALS[0].x, z: TERMINALS[0].z, vx: 0, vz: 0 });
+      step(w, [idle(), idle()]);
+      assert.equal(w.score, 220);
+      for (let i = 0; i < 30; i++) step(w, [idle(), idle()]);
+      assert.equal(w.gateTime, 0);
     },
   ],
   [
     'rotation interpolation uses the short path across angle wrap',
     () => {
-      const a=make(),b=structuredClone(a);
-      a.parcels[0].angle=Math.PI-0.1;
-      b.parcels[0].angle=-Math.PI+0.1;
-      assert.ok(Math.abs(interpolate(a,b,0.5).parcels[0].angle)>3);
+      const a = make(),
+        b = structuredClone(a);
+      a.parcels[0].angle = Math.PI - 0.1;
+      b.parcels[0].angle = -Math.PI + 0.1;
+      assert.ok(Math.abs(interpolate(a, b, 0.5).parcels[0].angle) > 3);
     },
   ],
   [
     'presentation effects emit once per removal and clear on leaving',
-    ()=>{
-      const w=make(),fx=new MatchEffects(),initial=structuredClone(w);
-      assert.deepEqual(fx.update(w,0),[]);
-      assert.deepEqual(w,initial);
-      w.parcels.pop();w.tick++;w.delivered++;
-      assert.equal(fx.update(w,0.1).length,9);
-      assert.equal(fx.update(w,0.2).length,9);
-      assert.deepEqual(fx.update(w,0.9),[]);
-      assert.deepEqual(fx.update(null,1),[]);
+    () => {
+      const w = make(),
+        fx = new MatchEffects(),
+        initial = structuredClone(w);
+      assert.deepEqual(fx.update(w, 0), []);
+      assert.deepEqual(w, initial);
+      w.parcels.pop();
+      w.tick++;
+      w.delivered++;
+      assert.equal(fx.update(w, 0.1).length, 9);
+      assert.equal(fx.update(w, 0.2).length, 9);
+      assert.deepEqual(fx.update(w, 0.9), []);
+      assert.deepEqual(fx.update(null, 1), []);
     },
   ],
   ['seeded world is deterministic', () => assert.deepEqual(make(), make())],

@@ -169,7 +169,9 @@ export function createMatch(
       snapshotAt = now;
       remotePaused = m.paused;
       if (first) {
-        oldScore=0;oldIntegrity=100;oldGate=false;
+        oldScore = 0;
+        oldIntegrity = 100;
+        oldGate = false;
         local = { ...EMPTY_INPUT };
         saved = false;
         playing();
@@ -194,7 +196,9 @@ export function createMatch(
   }
   function startWorld(count: 1 | 2) {
     world = createWorld(count, ui.difficulty);
-    oldScore=0;oldIntegrity=100;oldGate=false;
+    oldScore = 0;
+    oldIntegrity = 100;
+    oldGate = false;
     previous = null;
     local = { ...EMPTY_INPUT };
     remoteInput = { ...EMPTY_INPUT };
@@ -325,10 +329,10 @@ export function createMatch(
       ui.hud = projectHud(world, role, remotePaused);
       if (world.score > oldScore) {
         beep(690);
-        if(preferences.settings.sound)playTone(920,0.09);
+        if (preferences.settings.sound) playTone(920, 0.09);
       }
-      if(world.gateTime>0 && !oldGate)beep(520);
-      oldGate=world.gateTime>0;
+      if (world.gateTime > 0 && !oldGate) beep(520);
+      oldGate = world.gateTime > 0;
       if (world.integrity < oldIntegrity) beep(180);
       oldScore = world.score;
       oldIntegrity = world.integrity;

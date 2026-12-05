@@ -59,9 +59,18 @@ export function updateParcels(w: World, dt: number) {
     c.spin *= Math.exp(-dt * (holders.length ? 5 : 1.8));
     c.angle = wrapAngle(c.angle + c.spin * dt);
     integrate(c, dt);
-    if(w.gateTime > 0 && previousZ >= GATE.z && c.z < GATE.z && Math.abs(c.x-GATE.x)<GATE.halfX-radius(c) && holders.length===1 && w.players.length===2 && switchOccupied(w,w.players.indexOf(holders[0])) && !(c.assists&8)) {
+    if (
+      w.gateTime > 0 &&
+      previousZ >= GATE.z &&
+      c.z < GATE.z &&
+      Math.abs(c.x - GATE.x) < GATE.halfX - radius(c) &&
+      holders.length === 1 &&
+      w.players.length === 2 &&
+      switchOccupied(w, w.players.indexOf(holders[0])) &&
+      !(c.assists & 8)
+    ) {
       c.assists |= 8;
-      notice(w,'Проход открыт напарником! +120 при доставке');
+      notice(w, 'Проход открыт напарником! +120 при доставке');
     }
   }
 }

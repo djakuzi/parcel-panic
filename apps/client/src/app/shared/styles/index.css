@@ -527,4 +527,9 @@ input {
   }
 }
 
-.gate-status { font-size: 12px; font-weight: 750; color: #34485c; margin-top: 6px; }
+.gate-status {
+  font-size: 12px;
+  font-weight: 750;
+  color: #34485c;
+  margin-top: 6px;
+}

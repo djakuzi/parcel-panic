@@ -5,7 +5,7 @@ export function playTone(freq = 420, delay = 0) {
     if (audio.state === 'suspended') void audio.resume().catch(() => {});
     const o = audio.createOscillator(),
       g = audio.createGain();
-    const at=audio.currentTime+Math.max(0,Math.min(0.5,delay));
+    const at = audio.currentTime + Math.max(0, Math.min(0.5, delay));
     o.type = 'triangle';
     o.frequency.setValueAtTime(freq, at);
     g.gain.setValueAtTime(0.035, at);
