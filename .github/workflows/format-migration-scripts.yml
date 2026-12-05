@@ -1,0 +1,27 @@
+name: Migration / Format new scripts
+on:
+  push:
+    branches: [refactor/blind-alignment-format]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          npx prettier --write apps/client/scripts/doctor.mjs apps/client/scripts/generators/generateDocsVersions.mjs apps/client/tests/docs-versions.test.mjs
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          for (const path of ['apps/client/scripts/doctor.mjs','apps/client/scripts/generators/generateDocsVersions.mjs','apps/client/tests/docs-versions.test.mjs']) {
+            console.log('PP_FMT:' + JSON.stringify({path,content:readFileSync(path,'utf8')}));
+          }
+          JS
+      - run: npm --prefix apps/client run doctor && npm --prefix apps/client run verify:docs-versions && npm --prefix apps/client run format:check
