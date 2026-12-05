@@ -72,6 +72,7 @@ const config: Config = {
       '@easyops-cn/docusaurus-search-local',
       {
         hashed: true,
+        docsDir: '../../docs',
         indexDocs: true,
         indexBlog: false,
         indexPages: false,
