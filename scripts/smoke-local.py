@@ -1,0 +1,7 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ page=b.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ 
+ from pathlib import Path
+ page.set_content(Path('dist/standalone.html').read_text());page.get_by_role('button',name='Одиночная смена').wait_for();page.screenshot(path='menu-smoke.png');page.locator('#solo').click();page.locator('#difficulty').select_option('rookie');page.locator('#start').click();page.wait_for_timeout(300);page.screenshot(path='game-smoke.png');assert page.locator('#quota').inner_text()=='0/6';page.keyboard.down('s');page.wait_for_timeout(700);page.keyboard.up('s');page.keyboard.press('e');page.keyboard.press('q');page.wait_for_timeout(150);page.keyboard.press('Escape');page.locator('#resume').wait_for();before=page.locator('#time').inner_text();page.wait_for_timeout(1300);assert page.locator('#time').inner_text()==before;page.locator('#resume').click();page.keyboard.press('Escape');page.locator('#exit').click();page.locator('#settings').click();page.locator('#quality').select_option('1');page.locator('#sound').uncheck();page.locator('#back').click();page.locator('#settings').click();assert page.locator('#quality').input_value()=='1';assert not page.locator('#sound').is_checked();assert not errors,errors;print('Browser smoke passed; no page errors.');b.close()

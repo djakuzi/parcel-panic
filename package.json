@@ -1,0 +1,30 @@
+{
+  "name": "parcel-panic",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "build:offline": "node scripts/build-offline.mjs && node scripts/standalone.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/build-offline.mjs && vitest run",
+    "test:offline": "node scripts/build-offline.mjs && node --test tests/offline.test.mjs",
+    "test:e2e": "playwright test",
+    "lint": "eslint src",
+    "format": "prettier --write src index.html style.css tests e2e scripts *.json *.ts *.mjs",
+    "format:check": "prettier --check src index.html style.css tests e2e scripts *.json *.ts *.mjs"
+  },
+  "dependencies": { "trystero": "0.27.0" },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "eslint": "9.39.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.3",
+    "vite": "7.2.2",
+    "vitest": "4.0.8"
+  }
+}
