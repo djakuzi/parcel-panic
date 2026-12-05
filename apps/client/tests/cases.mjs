@@ -364,6 +364,11 @@ export const cases = [
       step(w, [idle()]);
       assert.equal(w.delivered, 1);
       assert.equal(w.score, 140);
+      const hot = { ...parcel('volatile'), x: STATIONS[1].x, z: STATIONS[1].z, heat: 8 };
+      w.parcels = [hot];
+      for (let i = 0; i < 55; i++) step(w, [idle()]);
+      assert.equal(hot.work, 1);
+      assert.ok(hot.heat < 2);
     },
   ],
   [
@@ -501,6 +506,7 @@ export const cases = [
       ]);
       assert.equal(w.players[0].held, 55);
       assert.equal(w.players[1].held, 55);
+      assert.ok(w.parcels[0].assists & 2);
     },
   ],
   [
@@ -536,9 +542,11 @@ export const cases = [
     'parcel count is capped',
     () => {
       const w = make();
-      for (let i = 0; i < 40; i++) spawnParcel(w);
-      assert.ok(w.parcels.length <= 18);
-      assert.ok(w.parcels.length >= 4);
+      for (let i = 0; i < 40; i++) {
+        for (const c of w.parcels) c.z = 0;
+        spawnParcel(w);
+      }
+      assert.equal(w.parcels.length, 18);
     },
   ],
   [
