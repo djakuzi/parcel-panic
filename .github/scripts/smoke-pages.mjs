@@ -68,6 +68,7 @@ await new Promise((resolveListen, reject) => {
 const origin = 'http://127.0.0.1:' + server.address().port;
 const game = origin + prefix;
 let browser;
+const failures = [];
 
 async function scenario(name, action, standalone = false) {
   const context = await browser.newContext({
@@ -98,8 +99,8 @@ async function scenario(name, action, standalone = false) {
     console.log('PASS ' + name);
   } catch (error) {
     await page.screenshot({ path: join(report, name + '-failure.png'), fullPage: true }).catch(() => {});
-    console.error('FAIL ' + name, { errors, external });
-    throw error;
+    console.error('FAIL ' + name, { errors, external, message: String(error) });
+    failures.push(new Error(name + ': ' + String(error), { cause: error }));
   } finally {
     await context.close();
   }
@@ -129,10 +130,12 @@ try {
   await scenario('documentation-navigation-mermaid', async page => {
     await page.goto(game + 'docs/');
     await expect(page.locator('main h1')).toContainText('Parcel Panic');
-    await expect(page.getByRole('link', { name: 'Играть', exact: true })).toHaveAttribute('href', 'https://djakuzi.github.io/parcel-panic/');
-    await page.locator('main').getByRole('link', { name: 'Клиент', exact: true }).click();
+    const playLink = page.locator('a[href="https://djakuzi.github.io/parcel-panic/"]').filter({ hasText: 'Играть' }).first();
+    await expect(playLink).toBeVisible();
+    await expect(playLink).toHaveAttribute('href', 'https://djakuzi.github.io/parcel-panic/');
+    await page.locator('main a[href="/parcel-panic/docs/client/"]').filter({ hasText: 'Клиент' }).first().click();
     await expect(page).toHaveURL(game + 'docs/client/');
-    await page.locator('main').getByRole('link', { name: 'Архитектура', exact: true }).click();
+    await page.locator('main a[href="/parcel-panic/docs/client/architecture/"]').filter({ hasText: 'Архитектура' }).first().click();
     await expect(page).toHaveURL(game + 'docs/client/architecture/');
     const diagram = page.locator('main svg').filter({ hasText: 'Engine' }).first();
     await expect(diagram).toBeVisible({ timeout: 25000 });
@@ -146,7 +149,7 @@ try {
     const input = page.locator('input.navbar__search-input');
     await expect(input).toBeVisible();
     await input.fill('P2P protocol v1');
-    const suggestion = page.locator('[class*="suggestion"], [role="option"]').filter({ hasText: /P2P protocol v1/i }).first();
+    const suggestion = page.locator('[class*="suggestion"], [role="option"]').filter({ hasText: /P2P protocol v1/i }).last();
     await expect(suggestion).toBeVisible({ timeout: 25000 });
     await page.screenshot({ path: join(report, 'documentation-search-results.png') });
     await suggestion.click();
@@ -162,7 +165,8 @@ try {
     await page.keyboard.press('Escape');
     await expect(page.locator('#resume')).toBeVisible();
   }, true);
-  console.log('Pages browser smoke: 4/4 scenarios passed.');
+  console.log('Pages browser smoke: ' + (4 - failures.length) + '/4 scenarios passed.');
+  if (failures.length) throw new AggregateError(failures, 'Production browser smoke failed');
 } finally {
   await browser?.close();
   await new Promise(resolveClose => server.close(resolveClose));
