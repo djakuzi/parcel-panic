@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createViewRouter } from '../dist/src/app/router/viewState.js';
+import { homeScreen, soloScreen, multiScreen } from '../dist/src/app/view/menu/screens.js';
 import { integrate } from '../dist/src/engine/physics/body.js';
 import { bound, collide } from '../dist/src/engine/physics/collision.js';
 import { blendBody } from '../dist/src/engine/interpolation/blendBody.js';
@@ -31,6 +33,28 @@ const parcel = (kind, target = 0) => ({
   age: 0,
 });
 export const cases = [
+  [
+    'app view router keeps transitions independent of DOM',
+    () => {
+      let transitions = 0;
+      const router = createViewRouter(() => transitions++);
+      assert.equal(router.current, 'home');
+      router.go('solo');
+      assert.equal(router.current, 'solo');
+      router.go('play');
+      assert.equal(router.current, 'play');
+      assert.equal(transitions, 2);
+    },
+  ],
+  [
+    'app menu views keep stable action and input identifiers',
+    () => {
+      assert.ok(homeScreen(42).includes('42 очков'));
+      assert.ok(homeScreen(42).includes('id="solo"'));
+      assert.ok(soloScreen().includes('id="difficulty"'));
+      assert.ok(multiScreen().includes('id="room-input"'));
+    },
+  ],
   [
     'game authoritative session drops stale movement and keeps action counters',
     () => {

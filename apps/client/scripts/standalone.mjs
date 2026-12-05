@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 const read = (p) => readFileSync(p, 'utf8');
 const code = [
@@ -35,6 +36,20 @@ const code = [
   'engine/renderer/renderer',
   'game/presentation/scene',
   'game/network/session',
+  'app/shared/components/panel',
+  'app/router/viewState',
+  'app/stores/preferences',
+  'app/features/matchSetup/difficulty',
+  'app/view/menu/screens',
+  'app/view/lobby/screen',
+  'app/overlay/screens',
+  'app/view/result/screen',
+  'app/view/settings/screen',
+  'app/view/game/hud',
+  'app/layouts/status',
+  'app/features/matchInput/controls',
+  'app/features/session/controller',
+  'app/setup/bootstrap',
   'main',
 ]
   .map((n) =>
@@ -44,6 +59,7 @@ const code = [
       .replace("import('trystero')", "import('https://esm.sh/trystero@0.27.0')"),
   )
   .join('\n');
+execFileSync(process.execPath, ['--input-type=module', '--check'], { input: code });
 const html = read('index.html')
   .replace(
     /<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/,
