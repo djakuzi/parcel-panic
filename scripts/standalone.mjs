@@ -9,7 +9,10 @@ const code = ['world', 'protocol', 'renderer', 'network', 'main']
   )
   .join('\n');
 const html = read('index.html')
-  .replace(/<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/, `<style>${read('style.css')}</style>`)
+  .replace(
+    /<link\s+rel="stylesheet"\s+href="\.\/style\.css"\s*\/?>/,
+    `<style>${read('style.css')}</style>`,
+  )
   .replace(
     '<script type="module" src="./src/main.ts"></script>',
     `<script type="module">\n${code}\n</script>`,
