@@ -51,7 +51,7 @@ WASD / стрелки — движение; E — захват/отпускан�
 
 Исходники: https://github.com/djakuzi/parcel-panic. Клонирование: `git clone https://github.com/djakuzi/parcel-panic.git`.
 
-[CI/CD](https://github.com/djakuzi/parcel-panic/actions) запускается на push в main и development, PR и вручную. CI использует `apps/client/package-lock.json`, `npm ci` и строгую проверку форматирования; исходники в CI не изменяются. Отдельный обязательный job проверяет реальный P2P между независимыми контекстами в PR и при публикации. Деплой только после verify и live-p2p.
+[CI/CD](https://github.com/djakuzi/parcel-panic/actions): отдельные workflows Client / Verify, Client / P2P, Documentation / Verify, AI / Verify для development и ручного запуска. В PR и main единый Pages / Verify and deploy вызывает все четыре проверки на одном revision, объединяет их артефакты и сохраняет pages-preview. Публикация возможна только из main после успешной сборки. Используются независимые lockfile и npm ci; исходники в CI не меняются. [Подробности CI/CD](docs/workflow/sections/deployment.md).
 
 Игра опубликована: https://djakuzi.github.io/parcel-panic/. GitHub Pages успешно настроен, run 47518088883 завершил verify, live-p2p и deploy. Лицензия публичного проекта должна быть выбрана владельцем.
 
@@ -74,7 +74,7 @@ npm run build
 npm run preview
 ```
 
-Сайт собирается из корневых Markdown-файлов, без копирования. Публикация под `/parcel-panic/docs/` будет подключена при объединении артефактов Pages.
+Сайт собирается из корневых Markdown-файлов, без копирования. Документация включается в единый Pages artifact по пути `/parcel-panic/docs/`. Публикация новой версии ещё не выполнялась.
 
 ## AI-инфраструктура
 

@@ -1,13 +1,13 @@
 name: AI / Verify
 on:
+  workflow_call:
   push:
-    branches: [main, development]
-    paths: ['.ai-core/**', '.agents/**', 'apps/client/.claude/**', 'apps/client/.codex/**', 'apps/client/src/**', 'apps/client/scripts/**', 'apps/client/e2e/**', 'docs/**', '**/AGENTS.md', '.github/workflows/ai-verify.yml']
-  pull_request:
-    paths: ['.ai-core/**', '.agents/**', 'apps/client/.claude/**', 'apps/client/.codex/**', 'apps/client/src/**', 'apps/client/scripts/**', 'apps/client/e2e/**', 'docs/**', '**/AGENTS.md', '.github/workflows/ai-verify.yml']
+    branches: [development]
+    paths: [".ai-core/**",".agents/**","apps/client/**","docs/**","**/AGENTS.md",".github/workflows/ai-verify.yml"]
   workflow_dispatch:
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-24.04

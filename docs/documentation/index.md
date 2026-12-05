@@ -18,7 +18,7 @@ Node.js 22.12+. Preview обслуживает production-сборку, вклю
 
 ## Публикация
 
-Production base URL: `/parcel-panic/docs/`. Сайт строится в `apps/documentation/build/`. Независимый workflow проверяет сборку и сохраняет preview artifact. На этапе CI/CD статический сайт будет объединён с клиентом в один артефакт GitHub Pages. Публикация этого сайта ещё не выполнена. Не запускайте отдельный Pages deploy, который перезапишет игру.
+Production base URL: `/parcel-panic/docs/`. Сайт строится в `apps/documentation/build/`. Независимый workflow проверяет сборку и сохраняет preview artifact. Pages / Verify and deploy объединяет статический сайт с клиентом в единый артефакт GitHub Pages: Docusaurus в docs/, клиент в корне артефакта. PR получает pages-preview, публикация разрешена только из main после всех проверок. Публикация этого сайта ещё не выполнена. Не запускайте отдельный Pages deploy, который перезапишет игру.
 
 См. [правила документации](../workflow/rules/documentation.md).
 

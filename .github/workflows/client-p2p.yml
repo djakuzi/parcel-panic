@@ -1,0 +1,40 @@
+name: Client / P2P
+on:
+  workflow_call:
+  push:
+    branches: [development]
+    paths: ["apps/client/**",".github/workflows/client-verify.yml",".github/workflows/client-p2p.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  live-p2p:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/client
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/client/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --grep 'two real P2P contexts'
+        env:
+          PP_LIVE_P2P: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: live-p2p-report
+          path: |
+            apps/client/playwright-report
+            apps/client/test-results
+          if-no-files-found: ignore

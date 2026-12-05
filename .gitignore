@@ -4,3 +4,5 @@ dist-standalone/
 playwright-report/
 test-results/
 *.log
+.pages-input/
+.pages-output/
