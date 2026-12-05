@@ -12,3 +12,6 @@
 
 - Исходники импортированы в GitHub; настроен CI/CD, bootstrap форматирования и lockfile, отдельный обязательный live-P2P job.
 - Первый CI подтвердил Prettier, ESLint, TypeScript, 17 Vitest tests и Vite build. Исправлена несовместимость Playwright 1.56.1 с Ubuntu 26.04: runner Ubuntu 24.04. Публикация и live P2P ещё не подтверждены.
+
+- Повторный CI на Ubuntu 24.04 успешно прошёл все проверки, включая два основных E2E и реальный P2P E2E. GitHub Pages опубликовал игру: https://djakuzi.github.io/parcel-panic/.
+- Автономная сборка поддерживает отформатированный HTML и многострочные импорты; локальный smoke прошёл.
