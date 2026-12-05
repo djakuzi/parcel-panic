@@ -37,11 +37,26 @@ class SceneBuilder {
   private groundCount = 0;
   private shadows: ShadowCommand[] = [];
 
-  private box(x: number, y: number, z: number, w: number, h: number, d: number, color: Color, bevel=0) {
-    this.boxes.push(bevel>0?[x,y,z,w,h,d,color,0,bevel]:[x,y,z,w,h,d,color]);
+  private box(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: Color,
+    bevel = 0,
+  ) {
+    this.boxes.push(bevel > 0 ? [x, y, z, w, h, d, color, 0, bevel] : [x, y, z, w, h, d, color]);
   }
   private shadow(x: number, z: number, r: number) {
-    this.shadows.push({x:x+0.18,z:z+0.16,radiusX:r*1.4,radiusZ:r*1.1,opacity:0.34});
+    this.shadows.push({
+      x: x + 0.18,
+      z: z + 0.16,
+      radiusX: r * 1.4,
+      radiusZ: r * 1.1,
+      opacity: 0.34,
+    });
   }
   private rotateFrom(start: number, x: number, z: number, yaw: number) {
     const c = Math.cos(yaw),
@@ -75,8 +90,8 @@ class SceneBuilder {
     this.shadow(c.x, c.z, r * 1.2);
     const start = this.boxes.length;
     this.box(c.x, y, c.z, r * 2, r * 1.66, r * 2, color, 0.13);
-    this.box(c.x, y - r * 0.56, c.z, r * 2.03, 0.14, r * 2.03, C.navy,0.035);
-    this.box(c.x, y + r * 0.82, c.z, r * 1.9, 0.11, r * 1.9, C.cream,0.045);
+    this.box(c.x, y - r * 0.56, c.z, r * 2.03, 0.14, r * 2.03, C.navy, 0.035);
+    this.box(c.x, y + r * 0.82, c.z, r * 1.9, 0.11, r * 1.9, C.cream, 0.045);
     this.box(c.x + r * 0.45, y + r * 0.92, c.z, r * 0.18, 0.055, r * 1.76, C.navy);
     this.mark(c.x - r * 0.27, y + r * 0.94, c.z, c.target, 0.9);
     this.box(c.x, y, c.z + r + 0.01, r * 1.05, r * 0.66, 0.036, C.white);
@@ -136,13 +151,13 @@ class SceneBuilder {
     const bob = Math.sin(t * (speed > 0.5 ? 15 : 3) + i) * (speed > 0.5 ? 0.055 : 0.022);
     this.shadow(p.x, p.z, 0.62);
     const start = this.boxes.length;
-    this.box(p.x, 0.42 + bob, p.z, 0.83, 0.69, 0.75, color,0.15);
-    this.box(p.x,0.53+bob,p.z-0.38,0.48,0.27,0.13,C.navy,0.05);
+    this.box(p.x, 0.42 + bob, p.z, 0.83, 0.69, 0.75, color, 0.15);
+    this.box(p.x, 0.53 + bob, p.z - 0.38, 0.48, 0.27, 0.13, C.navy, 0.05);
     this.box(p.x, 0.37 + bob, p.z + 0.37, 0.44, 0.25, 0.04, C.cream);
-    this.box(p.x, 0.97 + bob, p.z, 1.02, 0.65, 0.88, color,0.20);
-    this.box(p.x,1.26+bob,p.z,0.72,0.11,0.64,C.cream,0.045);
-    this.box(p.x, 0.97 + bob, p.z + 0.43, 0.78, 0.38, 0.14, C.ink,0.055);
-    this.box(p.x,0.92+bob,p.z+0.505,0.12,0.035,0.025,C.blue);
+    this.box(p.x, 0.97 + bob, p.z, 1.02, 0.65, 0.88, color, 0.2);
+    this.box(p.x, 1.26 + bob, p.z, 0.72, 0.11, 0.64, C.cream, 0.045);
+    this.box(p.x, 0.97 + bob, p.z + 0.43, 0.78, 0.38, 0.14, C.ink, 0.055);
+    this.box(p.x, 0.92 + bob, p.z + 0.505, 0.12, 0.035, 0.025, C.blue);
     for (const x of [-0.17, 0.17]) {
       this.box(
         p.x + x,
@@ -151,7 +166,8 @@ class SceneBuilder {
         0.12,
         Math.sin(t * 2 + i) > 0.995 ? 0.035 : 0.15,
         0.025,
-        C.white,0.01,
+        C.white,
+        0.01,
       );
       this.box(
         p.x + x * 1.45,
@@ -160,16 +176,18 @@ class SceneBuilder {
         0.29,
         0.24,
         0.47,
-        C.navy,0.065,
+        C.navy,
+        0.065,
       );
     }
     for (const side of [-1, 1]) {
-      this.box(p.x + side * 0.51, 0.43 + bob, p.z, 0.24, 0.34, 0.32, C.steel,0.08);
-      this.box(p.x + side * 0.51, 0.27 + bob, p.z + 0.08, 0.29, 0.19, 0.32, C.cream,0.06);
+      this.box(p.x + side * 0.51, 0.43 + bob, p.z, 0.24, 0.34, 0.32, C.steel, 0.08);
+      this.box(p.x + side * 0.51, 0.27 + bob, p.z + 0.08, 0.29, 0.19, 0.32, C.cream, 0.06);
     }
-    for(const side of [-1,1])this.box(p.x+side*0.48,0.97+bob,p.z,0.17,0.34,0.34,C.cream,0.06);
-    this.box(p.x, 1.40 + bob, p.z, 0.07, 0.23, 0.07, C.navy);
-    this.box(p.x, 1.55 + bob, p.z, 0.22, 0.20, 0.22, color,0.065);
+    for (const side of [-1, 1])
+      this.box(p.x + side * 0.48, 0.97 + bob, p.z, 0.17, 0.34, 0.34, C.cream, 0.06);
+    this.box(p.x, 1.4 + bob, p.z, 0.07, 0.23, 0.07, C.navy);
+    this.box(p.x, 1.55 + bob, p.z, 0.22, 0.2, 0.22, color, 0.065);
     this.rotateFrom(start, p.x, p.z, Math.atan2(-p.facingX, p.facingZ));
     this.box(p.x + p.facingX * 0.57, 0.045, p.z + p.facingZ * 0.57, 0.26, 0.07, 0.26, color);
     const held = w?.parcels.find((c) => c.id === p.held);
@@ -238,14 +256,16 @@ class SceneBuilder {
       );
   }
 
-  build(w: World | null, t: number, playerIndex:number): RenderScene {
-    this.box(0, -0.53, 0, 23.1, 0.9, 16.1, C.navy,0.18);
-    this.box(0,-0.25,0,23.2,0.13,16.2,C.teal,0.04);
+  build(w: World | null, t: number, playerIndex: number): RenderScene {
+    this.box(0, -0.53, 0, 23.1, 0.9, 16.1, C.navy, 0.18);
+    this.box(0, -0.25, 0, 23.2, 0.13, 16.2, C.teal, 0.04);
     this.box(0, -0.13, 0, 22.8, 0.25, 15.8, C.sand);
     this.box(0, -0.045, 0, 22, 0.09, 15, C.floor);
     for (let x = -10; x <= 10; x += 2) this.box(x, 0.005, 0, 0.025, 0.015, 15, C.seam);
     for (let z = -7; z <= 7; z += 2) this.box(0, 0.006, z, 22, 0.016, 0.025, C.seam);
-    for(let x=-9;x<10;x+=2)for(let z=-6;z<7;z+=2)if((x+z)%4!==0)this.box(x,0.009,z,0.09,0.012,0.09,C.steel);
+    for (let x = -9; x < 10; x += 2)
+      for (let z = -6; z < 7; z += 2)
+        if ((x + z) % 4 !== 0) this.box(x, 0.009, z, 0.09, 0.012, 0.09, C.steel);
     this.groundCount = this.boxes.length;
     for (const x of [-11.1, 11.1]) {
       this.box(x, 0.12, 0, 0.22, 0.24, 15.5, C.steel);
@@ -268,9 +288,10 @@ class SceneBuilder {
         this.box(term.x + x, 0.48, term.z - 1.25, 0.32, 0.95, 0.37, C.steel);
         this.box(term.x + x, 0.98, term.z - 1.25, 0.44, 0.15, 0.45, color);
       }
-      this.box(term.x, 1.15, term.z - 1.25, 3.55, 0.38, 0.45, color,0.10);
-      this.box(term.x,0.42,term.z-1.5,2.8,0.58,0.35,C.navy,0.08);
-      for(let n=0;n<5;n++)this.box(term.x+(n-2)*0.42,0.53,term.z-1.30,0.24,0.12,0.04,color,0.012);
+      this.box(term.x, 1.15, term.z - 1.25, 3.55, 0.38, 0.45, color, 0.1);
+      this.box(term.x, 0.42, term.z - 1.5, 2.8, 0.58, 0.35, C.navy, 0.08);
+      for (let n = 0; n < 5; n++)
+        this.box(term.x + (n - 2) * 0.42, 0.53, term.z - 1.3, 0.24, 0.12, 0.04, color, 0.012);
       this.mark(term.x, 1.36, term.z - 1.25, i, 2);
     }
     for (const station of STATIONS) {
@@ -299,9 +320,30 @@ class SceneBuilder {
         );
       }
       // Low equipment housings and status lamps stay inside the nonblocking pad.
-      this.box(station.x,0.24,station.z-1.50,2.35,0.32,0.26,C.navy,0.07);
-      for(const x of [-1.16,1.16])this.box(station.x+x,0.40,station.z-1.48,0.28,0.16,0.28,active?C.green:color,0.04);
-      if(active)for(let k=0;k<7;k++)this.box(station.x+(k-3)*0.30,0.24+Math.sin(t*6+k)*0.045,station.z+Math.sin(t*2)*1.05,0.22,0.055,0.07,color,0.012);
+      this.box(station.x, 0.24, station.z - 1.5, 2.35, 0.32, 0.26, C.navy, 0.07);
+      for (const x of [-1.16, 1.16])
+        this.box(
+          station.x + x,
+          0.4,
+          station.z - 1.48,
+          0.28,
+          0.16,
+          0.28,
+          active ? C.green : color,
+          0.04,
+        );
+      if (active)
+        for (let k = 0; k < 7; k++)
+          this.box(
+            station.x + (k - 3) * 0.3,
+            0.24 + Math.sin(t * 6 + k) * 0.045,
+            station.z + Math.sin(t * 2) * 1.05,
+            0.22,
+            0.055,
+            0.07,
+            color,
+            0.012,
+          );
       // Distinct floor pictograms: scanner bars and cooling cross.
       this.box(station.x, 0.15, station.z, 1.35, 0.04, 0.16, color);
       if (station.kind === 'volatile')
@@ -317,16 +359,20 @@ class SceneBuilder {
       this.box(x, 0.13, 6.54 - ((t * 0.9) % 1.5), 0.12, 0.035, 0.24, C.orange);
     }
     if (w) {
-      const player=w.players[playerIndex];
-      if(player && player.held<0) {
-        const nearby=w.parcels.filter(c=>c.kind==='heavy'||!w.players.some(p=>p.held===c.id))
-          .map(c=>({c,d:Math.hypot(c.x-player.x,c.z-player.z)})).filter(item=>item.d<2.1).sort((a,b)=>a.d-b.d)[0]?.c;
-        if(nearby) {
-          const r=nearby.kind==='heavy'?0.94:0.69;
-          for(const dx of [-r,r])for(const dz of [-r,r]){
-            this.box(nearby.x+dx,0.065,nearby.z+dz,0.22,0.05,0.07,C.white);
-            this.box(nearby.x+dx,0.065,nearby.z+dz,0.07,0.05,0.22,C.white);
-          }
+      const player = w.players[playerIndex];
+      if (player && player.held < 0) {
+        const nearby = w.parcels
+          .filter((c) => c.kind === 'heavy' || !w.players.some((p) => p.held === c.id))
+          .map((c) => ({ c, d: Math.hypot(c.x - player.x, c.z - player.z) }))
+          .filter((item) => item.d < 2.1)
+          .sort((a, b) => a.d - b.d)[0]?.c;
+        if (nearby) {
+          const r = nearby.kind === 'heavy' ? 0.94 : 0.69;
+          for (const dx of [-r, r])
+            for (const dz of [-r, r]) {
+              this.box(nearby.x + dx, 0.065, nearby.z + dz, 0.22, 0.05, 0.07, C.white);
+              this.box(nearby.x + dx, 0.065, nearby.z + dz, 0.07, 0.05, 0.22, C.white);
+            }
         }
       }
       for (const c of w.parcels) this.parcel(c, t);
@@ -373,12 +419,18 @@ class SceneBuilder {
           null,
         );
     }
-    return { boxes: this.boxes, groundCount: this.groundCount, shadows:this.shadows,
-      camera:w?{zoom:1,offsetX:0,offsetY:-0.015}:{zoom:1.08,offsetX:0.25,offsetY:-0.02},
-      light:w?.event==='blackout'?Math.PI/2:t*0.14 } ;
+    return {
+      boxes: this.boxes,
+      groundCount: this.groundCount,
+      shadows: this.shadows,
+      camera: w
+        ? { zoom: 1, offsetX: 0, offsetY: -0.015 }
+        : { zoom: 1.08, offsetX: 0.25, offsetY: -0.02 },
+      light: w?.event === 'blackout' ? Math.PI / 2 : t * 0.14,
+    };
   }
 }
 
-export function buildScene(w: World | null, t: number,playerIndex=0): RenderScene {
-  return new SceneBuilder().build(w, t,playerIndex);
+export function buildScene(w: World | null, t: number, playerIndex = 0): RenderScene {
+  return new SceneBuilder().build(w, t, playerIndex);
 }

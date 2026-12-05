@@ -171,13 +171,13 @@ export const cases = [
       assert.deepEqual(w, before);
       assert.ok(scene.groundCount > 0 && scene.groundCount < scene.boxes.length);
       assert.ok(
-        scene.boxes.every((box) => (box.length >= 7 && box.length <= 9) && box[6].length === 3),
+        scene.boxes.every((box) => box.length >= 7 && box.length <= 9 && box[6].length === 3),
       );
       assert.ok(buildScene(null, 0).boxes.length > 0);
-      assert.ok(scene.boxes.some(box=>box.length===9 && box[8]>0));
-      assert.ok(scene.shadows.length>=w.players.length+w.parcels.length);
-      assert.equal(scene.camera.offsetX,0);
-      assert.ok(buildScene(null,0).camera.offsetX>0);
+      assert.ok(scene.boxes.some((box) => box.length === 9 && box[8] > 0));
+      assert.ok(scene.shadows.length >= w.players.length + w.parcels.length);
+      assert.equal(scene.camera.offsetX, 0);
+      assert.ok(buildScene(null, 0).camera.offsetX > 0);
     },
   ],
   [
@@ -498,31 +498,37 @@ export const cases = [
   ],
   [
     'beveled geometry has finite vertices and respects box extents',
-    ()=>{
-      const box=[1,2,3,2,2,2,[0.7,0.5,0.2],0,0.2];
-      const faces=meshBox(box);
-      assert.ok(faces.length>6);
-      for(const f of faces)for(const p of f.points){
-        assert.ok(p.every(Number.isFinite));
-        assert.ok(Math.abs(p[0]-1)<=1.000001 && Math.abs(p[1]-2)<=1.000001 && Math.abs(p[2]-3)<=1.000001);
-      }
-      assert.equal(meshBox(box.slice(0,7)).length,6);
-      const shadow=shadowMesh({x:0,z:0,radiusX:1,radiusZ:1,opacity:0.3}).flat();
-      assert.ok(shadow.some(v=>v.alpha===0)&&shadow.some(v=>v.alpha===0.3));
+    () => {
+      const box = [1, 2, 3, 2, 2, 2, [0.7, 0.5, 0.2], 0, 0.2];
+      const faces = meshBox(box);
+      assert.ok(faces.length > 6);
+      for (const f of faces)
+        for (const p of f.points) {
+          assert.ok(p.every(Number.isFinite));
+          assert.ok(
+            Math.abs(p[0] - 1) <= 1.000001 &&
+              Math.abs(p[1] - 2) <= 1.000001 &&
+              Math.abs(p[2] - 3) <= 1.000001,
+          );
+        }
+      assert.equal(meshBox(box.slice(0, 7)).length, 6);
+      const shadow = shadowMesh({ x: 0, z: 0, radiusX: 1, radiusZ: 1, opacity: 0.3 }).flat();
+      assert.ok(shadow.some((v) => v.alpha === 0) && shadow.some((v) => v.alpha === 0.3));
     },
   ],
   [
     'rookie guide reacts to held parcel and completed first order',
-    ()=>{
-      const w=make();
-      assert.match(projectHud(w,'solo',false).guide,/Подойдите/);
-      const c={...parcel('magnet'),x:0,z:0};
-      w.parcels=[c];w.players[0].held=c.id;
-      assert.match(projectHud(w,'solo',false).guide,/сканере/);
-      c.work=1;
-      assert.match(projectHud(w,'solo',false).guide,/терминал A/);
-      w.delivered=1;
-      assert.equal(projectHud(w,'solo',false).guide,'');
+    () => {
+      const w = make();
+      assert.match(projectHud(w, 'solo', false).guide, /Подойдите/);
+      const c = { ...parcel('magnet'), x: 0, z: 0 };
+      w.parcels = [c];
+      w.players[0].held = c.id;
+      assert.match(projectHud(w, 'solo', false).guide, /сканере/);
+      c.work = 1;
+      assert.match(projectHud(w, 'solo', false).guide, /терминал A/);
+      w.delivered = 1;
+      assert.equal(projectHud(w, 'solo', false).guide, '');
     },
   ],
   ['seeded world is deterministic', () => assert.deepEqual(make(), make())],

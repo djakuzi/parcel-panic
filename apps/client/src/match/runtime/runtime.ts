@@ -34,10 +34,16 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     advance(w: World, dt: number, local: Input, remote: Input, remoteAge: number) {
       advanceAuthoritative(w, fixedStep, dt, local, remote, remoteAge);
     },
-    draw(w: World | null, previous: World | null, snapshotAge: number, quality: number, playerIndex=0) {
+    draw(
+      w: World | null,
+      previous: World | null,
+      snapshotAge: number,
+      quality: number,
+      playerIndex = 0,
+    ) {
       const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const now = performance.now() / 1000;
-      const render = buildScene(scene, now,playerIndex);
+      const render = buildScene(scene, now, playerIndex);
       renderer?.draw({ ...render, boxes: [...render.boxes, ...effects.update(w, now)] }, quality);
     },
   };
