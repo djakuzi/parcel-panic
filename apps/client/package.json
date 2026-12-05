@@ -34,11 +34,11 @@
     "@parcel-panic/game": "file:../../game"
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1",
-    "@vitejs/plugin-vue": "6.0.1",
+    "@playwright/test": "1.65.2",
+    "@vitejs/plugin-vue": "6.1.1",
     "typescript": "5.9.3",
     "vite": "7.2.2",
     "vitest": "4.0.8",
-    "vue-tsc": "3.1.1"
+    "vue-tsc": "3.3.14"
   }
 }
