@@ -22,3 +22,5 @@
 - ADR-013: публичные index.ts для Core, Engine, Game; App обращается к движку только через Game runtime. Политика импортов проверяется TypeScript AST и Vue SFC parser, включая типовые циклы. Vue lint использует eslint-plugin-vue flat/essential и запрещает v-html. Проверки выполняются в обычном CI без автоматических коммитов.
 
 - ADR-014: независимый Docusaurus в apps/documentation, читает корневые документы без копий; структура index/rules/sections по образцу Blind. Русский язык, локальный поиск и Mermaid. Production base /parcel-panic/docs/; отдельная проверка сайта, единый Pages artifact будет настроен на этапе CI/CD.
+
+- ADR-015: единый источник клиентских skills в .ai-core/client, локальные marketplace Claude Code/Codex по структуре Blind. Skills — инструкции, не runtime-зависимости. Проверка структуры и путей выполняется Node test без npm. Установка в конкретной версии агента остаётся отдельной ручной проверкой.

@@ -73,6 +73,8 @@ const sidebars: SidebarsConfig = {
       link: { type: 'doc', id: 'docs/agents/index' },
       items: [
         'docs/agents/rules/agent-work',
+        'docs/agents/rules/skills',
+        'docs/agents/sections/client-skills',
         'AGENTS',
         'apps/client/AGENTS',
         'apps/documentation/AGENTS',

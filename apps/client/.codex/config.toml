@@ -1,0 +1,2 @@
+[plugins."parcel-panic-client@parcel-panic-local"]
+enabled = true

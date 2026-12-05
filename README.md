@@ -75,3 +75,7 @@ npm run preview
 ```
 
 Сайт собирается из корневых Markdown-файлов, без копирования. Публикация под `/parcel-panic/docs/` будет подключена при объединении артефактов Pages.
+
+## AI-инфраструктура
+
+[Skills клиента](docs/agents/sections/client-skills.md) в `.ai-core/client/skills/` подключаются через локальные marketplace Claude Code и Codex. Это инструкции для coding agents, не runtime-зависимости игры. Проверка метаданных, ссылок и структуры из корня: `node --test .ai-core/tests/skills.test.mjs`.

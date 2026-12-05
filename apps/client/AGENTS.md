@@ -14,3 +14,18 @@ Engine не импортирует World, Parcel, Game, App или сетево�
 Main только запускает app/setup/bootstrap.ts. Не помещайте игровую симуляцию или транспорт в экранные модули. View и overlay не владеют игровой моделью, настройки и навигация отделены от session controller. Vue/Pinia/Vue Router введены ADR-012; World, Network и Renderer не помещать в реактивные stores. Контроллер обращается к UI через состояние и типизированные действия, не импортирует views/overlays. Hash #room= зарезервирован для приглашений; маршрутизатор использует memory history.
 
 Публичные границы: App → Game/Core/Config; Game → Engine/Core/Config; Engine → Core/Config; Core → Config. Используйте index.ts при импорте Core, Engine или Game извне; внутри слоя не импортируйте собственный barrel. App не импортирует Engine. Feature не импортирует другие features, views или overlays; shared и domain не зависят от UI. Store не управляет DOM и симуляцией. Представления используют SessionActions, а не runtime provider. Циклы запрещены, включая типовые. Проверяйте npm run lint, npm run architecture:check и npm run test:architecture; правила зафиксированы в scripts/architecture/policy.mjs. Исключения требуют ADR и теста, а не отключения проверок.
+
+## Skills клиента
+
+Используйте `.ai-core/client/skills/` относительно корня репозитория. [Карта навыков и подключение](../../docs/agents/sections/client-skills.md), [правила поддержки](../../docs/agents/rules/skills.md). Если плагин не установлен, прочитайте нужный SKILL.md напрямую. Не считайте локальную установку обязательной для сборки игры.
+
+| Задача | Skill |
+|---|---|
+| Архитектура и владение модулями | `game-architecture` |
+| Механики и баланс | `game-design` |
+| Физика и детерминизм | `game-physics` |
+| P2P и синхронизация | `game-networking` |
+| WebGL / Canvas | `game-rendering` |
+| UI/UX и взаимодействия | `ui-ux-design` |
+| Анимация и обратная связь | `ui-animation` |
+| Визуальный аудит | `visual-review` |
