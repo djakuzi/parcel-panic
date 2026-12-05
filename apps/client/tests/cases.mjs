@@ -6,6 +6,7 @@ import { integrate } from '../dist/src/engine/src/physics/body.js';
 import { bound, collide } from '../dist/src/engine/src/physics/collision.js';
 import { blendBody } from '../dist/src/engine/src/interpolation/blendBody.js';
 import { FixedStep } from '../dist/src/engine/src/loop/fixedStep.js';
+import { MatchEffects } from '../dist/src/apps/client/src/match/presentation/effects.js';
 import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene.js';
 import { KeyboardInput } from '../dist/src/apps/client/src/core/input/keyboard.js';
 import { stored, store } from '../dist/src/apps/client/src/core/platform/tool/storage/index.js';
@@ -464,6 +465,19 @@ export const cases = [
       a.parcels[0].angle=Math.PI-0.1;
       b.parcels[0].angle=-Math.PI+0.1;
       assert.ok(Math.abs(interpolate(a,b,0.5).parcels[0].angle)>3);
+    },
+  ],
+  [
+    'presentation effects emit once per removal and clear on leaving',
+    ()=>{
+      const w=make(),fx=new MatchEffects(),initial=structuredClone(w);
+      assert.deepEqual(fx.update(w,0),[]);
+      assert.deepEqual(w,initial);
+      w.parcels.pop();w.tick++;w.delivered++;
+      assert.equal(fx.update(w,0.1).length,9);
+      assert.equal(fx.update(w,0.2).length,9);
+      assert.deepEqual(fx.update(w,0.9),[]);
+      assert.deepEqual(fx.update(null,1),[]);
     },
   ],
   ['seeded world is deterministic', () => assert.deepEqual(make(), make())],

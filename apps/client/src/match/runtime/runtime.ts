@@ -4,6 +4,7 @@ import { FrameLoop, Renderer } from '@parcel-panic/engine/browser';
 import type { Input } from '@parcel-panic/game';
 import type { World } from '@parcel-panic/game';
 import { interpolate } from '../synchronization/interpolate.js';
+import { MatchEffects } from '../presentation/effects.js';
 import { buildScene } from '../presentation/scene.js';
 import { advanceAuthoritative } from '../authority/authoritative.js';
 
@@ -11,6 +12,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   const fixedStep = new FixedStep(DT);
   const loop = new FrameLoop(frame);
   let renderer: Renderer | undefined;
+  const effects=new MatchEffects();
 
   return {
     attach(canvas: HTMLCanvasElement) {
@@ -34,7 +36,9 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     },
     draw(w: World | null, previous: World | null, snapshotAge: number, quality: number) {
       const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
-      renderer?.draw(buildScene(scene, performance.now() / 1000), quality);
+      const now=performance.now()/1000;
+      const render=buildScene(scene,now);
+      renderer?.draw({...render,boxes:[...render.boxes,...effects.update(w,now)]},quality);
     },
   };
 }

@@ -1,18 +1,19 @@
 let audio: AudioContext | null = null;
-export function playTone(freq = 420) {
+export function playTone(freq = 420, delay = 0) {
   try {
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume().catch(() => {});
     const o = audio.createOscillator(),
       g = audio.createGain();
+    const at=audio.currentTime+Math.max(0,Math.min(0.5,delay));
     o.type = 'triangle';
-    o.frequency.setValueAtTime(freq, audio.currentTime);
-    g.gain.setValueAtTime(0.035, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
+    o.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.035, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + 0.12);
     o.connect(g);
     g.connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + 0.13);
+    o.start(at);
+    o.stop(at + 0.13);
     o.onended = () => {
       o.disconnect();
       g.disconnect();

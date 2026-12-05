@@ -54,7 +54,7 @@ class SceneBuilder {
     }
   }
   private parcel(c: Parcel, t: number) {
-    const r = c.kind === 'heavy' ? 0.73 : 0.49;
+    const r = c.kind === 'heavy' ? 0.75 : 0.52;
     const color = rgb(TERMINALS[c.target].color);
     const y = r * 0.83 + 0.018 * Math.sin(t * 6 + c.id);
     this.shadow(c.x, c.z, r * 1.2);
