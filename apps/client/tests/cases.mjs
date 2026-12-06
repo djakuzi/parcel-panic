@@ -367,6 +367,18 @@ export const cases = [
       const before = structuredClone(w);
       const scene = buildScene(w, 0);
       assert.deepEqual(buildScene(w, 0), scene);
+      for (const id of ['sector07', 'factory', 'reactor']) {
+        const world = createWorld(1, 'normal', 42, id);
+        const first = buildScene(world, 0);
+        const next = buildScene(world, 1);
+        assert.deepEqual(first.staticRanges, next.staticRanges);
+        for (const range of first.staticRanges) {
+          assert.deepEqual(
+            first.boxes.slice(range.start, range.end),
+            next.boxes.slice(range.start, range.end),
+          );
+        }
+      }
       assert.deepEqual(w, before);
       assert.ok(scene.groundCount > 0 && scene.groundCount < scene.boxes.length);
       assert.ok(

@@ -7,4 +7,5 @@ export type {
   ShadowCommand,
   CameraCommand,
   RendererMetrics,
+  StaticRange,
 } from '../renderer/types.js';

@@ -39,6 +39,10 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       'renderDrawCalls',
       'renderUploadBytes',
       'renderBufferBytes',
+      'renderStaticVertices',
+      'renderStaticUploadBytes',
+      'renderCulledVertices',
+      'renderCulledBoxes',
     ]) {
       delete surface.dataset[key];
     }
@@ -101,6 +105,10 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
           surface.dataset.renderDrawCalls = String(metrics.drawCalls);
           surface.dataset.renderUploadBytes = String(metrics.uploadBytes);
           surface.dataset.renderBufferBytes = String(metrics.bufferBytes);
+          surface.dataset.renderStaticVertices = String(metrics.staticVertices);
+          surface.dataset.renderStaticUploadBytes = String(metrics.staticUploadBytes);
+          surface.dataset.renderCulledVertices = String(metrics.culledVertices);
+          surface.dataset.renderCulledBoxes = String(metrics.culledBoxes);
           surface.dataset.frameSamples = String(++samples);
         }
       } else if (sampling) {

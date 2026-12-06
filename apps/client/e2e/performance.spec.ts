@@ -31,6 +31,10 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
         drawCalls: Number(node.dataset.renderDrawCalls),
         uploadBytes: Number(node.dataset.renderUploadBytes),
         bufferBytes: Number(node.dataset.renderBufferBytes),
+        staticVertices: Number(node.dataset.renderStaticVertices),
+        staticUploadBytes: Number(node.dataset.renderStaticUploadBytes),
+        culledVertices: Number(node.dataset.renderCulledVertices),
+        culledBoxes: Number(node.dataset.renderCulledBoxes),
       };
     });
   const samples = [await read()];
@@ -45,11 +49,17 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
     expect(result.fps).toBeGreaterThan(0);
     expect(result.frameP95).toBeGreaterThan(0);
     expect(result.drawP95).toBeGreaterThanOrEqual(0);
-    expect(result.cacheHits).toBeGreaterThan(result.cacheMisses);
     if (result.backend === 'webgl') {
-      expect(result.drawCalls).toBe(3);
-      expect(result.uploadBytes).toBe(result.vertices * 7 * 4);
+      expect(result.staticVertices).toBeGreaterThan(0);
+      expect(result.staticUploadBytes).toBe(0);
+      expect(result.culledVertices).toBeGreaterThan(0);
+      expect(result.drawCalls).toBeGreaterThanOrEqual(3);
+      expect(result.drawCalls).toBeLessThanOrEqual(7);
+      expect(result.uploadBytes).toBe((result.vertices - result.staticVertices) * 10 * 4);
       expect(result.bufferBytes).toBeGreaterThanOrEqual(result.uploadBytes);
+      expect(result.uploadBytes).toBeLessThan(result.vertices * 10 * 4);
+    } else {
+      expect(result.cacheHits).toBeGreaterThan(result.cacheMisses);
     }
     console.log('FRAME_SAMPLE ' + JSON.stringify(result));
   }
