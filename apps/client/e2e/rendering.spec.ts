@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('renderer starts and draws the warehouse and first order guide', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -26,6 +27,7 @@ test('renderer starts and draws the warehouse and first order guide', async ({ p
 });
 
 test('forced Canvas2D fallback draws a nonempty colorful scene', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
@@ -55,4 +57,8 @@ test('forced Canvas2D fallback draws a nonempty colorful scene', async ({ page }
     )
     .toBeGreaterThan(20);
   await page.screenshot({ path: info.outputPath('warehouse-canvas2d.png') });
+  const background = await arena.evaluate((canvas: HTMLCanvasElement) =>
+    Array.from(canvas.getContext('2d')!.getImageData(0, 0, 1, 1).data),
+  );
+  expect(background).toEqual([199, 221, 224, 255]);
 });

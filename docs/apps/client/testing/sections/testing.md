@@ -78,3 +78,6 @@ Game Feel 10.0: regressions cover action transitions, unsuccessful Q without ene
 
 
 Visual Design 11.0: unit regression checks distinct palettes, exterior decoration bounds, static ranges across time and no World mutation. Soak captures each arena at 1280×720 after measurement; opt-in live P2P captures both roles. Existing Canvas2D fallback and WebGL checks remain. Previous Game Feel 10.0 CI 47652536523: Game 25/25, Engine passed, Client stopped on two exact Prettier diffs in effects.ts and feedback.ts; fixed in this revision. New CI and screenshot review are pending.
+
+
+Visual Design 12.0: inspected actual f7bd733 review artifact 15988895855: similar cargo silhouettes, generic station pads, central notice occludes rear row, Canvas2D belt covers foreground objects. Visual Design 11.0 (17eb3cd, 47653036306) Engine/Game/AI passed; Client blocked by two exact Prettier diffs (arenaVisuals.ts and scene.ts), corrected here. New regressions check seven unique silhouettes, part budget, original footprint tolerance, independent target label, background and conveyor ground range. E2E 1280×720 screenshots, Canvas2D pixel color and desktop notice/guide separation. Existing actual screenshots are baseline only; new CI and visual acceptance pending.

@@ -37,3 +37,6 @@ Game Feel 10.0: visual/action feedback and compact HUD, reduced motion and regre
 
 
 Visual Design 11.0: material themes and procedural silhouettes, static props, visual regression captures. Next: stabilize CI and review actual frames on all arenas; manual Solo/Duo balance, physical GPU, reconnect and memory soak before new mechanics.
+
+
+Visual Design 12.0: audited last published screenshots and addressed cargo readability, station housings, belt painter order and notice placement. Next: complete green CI and actual screenshot comparison across arenas/backends before more features; manual balance, physical GPU and reconnect remain open.

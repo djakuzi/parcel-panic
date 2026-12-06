@@ -29,3 +29,6 @@ ShapeCache хранит до 128 локальных форм по width/height/d
 ## Performance 4.0
 
 GpuTimer uses optional WebGL1 EXT_disjoint_timer_query. Every 15 render calls a TIME_ELAPSED query can be issued, with at most four pending queries. Only available results are read; no gl.finish or synchronous wait for result. Disjoint/context loss discards pending timings, dispose releases queries. Latest gpuMs is nullable, gpuSamples counts accepted results, gpuPending reports outstanding queries, gpuSupported indicates extension availability. Timer includes clear, dynamic upload and draw calls (static batch rebuild before timer is excluded); not whole-frame/compositor time or CPU time. Canvas2D and unsupported WebGL report null, not zero. GPU context restoration is not implemented.
+
+
+Visual Design 12.0: optional RenderScene.background Color sets WebGL clearColor and Canvas2D fill; callers omitting it retain original defaults. No new shader, depth or light formula. The Match scene classifies the low entrance conveyor as ground to avoid painter-order occlusion; static ranges still respect pass boundaries.

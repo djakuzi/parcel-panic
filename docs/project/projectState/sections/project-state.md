@@ -96,3 +96,6 @@ Game Feel 10.0: prior Gameplay 9.0 run 47652051111 had one failed production-rou
 
 
 Visual Design 11.0: Game Feel 10.0 (dcb23c5, CI 47652536523) Game 25/25 and Engine/AI passed, Client blocked on two formatter diffs. Exact fixes applied. New static visual palettes, external props, distinct operator silhouette and station markings, relocated static belt geometry, previews and screenshot coverage. New CI/deploy, visual comparison and physical performance pending.
+
+
+Visual Design 12.0: 17eb3cd (47653036306) Game/Engine/AI passed, Client stopped at two formatting diffs, fixed. Actual baseline f7bd733 screenshot audit (artifact 15988895855) identified cargo readability, station sameness, central notice occlusion and Canvas2D belt occlusion. New seven cargo models, station housings, separate destination markers, arena backgrounds, ground-pass belt and desktop HUD notice. Regression and screenshot coverage extended; new CI/deploy and after-image review unconfirmed.

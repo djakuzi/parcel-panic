@@ -13,6 +13,7 @@ import { AdaptiveResolution } from '../dist/src/apps/client/src/match/runtime/ad
 import { findGrabTarget } from '../dist/src/game/src/mechanics/grab.js';
 import { meshBox, shadowMesh } from '../dist/src/engine/src/renderer/mesh.js';
 import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene.js';
+import { cargoModel } from '../dist/src/apps/client/src/match/presentation/cargoVisuals.js';
 import {
   ARENA_VISUALS,
   perimeterDecor,
@@ -85,6 +86,50 @@ const shift = {
 };
 
 export const cases = [
+  [
+    'all cargo models have distinct silhouettes and independent destination markings',
+    () => {
+      const signatures = new Set();
+      const kinds = ['standard', 'heavy', 'magnet', 'volatile', 'slippery', 'reactor', 'fragile'];
+      for (const kind of kinds) {
+        const c = parcel(kind);
+        const saved = structuredClone(c);
+        const model = cargoModel(c, 0, nextStation(c));
+        signatures.add(JSON.stringify(model.map((b) => b.slice(0, 6))));
+        assert.ok(model.length <= 14);
+        const r = kind === 'heavy' ? 0.75 : 0.52;
+        for (const b of model) {
+          assert.ok(b.slice(0, 6).every(Number.isFinite));
+          assert.ok(b.slice(3, 6).every((v) => v > 0));
+          assert.ok(Math.abs(b[0] - c.x) + b[3] / 2 <= r + 0.045);
+          assert.ok(Math.abs(b[2] - c.z) + b[5] / 2 <= r + 0.045);
+          assert.ok(b[1] - b[4] / 2 >= -0.01);
+        }
+        const other = cargoModel({ ...c, target: 2 }, 0, nextStation(c));
+        assert.deepEqual(model[0], other[0]);
+        assert.notDeepEqual(model[2][6], other[2][6]);
+        assert.equal(other.length, model.length + 2);
+        assert.deepEqual(c, saved);
+      }
+      assert.equal(signatures.size, kinds.length);
+    },
+  ],
+  [
+    'entrance belt stays in ground pass and backdrop follows arena',
+    () => {
+      for (const id of ARENA_IDS) {
+        const w = createWorld(2, 'normal', 42, id);
+        const scene = buildScene(w, 0);
+        const range = scene.staticRanges[0];
+        assert.deepEqual(scene.background, ARENA_VISUALS[id].background);
+        const floor = scene.boxes.slice(range.start, range.end);
+        assert.ok(floor.some((b) => b[0] === 0 && b[2] === 5.9 && b[3] === 20.1));
+        const ground = scene.boxes.slice(0, scene.groundCount);
+        assert.ok(ground.some((b) => b[2] === 6.54 && b[4] === 0.035));
+        assert.ok(range.end <= scene.groundCount);
+      }
+    },
+  ],
   [
     'arena visual themes retain static buffers and keep decorations outside play',
     () => {
