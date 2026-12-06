@@ -64,3 +64,6 @@ Game Polish 1: проверка линии захвата, демпфирова�
 
 
 Game Polish 2: единая функция выбора груза, звуки подтверждённых действий, обзорная камера, инструмент замеров кадра и артефакты визуального аудита. CI 47645505171 подтвердил Game/Engine/AI/Documentation, форматирование, lint, typecheck, 47 client unit tests и build; Playwright 8 passed, 1 failed из-за проверки option.disabled. Проверка исправлена через native property, добавлены новые тесты. Новый CI, публикация, ручной баланс, визуальный и аппаратный аудит не подтверждены.
+
+
+Release Candidate 1.0: на Game Polish 2 (4071524, CI 47646137203) Game 12/12, Client 50/50, browser E2E 10 passed/1 live P2P skipped in regular job, отдельный live P2P 1 passed. Engine, AI, документация main/development, format, lint, typecheck, production/offline builds прошли. Первый FRAME_SAMPLE: WebGL, framebuffer 1280×720, DPR 1, 15.1 FPS, p95 интервала 86.3 мс, p95 CPU draw 18.7 мс, JS heap 72.2 MB. Это shared headless Chromium, не hardware GPU benchmark и не подтверждение отсутствия утечек. Production smoke обновлён под v5 и три арены; публикация нового кандидата требует полного CI. Ручной аудит баланса, визуала и двух физических устройств остаётся открытым.
