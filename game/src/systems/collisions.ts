@@ -50,6 +50,8 @@ export function resolveCollisions(w: World) {
         sa = shape(radius(a));
       for (let j = i + 1; j < w.parcels.length; j++) {
         const b = w.parcels[j];
+        const reach = Math.SQRT2 * (radius(a) + radius(b));
+        if (Math.abs(a.x - b.x) >= reach || Math.abs(a.z - b.z) >= reach) continue;
         const impulse = solveRigidContact(
           a,
           sa,
@@ -62,12 +64,17 @@ export function resolveCollisions(w: World) {
         damageFragile(w, a, impulse);
         damageFragile(w, b, impulse);
       }
-      for (const p of w.players)
+      for (const p of w.players) {
+        const reach = robot.radius + Math.SQRT2 * radius(a);
+        if (Math.abs(a.x - p.x) >= reach || Math.abs(a.z - p.z) >= reach) continue;
         damageFragile(w, a, solveRigidContact(p, robot, 0.5, a, sa, 1 / mass(a)));
+      }
       solveWalls(a, sa, 1 / mass(a), a);
     }
     if (w.players.length === 2)
       solveRigidContact(w.players[0], robot, 0.5, w.players[1], robot, 0.5);
     for (const p of w.players) solveWalls(p, robot, 0.5);
   }
+  // Final wall pass: later body contacts must not push an earlier parcel outside.
+  for (const c of w.parcels) solveWalls(c, shape(radius(c)), 1 / mass(c), c);
 }

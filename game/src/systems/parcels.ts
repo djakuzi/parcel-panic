@@ -1,15 +1,32 @@
 import { integrate, dist, wrapAngle } from '@parcel-panic/engine';
 import { mass, radius } from '../entities/parcel.js';
 import { getArena } from '../scenes/arenas.js';
+import { clearCarryPath } from '../scenes/visibility.js';
 import { switchOccupied } from './equipment.js';
 import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
 export function updateParcels(w: World, dt: number) {
   const { gate: GATE, flowZones } = getArena(w.arenaId);
+  // Evaluate magnetic forces against the same positions before integrating any parcel.
+  for (const c of w.parcels) {
+    if (c.kind === 'magnet' || w.event === 'surge')
+      for (const other of w.parcels) {
+        if (other === c) continue;
+        const d = dist(c, other);
+        if (d > 0.8 && d < 3.4) {
+          const f = ((3.4 - d) * dt * (w.event === 'surge' ? 2.2 : 1.4)) / mass(other);
+          other.vx += ((c.x - other.x) / d) * f;
+          other.vz += ((c.z - other.z) / d) * f;
+        }
+      }
+  }
   for (const c of w.parcels) {
     c.age += dt;
-    for (const p of w.players) if (p.held === c.id && dist(p, c) > 4) p.held = -1;
+    for (const p of w.players) {
+      if (p.held !== c.id) continue;
+      if (dist(p, c) > 4 || !clearCarryPath(w, p, c)) p.held = -1;
+    }
     const holders = w.players.filter((p) => p.held === c.id);
     if (holders.length === 2 && !(c.assists & 2)) {
       c.assists |= 2;
@@ -28,8 +45,9 @@ export function updateParcels(w: World, dt: number) {
       }
       const n = holders.length,
         gain = n === 2 ? 42 : 32 / Math.sqrt(mass(c));
-      c.vx += ((x / n - c.x) * gain + (vx / n - c.vx) * 9) * dt;
-      c.vz += ((z / n - c.z) * gain + (vz / n - c.vz) * 9) * dt;
+      const damping = 2 * Math.sqrt(gain);
+      c.vx += ((x / n - c.x) * gain + (vx / n - c.vx) * damping) * dt;
+      c.vz += ((z / n - c.z) * gain + (vz / n - c.vz) * damping) * dt;
     } else if (c.z > 5.0 && c.z < 6.8) {
       c.vz -= 3.2 * dt;
     }
@@ -45,16 +63,6 @@ export function updateParcels(w: World, dt: number) {
       c.vx += (dt * 2.7) / mass(c);
       c.vz += dt * 0.6;
     }
-    if (c.kind === 'magnet' || w.event === 'surge')
-      for (const other of w.parcels) {
-        if (other === c) continue;
-        const d = dist(c, other);
-        if (d > 0.8 && d < 3.4) {
-          const f = ((3.4 - d) * dt * (w.event === 'surge' ? 2.2 : 1.4)) / mass(other);
-          other.vx += ((c.x - other.x) / d) * f;
-          other.vz += ((c.z - other.z) / d) * f;
-        }
-      }
     const drag = Math.exp(-dt * (holders.length ? 0.8 : c.kind === 'slippery' ? 0.65 : 2.4));
     c.vx *= drag;
     c.vz *= drag;

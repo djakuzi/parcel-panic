@@ -25,13 +25,13 @@ const description: Record<ArenaId, string> = {
         :disabled="!preferences.canSelectArena(id)"
         @click="arena = id"
       >
-        <span class="arena-preview" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+        <span class="arena-preview" aria-hidden="true">
+          <i></i><i></i><i></i><b></b>
+        </span>
         <span class="arena-copy">
           <strong>{{ ARENA_NAMES[id] }}</strong>
           <small>{{ description[id] }}</small>
-          <small v-if="!preferences.canSelectArena(id)">
-            Закрыто · уровень {{ ARENA_LEVELS[id] }}
-          </small>
+          <small v-if="!preferences.canSelectArena(id)">Уровень {{ ARENA_LEVELS[id] }}</small>
           <small v-else-if="arena === id">Выбрано</small>
           <small v-else>Доступно</small>
         </span>

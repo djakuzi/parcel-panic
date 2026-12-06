@@ -6,21 +6,21 @@ const success: Color = [0.35, 0.9, 0.5],
   failure: Color = [1, 0.45, 0.22];
 export class MatchEffects {
   private tick = -1;
-  private seed = -1;
+  private arena: World['arenaId'] | null = null;
   private delivered = 0;
   private parcels = new Map<number, Point>();
   private bursts: Burst[] = [];
   update(world: World | null, now: number): BoxCommand[] {
     if (!world) {
       this.tick = -1;
-      this.seed = -1;
+      this.arena = null;
       this.parcels.clear();
       this.bursts = [];
       return [];
     }
-    if (world.tick < this.tick || world.seed !== this.seed) {
+    if (world.tick < this.tick || world.arenaId !== this.arena) {
       this.tick = -1;
-      this.seed = world.seed;
+      this.arena = world.arenaId;
       this.parcels.clear();
       this.bursts = [];
     }

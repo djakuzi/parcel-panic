@@ -162,7 +162,7 @@ export function createMatch(
   }
   function receive(m: Message) {
     const now = performance.now();
-    if (m.type === 'input' && role === 'host') {
+    if (m.type === 'input' && role === 'host' && world?.status === 'running') {
       remoteInput = m.input;
       lastRemote = now;
     }
@@ -173,13 +173,14 @@ export function createMatch(
       world = m.world;
       ui.arenaId = world.arenaId;
       lastState = now;
+      disconnectAt = 0;
       snapshotAt = now;
       remotePaused = m.paused;
       if (first) {
         oldScore = 0;
         oldIntegrity = 100;
         oldGate = false;
-        local = { ...EMPTY_INPUT };
+        local = neutralInput(world.players[1]);
         saved = false;
         playing();
       }
@@ -321,6 +322,7 @@ export function createMatch(
         ui.view === 'play'
       ) {
         paused = true;
+        disconnectAt = now;
         connectionLost();
       }
       if (disconnectAt && now - disconnectAt > 30000 && ui.view === 'disconnect') {

@@ -45,9 +45,8 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
     </div>
     <div class="bottom">
       <div class="energy" :class="{ guest: ui.role === 'guest' }">
-        <small
-          >РОБОТ <span id="player-id">{{ ui.hud.playerId }}</span></small
-        >
+        <small>РОБОТ</small>
+        <span id="player-id">{{ ui.hud.playerId }}</span>
         <strong>{{ Math.round(parseFloat(ui.hud.energyWidth)) }}%</strong>
         <div class="meter"><i id="energy-bar" :style="{ width: ui.hud.energyWidth }"></i></div>
         <span id="held">{{ ui.hud.held }}</span>
