@@ -5,5 +5,10 @@
     "rootDir": ".",
     "outDir": ".headless"
   },
-  "include": ["engine/src/index.ts", "game/src/**/*.ts"]
+  "include": [
+    "engine/src/index.ts",
+    "engine/src/renderer/geometryCache.ts",
+    "engine/src/renderer/vertexStream.ts",
+    "game/src/**/*.ts"
+  ]
 }

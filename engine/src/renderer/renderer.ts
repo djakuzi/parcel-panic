@@ -1,13 +1,7 @@
 import { shadowMesh, shadeFace, sunlight, type Face, type Vertex } from './mesh.js';
 import { GeometryCache } from './geometryCache.js';
 import { VertexStream } from './vertexStream.js';
-import type {
-  CameraCommand,
-  Color,
-  RenderScene,
-  RendererMetrics,
-  ShadowCommand,
-} from './types.js';
+import type { CameraCommand, Color, RenderScene, RendererMetrics, ShadowCommand } from './types.js';
 
 const cameraDefault: CameraCommand = { zoom: 1, offsetX: 0, offsetY: 0 };
 const depth = (v: Vertex) => 0.38 * v[0] + 0.64 * v[2] + 0.66 * v[1];

@@ -12,11 +12,7 @@ const cross = (a: Vertex, b: Vertex): Vertex => [
 const dot = (a: Vertex, b: Vertex) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-export const sunlight = (light: number): Vertex => [
-  -0.42 + Math.sin(light) * 0.06,
-  0.84,
-  -0.32,
-];
+export const sunlight = (light: number): Vertex => [-0.42 + Math.sin(light) * 0.06, 0.84, -0.32];
 
 export function shadeFace(normal: Vertex, color: Color, sun: Vertex, out: Color): Color {
   const diffuse = Math.max(0, dot(normal, sun));
