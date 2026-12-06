@@ -312,15 +312,17 @@ class SceneBuilder {
     const platform = w ? movingPlatform(w) : null;
     if (platform) {
       this.box(0, 0.016, platform.z, 9.2, 0.025, 1.65, C.steel);
-      for (const z of [-0.74, 0.74])
+      for (const z of [-0.74, 0.74]) {
         this.box(0, 0.033, platform.z + z, 9.2, 0.035, 0.09, C.navy);
+      }
     }
     this.groundCount = this.boxes.length;
     if (platform) {
       this.box(platform.x, 0.055, platform.z, 2.7, 0.11, 1.3, C.orange, 0.04);
       this.box(platform.x, 0.12, platform.z, 2.38, 0.045, 1.05, C.navy, 0.03);
-      for (let i = -2; i <= 2; i++)
+      for (let i = -2; i <= 2; i++) {
         this.box(platform.x + i * 0.44, 0.15, platform.z, 0.12, 0.025, 0.9, C.white);
+      }
     }
     for (const x of [-11.1, 11.1]) {
       this.box(x, 0.12, 0, 0.22, 0.24, 15.5, C.steel);
