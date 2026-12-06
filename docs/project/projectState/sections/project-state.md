@@ -93,3 +93,6 @@ Gameplay 9.0: f7bd733 (47651153474) полностью прошёл CI, producti
 
 
 Game Feel 10.0: prior Gameplay 9.0 run 47652051111 had one failed production-route fixture, two client formatting warnings. Corrected fixture coordinate-only assignment and exact formatting diffs. Added bounded presentation feedback, robot grip/energy/thrust visuals, equipment audio, reduced-motion handling and cargo progress HUD. No simulation or wire changes. CI, visual review and manual balance pending.
+
+
+Visual Design 11.0: Game Feel 10.0 (dcb23c5, CI 47652536523) Game 25/25 and Engine/AI passed, Client blocked on two formatter diffs. Exact fixes applied. New static visual palettes, external props, distinct operator silhouette and station markings, relocated static belt geometry, previews and screenshot coverage. New CI/deploy, visual comparison and physical performance pending.

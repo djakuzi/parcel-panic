@@ -75,3 +75,6 @@ Performance 4.0: prior Performance 3.0 revision 5a71170 Engine/Game passed, clie
 
 
 Game Feel 10.0: regressions cover action transitions, unsuccessful Q without energy expenditure, stage and damage effects, mixed delivery color, reduced motion, 108-box bound and reset; equipment/dispatch/impact sounds and held cargo HUD. Desktop E2E captures 1280×720 game-feel-hud-720p.png and checks guide/energy separation. Visual review and audio listening on physical devices still required. Gameplay 9.0 CI 47652051111 reported one failing route fixture (Object.assign copied station kind into cargo) plus two exact formatting diffs; fixture now copies x/z only and diffs applied. New run must confirm fixes.
+
+
+Visual Design 11.0: unit regression checks distinct palettes, exterior decoration bounds, static ranges across time and no World mutation. Soak captures each arena at 1280×720 after measurement; opt-in live P2P captures both roles. Existing Canvas2D fallback and WebGL checks remain. Previous Game Feel 10.0 CI 47652536523: Game 25/25, Engine passed, Client stopped on two exact Prettier diffs in effects.ts and feedback.ts; fixed in this revision. New CI and screenshot review are pending.

@@ -13,6 +13,10 @@ import { AdaptiveResolution } from '../dist/src/apps/client/src/match/runtime/ad
 import { findGrabTarget } from '../dist/src/game/src/mechanics/grab.js';
 import { meshBox, shadowMesh } from '../dist/src/engine/src/renderer/mesh.js';
 import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene.js';
+import {
+  ARENA_VISUALS,
+  perimeterDecor,
+} from '../dist/src/apps/client/src/match/presentation/arenaVisuals.js';
 import { KeyboardInput } from '../dist/src/apps/client/src/core/input/keyboard.js';
 import { stored, store } from '../dist/src/apps/client/src/core/platform/tool/storage/index.js';
 import { TrysteroTransport } from '../dist/src/apps/client/src/core/network/adapters/trystero/index.js';
@@ -81,6 +85,31 @@ const shift = {
 };
 
 export const cases = [
+  [
+    'arena visual themes retain static buffers and keep decorations outside play',
+    () => {
+      const floors = new Set();
+      for (const id of ARENA_IDS) {
+        const w = createWorld(2, 'normal', 42, id);
+        const saved = structuredClone(w);
+        const a = buildScene(w, 0);
+        const b = buildScene(w, 1);
+        const decor = perimeterDecor(id);
+        const objects = a.staticRanges[1];
+        floors.add(ARENA_VISUALS[id].floor.join(','));
+        assert.deepEqual(a.boxes[3][6], ARENA_VISUALS[id].floor);
+        assert.deepEqual(a.boxes.slice(objects.start, objects.start + decor.length), decor);
+        assert.ok(decor.length <= 18);
+        assert.ok(decor.every((box) => box[2] + box[5] / 2 < -getArena(id).bounds.z));
+        assert.deepEqual(a.staticRanges, b.staticRanges);
+        for (const r of a.staticRanges) {
+          assert.deepEqual(a.boxes.slice(r.start, r.end), b.boxes.slice(r.start, r.end));
+        }
+        assert.deepEqual(w, saved);
+      }
+      assert.equal(floors.size, 3);
+    },
+  ],
   [
     'action effects are bounded, motion-aware and neutral for mixed deliveries',
     () => {

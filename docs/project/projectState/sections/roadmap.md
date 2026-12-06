@@ -34,3 +34,6 @@ Gameplay 9.0: arena control pads, dual synchronization, handoff braking and time
 
 
 Game Feel 10.0: visual/action feedback and compact HUD, reduced motion and regression coverage. Next prioritize stabilization, actual screenshots, manual Solo/Duo balance and reconnect tests before new mechanics. Real hardware FPS, memory and sound review remain open.
+
+
+Visual Design 11.0: material themes and procedural silhouettes, static props, visual regression captures. Next: stabilize CI and review actual frames on all arenas; manual Solo/Duo balance, physical GPU, reconnect and memory soak before new mechanics.

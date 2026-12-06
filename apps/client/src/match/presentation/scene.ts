@@ -409,11 +409,12 @@ class SceneBuilder {
       const color = rgb(station.color);
       const statusColor = offline ? C.red : color;
       const size = station.radius * 2;
+      const edge = station.radius - 0.2;
       this.box(station.x, 0.035, station.z, size, 0.07, size, statusColor);
       this.box(station.x, 0.08, station.z, size - 0.35, 0.09, size - 0.35, visual.panel);
-      for (const x of [-1.45, 1.45]) {
-        this.box(station.x + x, 0.16, station.z, 0.14, 0.1, 2.9, color);
-        this.box(station.x + x, 0.14, station.z - 1.5, 0.25, 0.15, 0.25, C.navy);
+      for (const x of [-edge, edge]) {
+        this.box(station.x + x, 0.16, station.z, 0.14, 0.1, size - 0.4, color);
+        this.box(station.x + x, 0.14, station.z - edge, 0.25, 0.15, 0.25, C.navy);
       }
       const active =
         !offline &&
@@ -427,7 +428,7 @@ class SceneBuilder {
         this.box(
           station.x + (n - 2) * 0.46,
           0.145,
-          station.z - 1.45,
+          station.z - edge,
           0.3,
           0.065,
           0.12,
@@ -435,12 +436,12 @@ class SceneBuilder {
         );
       }
       // Low equipment housings and status lamps stay inside the nonblocking pad.
-      this.box(station.x, 0.24, station.z - 1.5, 2.35, 0.32, 0.26, C.navy, 0.07);
-      for (const x of [-1.16, 1.16])
+      this.box(station.x, 0.24, station.z - edge, size - 0.8, 0.32, 0.26, C.navy, 0.07);
+      for (const x of [-edge + 0.18, edge - 0.18])
         this.box(
           station.x + x,
           0.4,
-          station.z - 1.48,
+          station.z - edge,
           0.28,
           0.16,
           0.28,

@@ -668,3 +668,25 @@ input,
     margin-top: 3px;
   }
 }
+
+/* Visual Design 11.0 — arena preview palettes match the in-game decks. */
+.sector07 .arena-preview {
+  background: #f2dfb9;
+  border-color: #c6a16b;
+}
+.factory .arena-preview {
+  background: repeating-linear-gradient(0deg, #bdcfd3 0 10px, #9daeb5 10px 11px);
+  border-color: #657e85;
+}
+.factory .arena-preview::before {
+  border-top: 7px solid #354a56;
+  border-bottom: 3px solid #e7bc52;
+}
+.reactor .arena-preview {
+  background: #b9b6cc;
+  border-color: #655b80;
+}
+.reactor .arena-preview::before {
+  border-color: #655b80;
+  background: linear-gradient(90deg, #b48df555 25%, transparent 25% 75%, #b48df555 75%);
+}

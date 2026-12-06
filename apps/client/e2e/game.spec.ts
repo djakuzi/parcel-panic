@@ -75,7 +75,7 @@ test('invalid room code', async ({ page }) => {
   await page.locator('#join').click();
   await expect(page.locator('#err')).toContainText('24');
 });
-test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
+test('two real P2P contexts, opt-in', async ({ browser, baseURL }, info) => {
   test.skip(process.env.PP_LIVE_P2P !== '1', 'Requires public relays and WebRTC');
   test.setTimeout(120000);
   const a = await browser.newContext(),
@@ -120,6 +120,8 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     await expect
       .poll(async () => Number(await hostCanvas.getAttribute('data-network-input-received')))
       .toBeGreaterThan(0);
+    await host.screenshot({ path: info.outputPath('visual-duo-host.png') });
+    await guest.screenshot({ path: info.outputPath('visual-duo-guest.png') });
     await guest.close();
     await expect(host.locator('#screen')).toContainText('Связь потеряна', { timeout: 30000 });
   } finally {

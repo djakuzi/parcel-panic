@@ -41,6 +41,7 @@ test('repeated arena sessions keep renderer resources bounded', async ({ page },
       expect(result.shapeCount).toBeLessThanOrEqual(128);
       expect(result.gpuPending).toBeLessThanOrEqual(4);
       expect(result.fps).toBeGreaterThan(0);
+      await page.screenshot({ path: info.outputPath('visual-' + arena + '-720p.png') });
       await page.keyboard.press('Escape');
       await page.locator('#exit').click();
       await expect(page.locator('#solo')).toBeVisible();
