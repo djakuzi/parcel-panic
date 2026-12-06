@@ -20,3 +20,6 @@ Progression 6.0: экран профиля с полосой XP, статист�
 
 
 Game Polish 2: игровая ортографическая камера использует zoom 0.94 вместо 1 с прежним центром; меню сохраняет композицию с offsetX 0.25. Без тряски, зависимого от игрока зума и изменения симуляции. Подсветка доступного груза и текст HUD используют одну функцию Game. Звуковые сигналы захвата, отпускания, рывка, обработки и отключения станции формируются по изменениям снимков; настройка sound отключает все сигналы. Быстрые переходы между снимками могут не отображаться отдельным звуком. Это не заменяет ручную проверку композиции и слышимости.
+
+
+RC visual review: screenshots from CI 47646137203 were inspected. At 1280×720 the home panel clipped lower actions and required scrolling; contextual rookie instructions overlapped the arena on desktop. Compact home spacing now applies for desktop heights ≤780 px. Rookie guide moves to the left on widths ≥1001 px; player ID is separated from energy. E2E asserts no scroll overflow at 720p and left guide placement. New screenshots still require review.
