@@ -27,7 +27,9 @@ test('repeated arena sessions keep renderer resources bounded', async ({ page },
       await page.locator('#arena-select').selectOption(arena);
       await page.locator('#start').click();
       await expect
-        .poll(async () => Number(await canvas.getAttribute('data-frame-samples')), { timeout: 20000 })
+        .poll(async () => Number(await canvas.getAttribute('data-frame-samples')), {
+          timeout: 20000,
+        })
         .toBeGreaterThanOrEqual(2);
       const result = await canvas.evaluate((node: HTMLCanvasElement) => ({
         backend: node.dataset.renderer,

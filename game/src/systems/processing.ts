@@ -1,6 +1,7 @@
 import { dist } from '@parcel-panic/engine';
 import { getArena } from '../scenes/arenas.js';
 import { stationFault } from '../scenes/dynamics.js';
+import { engineerPowered } from '../mechanics/operators.js';
 import { notice } from '../world/helpers.js';
 import { nextStation } from './orders.js';
 import type { World } from '../world/types.js';
@@ -8,6 +9,7 @@ import type { World } from '../world/types.js';
 export function updateProcessing(w: World, dt: number) {
   const { stations: STATIONS, packer: PACKER, powerPad: POWER_PAD } = getArena(w.arenaId);
   const fault = stationFault(w);
+  const engineer = engineerPowered(w);
   for (const c of w.parcels) {
     const needed = nextStation(c);
     const station = needed === 'packer' ? PACKER : STATIONS.find((s) => s.kind === needed);
@@ -22,7 +24,7 @@ export function updateProcessing(w: World, dt: number) {
     if (!station || dist(c, station) > station.radius || Math.hypot(c.vx, c.vz) > 2.5) continue;
     if (fault && fault.kind === needed && !fault.powered) continue;
     const reactor = c.kind === 'reactor';
-    const boost =
+    const reactorBoost =
       reactor &&
       w.players.length === 2 &&
       w.players.some(
@@ -31,9 +33,13 @@ export function updateProcessing(w: World, dt: number) {
           dist(p, POWER_PAD) <= POWER_PAD.radius &&
           dist(w.players[1 - i], c) <= 3.2,
       );
+    const engineeringBoost =
+      engineer && w.players[0].held !== c.id && dist(w.players[0], c) <= 3.2;
+    const boost = reactorBoost || engineeringBoost;
     const limit = reactor && needed === 'magnet' ? 0.5 : 1;
     const previous = c.work;
-    const duration = reactor ? (boost ? 0.65 : 1.8) : needed === 'packer' ? 1.1 : 0.8;
+    const base = needed === 'packer' ? 1.1 : 0.8;
+    const duration = reactor ? (boost ? 0.65 : 1.8) : boost ? base * 0.6 : base;
     c.work = Math.min(limit, c.work + (dt * (reactor ? 0.5 : 1)) / duration);
     if (boost && !(c.assists & 16) && c.work === limit) {
       c.assists |= 16;

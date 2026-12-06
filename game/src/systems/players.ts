@@ -3,6 +3,7 @@ import { EMPTY_INPUT, type Input } from '../entities/player.js';
 import { applyGrab } from '../mechanics/grab.js';
 import { applyDash } from '../mechanics/dash.js';
 import { applyStabilize } from '../mechanics/stabilize.js';
+import { operatorSpeed } from '../mechanics/operators.js';
 import { clamp } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
@@ -23,8 +24,7 @@ export function updatePlayers(w: World, inputs: readonly Input[], dt: number) {
     p.cooldown = Math.max(0, p.cooldown - dt);
     const team =
       held?.kind === 'heavy' && w.players.filter((other) => other.held === held.id).length === 2;
-    const speed =
-      held?.kind === 'heavy' ? (team ? 4.6 : w.players.length === 2 ? 2.0 : 3.4) : held ? 5.0 : 6.4;
+    const speed = operatorSpeed(w, i, held?.kind, team);
     const friction = 1 - Math.exp(-10 * dt);
     p.vx += (x * speed - p.vx) * friction;
     p.vz += (z * speed - p.vz) * friction;

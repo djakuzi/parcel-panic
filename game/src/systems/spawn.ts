@@ -1,5 +1,6 @@
 import { KINDS, MAX_PARCELS, SPAWN_INTERVALS, type Kind } from '../config/game.js';
 import { initialWork } from '../systems/orders.js';
+import { priorityKind } from '../mechanics/operators.js';
 import { notice, random } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
@@ -12,13 +13,15 @@ export function spawnParcel(w: World, kind?: Kind) {
   if (lane === undefined) return;
   const x = lane,
     z = 5.7;
-  const cargoKind =
+  const rolled =
     kind ??
     (w.nextId === 5
       ? 'reactor'
       : w.nextId === 6
         ? 'fragile'
         : KINDS[Math.floor(random(w) * KINDS.length)]);
+  const priority = !kind && w.players.length === 2 && w.nextId >= 7 && w.nextId % 4 === 3;
+  const cargoKind = priority ? priorityKind(w) : rolled;
   w.parcels.push({
     id: w.nextId++,
     kind: cargoKind,

@@ -22,3 +22,11 @@ export { ARENA_IDS, getArena, type ArenaId, type Arena } from './scenes/arenas.j
 export { movingPlatform, stationFault } from './scenes/dynamics.js';
 
 export { findGrabTarget } from './mechanics/grab.js';
+
+export {
+  operatorRole,
+  operatorSpeed,
+  engineerPowered,
+  canRechargePartner,
+  priorityKind,
+} from './mechanics/operators.js';
