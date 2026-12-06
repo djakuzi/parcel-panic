@@ -29,6 +29,7 @@ export function canRechargePartner(w: World, p: Player): boolean {
   return partner.energy <= 70 && dist(p, partner) <= 2.8 && clearCarryPath(w, p, partner);
 }
 
-export function priorityKind(w: World): Kind {
-  return { sector07: 'heavy', factory: 'fragile', reactor: 'reactor' }[w.arenaId] as Kind;
+export function priorityKind(w: World): 'heavy' | 'fragile' | 'reactor' {
+  const kinds = { sector07: 'heavy', factory: 'fragile', reactor: 'reactor' } as const;
+  return kinds[w.arenaId];
 }

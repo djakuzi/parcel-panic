@@ -49,6 +49,7 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
         <span id="player-id">{{ ui.hud.playerId }}</span>
         <strong>{{ Math.round(parseFloat(ui.hud.energyWidth)) }}%</strong>
         <div class="meter"><i id="energy-bar" :style="{ width: ui.hud.energyWidth }"></i></div>
+        <span v-if="ui.hud.operator" id="operator-role">{{ ui.hud.operator }}</span>
         <span id="held">{{ ui.hud.held }}</span>
         <span v-if="ui.hud.partner">Напарник · {{ ui.hud.partner }}</span>
       </div>
@@ -56,6 +57,7 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
         <small>СОСТОЯНИЕ СЕКТОРА</small>
         <strong>{{ ui.hud.event }}</strong>
         <div>{{ ui.hud.task }}</div>
+        <div v-if="ui.hud.operation" id="team-operation">{{ ui.hud.operation }}</div>
         <div id="gate-status" class="gate-status">{{ ui.hud.gate }}</div>
         <div v-if="ui.hud.fault" id="station-fault" class="gate-status">{{ ui.hud.fault }}</div>
       </div>

@@ -44,6 +44,8 @@ export interface HudSnapshot {
   integrityWidth: string;
   energyWidth: string;
   playerId: string;
+  operator: string;
+  operation: string;
   held: string;
   combo: string;
   partner: string;

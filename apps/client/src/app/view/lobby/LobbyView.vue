@@ -16,12 +16,14 @@ const actions = useSessionActions();
     <div class="crew-slots">
       <div class="crew-slot">
         <span class="crew-avatar orange" aria-hidden="true">01</span>
-        <strong>{{ ui.role === 'host' ? 'Вы · хост' : 'Хост' }}</strong>
+        <strong>{{ ui.role === 'host' ? 'Вы · логист' : 'Логист' }}</strong>
+        <small>Быстрая перевозка</small>
         <small>{{ ui.connected || ui.role === 'host' ? 'В комнате' : 'Подключение' }}</small>
       </div>
       <div class="crew-slot" :class="{ waiting: !ui.connected && ui.role === 'host' }">
         <span class="crew-avatar teal" aria-hidden="true">02</span>
-        <strong>{{ ui.role === 'guest' ? 'Вы · гость' : 'Напарник' }}</strong>
+        <strong>{{ ui.role === 'guest' ? 'Вы · инженер' : 'Инженер' }}</strong>
+        <small>Питание, охлаждение и заряд</small>
         <small>{{ ui.connected || ui.role === 'guest' ? 'В комнате' : 'Ожидание' }}</small>
       </div>
     </div>

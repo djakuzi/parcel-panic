@@ -4,6 +4,10 @@ import {
   isExpress,
   stationFault,
   findGrabTarget,
+  operatorRole,
+  engineerPowered,
+  canRechargePartner,
+  priorityKind,
   type World,
 } from '@parcel-panic/game';
 import type { SessionRole, HudSnapshot } from './types.js';
@@ -11,6 +15,11 @@ import type { SessionRole, HudSnapshot } from './types.js';
 export function projectHud(w: World, role: SessionRole, remotePaused: boolean): HudSnapshot {
   const time = Math.ceil(w.time);
   const p = w.players[role === 'guest' ? 1 : 0];
+  const specialization = operatorRole(w, role === 'guest' ? 1 : 0);
+  const powered = engineerPowered(w);
+  const priority = priorityKind(w);
+  const names = { heavy: 'тяжёлые', fragile: 'хрупкие', reactor: 'реакторы' };
+  const priorityName = names[priority];
   const held = w.parcels.find((c) => c.id === p.held);
   const station = held ? nextStation(held) : null;
   const stationName =
@@ -65,6 +74,20 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
     integrityWidth: `${w.integrity}%`,
     energyWidth: `${p.energy}%`,
     playerId: role === 'guest' ? '02' : '01',
+    operator:
+      specialization === 'logistics'
+        ? 'Логист · ускоренная перевозка'
+        : specialization === 'engineer'
+          ? 'Инженер · усиленный Q'
+          : '',
+    operation:
+      specialization === 'universal'
+        ? ''
+        : powered
+          ? 'Инженер на питании · логист к станции'
+          : canRechargePartner(w, p)
+            ? 'Q · передать напарнику 16 энергии'
+            : 'Приоритет сектора: ' + priorityName,
     held: held
       ? held.kind === 'reactor'
         ? station

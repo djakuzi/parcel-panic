@@ -100,6 +100,9 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     await expect(guest.locator('#arena-name')).toHaveText('Reactor Complex', { timeout: 15000 });
     await expect(guest.locator('#quota')).toHaveText('0/13', { timeout: 15000 });
     await expect(guest.locator('#contracts')).toContainText('Командные 0/2');
+    await expect(host.locator('#operator-role')).toContainText('Логист');
+    await expect(guest.locator('#operator-role')).toContainText('Инженер');
+    await expect(guest.locator('#team-operation')).toContainText('реакторы');
     await expect(host.locator('#contracts')).toHaveText(
       await guest.locator('#contracts').innerText(),
     );
