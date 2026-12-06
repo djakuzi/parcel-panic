@@ -19,11 +19,7 @@ import {
 } from '@parcel-panic/game';
 import type { BoxCommand, Color, RenderScene, ShadowCommand } from '@parcel-panic/engine/browser';
 
-const rgb = (h: string): Color => [
-  parseInt(h.slice(1, 3), 16) / 255,
-  parseInt(h.slice(3, 5), 16) / 255,
-  parseInt(h.slice(5, 7), 16) / 255,
-];
+import { ARENA_VISUALS, perimeterDecor, rgb } from './arenaVisuals.js';
 const C = {
   cream: rgb('#fff1d7'),
   sand: rgb('#e4cd9e'),
@@ -200,7 +196,10 @@ class SceneBuilder {
     this.shadow(p.x, p.z, 0.62);
     const start = this.boxes.length;
     this.box(p.x, 0.42 + bob, p.z, 0.83, 0.69, 0.75, color, 0.15);
+    this.box(p.x, 0.18 + bob, p.z, 0.78, 0.14, 0.76, C.ink, 0.045);
     this.box(p.x, 0.53 + bob, p.z - 0.38, 0.48, 0.27, 0.13, C.navy, 0.05);
+    for (const x of [-0.14, 0.14])
+      this.box(p.x + x, 0.54 + bob, p.z - 0.455, 0.08, 0.16, 0.035, color);
     this.box(p.x, 0.37 + bob, p.z + 0.37, 0.44, 0.25, 0.04, C.cream);
     this.box(p.x, 0.97 + bob, p.z, 1.02, 0.65, 0.88, color, 0.2);
     this.box(p.x, 1.26 + bob, p.z, 0.72, 0.11, 0.64, C.cream, 0.045);
@@ -244,8 +243,16 @@ class SceneBuilder {
     }
     for (const side of [-1, 1])
       this.box(p.x + side * 0.48, 0.97 + bob, p.z, 0.17, 0.34, 0.34, C.cream, 0.06);
-    this.box(p.x, 1.4 + bob, p.z, 0.07, 0.23, 0.07, C.navy);
-    this.box(p.x, 1.55 + bob, p.z, 0.22, 0.2, 0.22, color, 0.065);
+    if (i === 1) {
+      this.box(p.x, 1.38 + bob, p.z, 0.48, 0.12, 0.2, C.navy, 0.04);
+      for (const x of [-0.19, 0.19]) {
+        this.box(p.x + x, 1.47 + bob, p.z, 0.07, 0.22, 0.07, C.navy);
+        this.box(p.x + x, 1.62 + bob, p.z, 0.15, 0.13, 0.15, C.teal, 0.04);
+      }
+    } else {
+      this.box(p.x, 1.4 + bob, p.z, 0.07, 0.23, 0.07, C.navy);
+      this.box(p.x, 1.55 + bob, p.z, 0.22, 0.2, 0.22, color, 0.065);
+    }
     this.rotateFrom(start, p.x, p.z, Math.atan2(-p.facingX, p.facingZ));
     this.box(p.x + p.facingX * 0.57, 0.045, p.z + p.facingZ * 0.57, 0.26, 0.07, 0.26, color);
     if (held) {
@@ -315,17 +322,19 @@ class SceneBuilder {
   }
 
   build(w: World | null, t: number, playerIndex: number): RenderScene {
-    const arena = getArena(w?.arenaId);
+    const id = w?.arenaId ?? 'sector07';
+    const arena = getArena(id);
+    const visual = ARENA_VISUALS[id];
     const { stations: STATIONS, packer: PACKER, powerPad: POWER_PAD, terminals: TERMINALS } = arena;
-    this.box(0, -0.53, 0, 23.1, 0.9, 16.1, C.navy, 0.18);
-    this.box(0, -0.25, 0, 23.2, 0.13, 16.2, C.teal, 0.04);
-    this.box(0, -0.13, 0, 22.8, 0.25, 15.8, C.sand);
-    this.box(0, -0.045, 0, 22, 0.09, 15, rgb(arena.floor));
-    for (let x = -10; x <= 10; x += 2) this.box(x, 0.005, 0, 0.025, 0.015, 15, rgb(arena.seam));
-    for (let z = -7; z <= 7; z += 2) this.box(0, 0.006, z, 22, 0.016, 0.025, rgb(arena.seam));
+    this.box(0, -0.53, 0, 23.1, 0.9, 16.1, visual.frame, 0.18);
+    this.box(0, -0.25, 0, 23.2, 0.13, 16.2, visual.accent, 0.04);
+    this.box(0, -0.13, 0, 22.8, 0.25, 15.8, visual.deck);
+    this.box(0, -0.045, 0, 22, 0.09, 15, visual.floor);
+    for (let x = -10; x <= 10; x += 2) this.box(x, 0.005, 0, 0.025, 0.015, 15, visual.seam);
+    for (let z = -7; z <= 7; z += 2) this.box(0, 0.006, z, 22, 0.016, 0.025, visual.seam);
     for (let x = -9; x < 10; x += 2)
       for (let z = -6; z < 7; z += 2)
-        if ((x + z) % 4 !== 0) this.box(x, 0.009, z, 0.09, 0.012, 0.09, C.steel);
+        if ((x + z) % 4 !== 0) this.box(x, 0.009, z, 0.09, 0.012, 0.09, visual.metal);
     const staticGroundEnd = this.boxes.length;
     const flow = w ? flowMultiplier(w) : 1;
     for (const zone of arena.flowZones) {
@@ -362,22 +371,23 @@ class SceneBuilder {
       }
     }
     const staticObjectStart = this.boxes.length;
+    this.boxes.push(...perimeterDecor(id));
     for (const x of [-11.1, 11.1]) {
-      this.box(x, 0.12, 0, 0.22, 0.24, 15.5, C.steel);
+      this.box(x, 0.12, 0, 0.22, 0.24, 15.5, visual.metal);
       for (let z = -7; z < 8; z += 2) {
-        this.box(x, 0.27, z, 0.36, 0.36, 0.4, C.cream);
-        this.box(x, 0.49, z, 0.33, 0.1, 0.35, C.orange);
+        this.box(x, 0.27, z, 0.36, 0.36, 0.4, visual.panel);
+        this.box(x, 0.49, z, 0.33, 0.1, 0.35, visual.accent);
       }
     }
     for (const z of [-7.65, 7.65]) {
-      this.box(0, 0.12, z, 22.4, 0.24, 0.23, C.steel);
-      for (let x = -10; x < 11; x += 2) this.box(x, 0.28, z, 0.65, 0.1, 0.27, C.orange);
+      this.box(0, 0.12, z, 22.4, 0.24, 0.23, visual.metal);
+      for (let x = -10; x < 11; x += 2) this.box(x, 0.28, z, 0.65, 0.1, 0.27, visual.accent);
     }
     for (let i = 0; i < TERMINALS.length; i++) {
       const term = TERMINALS[i],
         color = rgb(term.color);
       this.box(term.x, 0.045, term.z, 3.1, 0.09, 3.1, color);
-      this.box(term.x, 0.105, term.z, 2.72, 0.1, 2.72, C.cream);
+      this.box(term.x, 0.105, term.z, 2.72, 0.1, 2.72, visual.panel);
       this.mark(term.x, 0.18, term.z, i, 2.5);
       for (const x of [-1.55, 1.55]) {
         this.box(term.x + x, 0.48, term.z - 1.25, 0.32, 0.95, 0.37, C.steel);
@@ -389,14 +399,18 @@ class SceneBuilder {
         this.box(term.x + (n - 2) * 0.42, 0.53, term.z - 1.3, 0.24, 0.12, 0.04, color, 0.012);
       this.mark(term.x, 1.36, term.z - 1.25, i, 2);
     }
+    this.box(0, 0.04, 5.9, 20.1, 0.08, 1.9, visual.frame);
+    for (let x = -9.75; x < 10; x += 0.75)
+      this.box(x, 0.105, 5.9, 0.14, 0.08, 1.76, visual.metal);
     const staticObjectEnd = this.boxes.length;
     const fault = w ? stationFault(w) : null;
     for (const station of [...STATIONS, { ...PACKER, kind: 'packer' as const }]) {
       const offline = fault !== null && fault.kind === station.kind && !fault.powered;
       const color = rgb(station.color);
       const statusColor = offline ? C.red : color;
-      this.box(station.x, 0.035, station.z, 3.35, 0.07, 3.35, statusColor);
-      this.box(station.x, 0.08, station.z, 2.9, 0.09, 2.9, C.cream);
+      const size = station.radius * 2;
+      this.box(station.x, 0.035, station.z, size, 0.07, size, statusColor);
+      this.box(station.x, 0.08, station.z, size - 0.35, 0.09, size - 0.35, visual.panel);
       for (const x of [-1.45, 1.45]) {
         this.box(station.x + x, 0.16, station.z, 0.14, 0.1, 2.9, color);
         this.box(station.x + x, 0.14, station.z - 1.5, 0.25, 0.15, 0.25, C.navy);
@@ -451,11 +465,16 @@ class SceneBuilder {
       }
       // Distinct floor pictograms: scanner bars and cooling cross.
       this.box(station.x, 0.15, station.z, 1.35, 0.04, 0.16, color);
-      if (station.kind === 'volatile')
+      if (station.kind === 'volatile') {
         this.box(station.x, 0.15, station.z, 0.16, 0.04, 1.35, color);
-      else
+      } else if (station.kind === 'packer') {
+        this.box(station.x, 0.15, station.z + 0.62, 1.35, 0.04, 0.16, color);
+        for (const x of [-0.62, 0.62])
+          this.box(station.x + x, 0.15, station.z + 0.31, 0.16, 0.04, 0.78, color);
+      } else {
         for (const x of [-0.5, 0, 0.5])
           this.box(station.x + x, 0.15, station.z, 0.11, 0.04, 1, color);
+      }
     }
     const powered = w?.players.some(
       (p) => Math.hypot(p.x - POWER_PAD.x, p.z - POWER_PAD.z) <= POWER_PAD.radius,
@@ -483,11 +502,8 @@ class SceneBuilder {
           this.box(terminal.x, 1.65, terminal.z - 1.25, 0.28, 0.28, 0.28, C.orange, 0.05);
     }
     this.equipment(w, t);
-    this.box(0, 0.04, 5.9, 20.1, 0.08, 1.9, C.navy);
-    for (let x = -9.75; x < 10; x += 0.75) {
-      this.box(x, 0.105, 5.9, 0.14, 0.08, 1.76, C.steel);
-      this.box(x, 0.13, 6.54 - ((t * 0.9) % 1.5), 0.12, 0.035, 0.24, C.orange);
-    }
+    for (let x = -9.75; x < 10; x += 0.75)
+      this.box(x, 0.13, 6.54 - ((t * 0.9) % 1.5), 0.12, 0.035, 0.24, visual.accent);
     if (w) {
       const player = w.players[playerIndex];
       if (player && player.held < 0) {

@@ -7,7 +7,15 @@ import {
   dispatchWindow,
 } from '@parcel-panic/game';
 
-export type Cue = 'grab' | 'release' | 'dash' | 'processed' | 'fault' | 'control' | 'dispatch' | 'impact';
+export type Cue =
+  | 'grab'
+  | 'release'
+  | 'dash'
+  | 'processed'
+  | 'fault'
+  | 'control'
+  | 'dispatch'
+  | 'impact';
 
 export class MatchFeedback {
   private tick = -1;

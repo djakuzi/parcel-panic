@@ -3,7 +3,12 @@ import type { World } from '@parcel-panic/game';
 import type { BoxCommand, Color } from '@parcel-panic/engine/browser';
 
 type Point = { x: number; z: number };
-type Burst = Point & { at: number; color: Color; seed: number; kind: 'delivery' | 'pulse' | 'impact' };
+type Burst = Point & {
+  at: number;
+  color: Color;
+  seed: number;
+  kind: 'delivery' | 'pulse' | 'impact';
+};
 type CargoSample = Point & { stages: number; damage: number };
 const success: Color = [0.35, 0.9, 0.5],
   failure: Color = [1, 0.45, 0.22],
