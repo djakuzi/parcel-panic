@@ -12,6 +12,10 @@ import {
   productionRoute,
   completedStages,
   focusPriority,
+  controlActive,
+  dualControl,
+  dispatchWindow,
+  inHandoff,
   type World,
 } from '@parcel-panic/game';
 import type { SessionRole, HudSnapshot } from './types.js';
@@ -24,6 +28,19 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
   const priority = priorityKind(w);
   const names = { heavy: 'тяжёлые', fragile: 'хрупкие', reactor: 'реакторы' };
   const priorityName = names[priority];
+  const arena = getArena(w.arenaId);
+  const activeControl = controlActive(w);
+  const synchronized = dualControl(w);
+  const dispatch = dispatchWindow(w);
+  const equipment = arena.controlPad
+    ? w.arenaId === 'factory'
+      ? activeControl
+        ? 'Конвейер: влево'
+        : 'Конвейер: вправо · пульт слева'
+      : activeControl
+        ? 'Гравитация подавлена'
+        : 'Гравитация активна · пульт справа'
+    : 'Два пульта: ворота и питание';
   const held = w.parcels.find((c) => c.id === p.held);
   const station = held ? nextStation(held, w) : null;
   const focus = focusPriority(w, role === 'guest' ? 1 : 0);
@@ -49,6 +66,8 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
   const faultStatus = fault?.powered ? 'резервное питание' : 'сбой, встаньте на площадку питания';
   return {
     chain,
+    equipment: w.players.length === 2 ? equipment : '',
+    dispatch: dispatch > 0 ? 'Окно отгрузки · +80 · ' + Math.ceil(dispatch) + ' с' : '',
     fault: fault ? `${faultName} · ${faultStatus} · ${Math.ceil(fault.remaining)} с` : '',
     arena: getArena(w.arenaId).name,
     guide:
@@ -95,11 +114,15 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
     operation:
       specialization === 'universal'
         ? ''
-        : powered
-          ? 'Инженер на питании · логист к станции'
-          : canRechargePartner(w, p)
-            ? 'Q · передать напарнику 16 энергии'
-            : 'Приоритет сектора: ' + priorityName,
+        : synchronized
+          ? 'Синхронизация · станции ускорены'
+          : inHandoff(w, p)
+            ? 'Зона передачи · E отпустить / взять'
+            : powered
+              ? 'Инженер на питании · логист к станции'
+              : canRechargePartner(w, p)
+                ? 'Q · передать напарнику 16 энергии'
+                : 'Приоритет сектора: ' + priorityName,
     held: held
       ? isPriorityOrder(held, w)
         ? station

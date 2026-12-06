@@ -47,6 +47,8 @@ export interface HudSnapshot {
   operator: string;
   operation: string;
   chain: string;
+  equipment: string;
+  dispatch: string;
   held: string;
   combo: string;
   partner: string;

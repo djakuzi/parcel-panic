@@ -6,6 +6,11 @@ import {
   nextStation,
   productionRoute,
   focusPriority,
+  flowMultiplier,
+  controlActive,
+  dualControl,
+  dispatchWindow,
+  inHandoff,
   isExpress,
   TERMINALS,
   type Parcel,
@@ -310,11 +315,12 @@ class SceneBuilder {
       for (let z = -6; z < 7; z += 2)
         if ((x + z) % 4 !== 0) this.box(x, 0.009, z, 0.09, 0.012, 0.09, C.steel);
     const staticGroundEnd = this.boxes.length;
+    const flow = w ? flowMultiplier(w) : 1;
     for (const zone of arena.flowZones) {
-      const color = zone.kind === 'belt' ? C.teal : C.violet;
+      const color = flow === 0 ? C.steel : zone.kind === 'belt' ? C.teal : C.violet;
       this.box(zone.x, 0.018, zone.z, zone.halfX * 2, 0.03, zone.halfZ * 2, color);
       for (let i = -2; i <= 2; i++) {
-        const shift = ((t * 0.7) % 1) - 0.5;
+        const shift = (((t * 0.7) % 1) - 0.5) * flow;
         const x = zone.x + (zone.ax ? (i + shift) * zone.halfX * 0.35 : 0);
         const z = zone.z + (zone.az ? (i + shift * Math.sign(zone.az)) * zone.halfZ * 0.35 : 0);
         this.box(x, 0.042, z, zone.ax ? 0.14 : 1.3, 0.035, zone.ax ? 1.3 : 0.14, C.white);
@@ -326,6 +332,15 @@ class SceneBuilder {
       for (const z of [-0.74, 0.74]) {
         this.box(0, 0.033, platform.z + z, 9.2, 0.035, 0.09, C.navy);
       }
+    }
+    if (w?.players.length === 2) {
+      const pad = arena.handoffPad;
+      const occupied = w.parcels.some((c) => inHandoff(w, c));
+      this.box(pad.x, 0.035, pad.z, 2.3, 0.07, 2.3, C.navy, 0.06);
+      this.box(pad.x, 0.08, pad.z, 2.05, 0.06, 2.05, occupied ? C.green : C.teal);
+      for (const x of [-0.5, 0.5])
+        this.box(pad.x + x, 0.13, pad.z, 0.26, 0.035, 1.25, C.white);
+      this.box(pad.x, 0.13, pad.z, 1.25, 0.035, 0.26, C.white);
     }
     this.groundCount = this.boxes.length;
     if (platform) {
@@ -438,6 +453,24 @@ class SceneBuilder {
     this.box(POWER_PAD.x, 0.16, POWER_PAD.z, 1.45, 0.1, 1.45, powered ? C.green : C.violet, 0.045);
     for (let k = -1; k <= 1; k++)
       this.box(POWER_PAD.x + k * 0.29, 0.225, POWER_PAD.z, 0.15, 0.04, 0.84, C.white);
+    if (w?.players.length === 2) {
+      const sync = dualControl(w);
+      const pad = arena.controlPad;
+      if (pad) {
+        const active = controlActive(w);
+        this.box(pad.x, 0.1, pad.z, 1.8, 0.2, 1.8, C.navy, 0.08);
+        this.box(pad.x, 0.22, pad.z, 1.45, 0.12, 1.45, active ? C.green : C.orange, 0.05);
+        this.box(pad.x, 0.32, pad.z, 0.12, 0.12, 1.1, C.white);
+        this.box(pad.x, 0.42, pad.z, 0.35, 0.3, 0.35, active ? C.green : C.steel, 0.07);
+      }
+      if (sync) {
+        for (const p of [arena.switchPad, POWER_PAD])
+          this.box(p.x, 0.85, p.z, 0.22, 0.35, 0.22, C.green, 0.05);
+      }
+      if (dispatchWindow(w) > 0)
+        for (const terminal of TERMINALS)
+          this.box(terminal.x, 1.65, terminal.z - 1.25, 0.28, 0.28, 0.28, C.orange, 0.05);
+    }
     this.equipment(w, t);
     this.box(0, 0.04, 5.9, 20.1, 0.08, 1.9, C.navy);
     for (let x = -9.75; x < 10; x += 0.75) {

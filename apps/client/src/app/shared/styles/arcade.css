@@ -619,3 +619,11 @@ input,
   padding-top: 5px;
   line-height: 1.4;
 }
+
+#dispatch-window {
+  color: var(--amber);
+  font-weight: 700;
+}
+#equipment-status {
+  color: var(--cyan);
+}

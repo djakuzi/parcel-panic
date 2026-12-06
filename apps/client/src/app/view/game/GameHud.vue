@@ -39,6 +39,7 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
       <span id="contracts">{{ ui.hud.contracts }}</span>
       <span id="urgent-order">{{ ui.hud.urgent }}</span>
       <span v-if="ui.hud.chain" id="production-chain">{{ ui.hud.chain }}</span>
+      <span v-if="ui.hud.dispatch" id="dispatch-window">{{ ui.hud.dispatch }}</span>
     </div>
     <div id="notice" class="notice" :key="ui.hud.notice" role="status">{{ ui.hud.notice }}</div>
     <div v-if="ui.hud.guide" id="first-order-guide" class="first-order-guide">
@@ -59,6 +60,7 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
         <strong>{{ ui.hud.event }}</strong>
         <div>{{ ui.hud.task }}</div>
         <div v-if="ui.hud.operation" id="team-operation">{{ ui.hud.operation }}</div>
+        <div v-if="ui.hud.equipment" id="equipment-status">{{ ui.hud.equipment }}</div>
         <div id="gate-status" class="gate-status">{{ ui.hud.gate }}</div>
         <div v-if="ui.hud.fault" id="station-fault" class="gate-status">{{ ui.hud.fault }}</div>
       </div>
