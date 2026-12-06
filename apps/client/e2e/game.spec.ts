@@ -89,6 +89,8 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     const code = await host.locator('.code').textContent();
     await guest.goto(`${baseURL}/#room=${code}`);
     await expect(host.locator('#launch')).toBeEnabled({ timeout: 75000 });
+    await expect(host.locator('.crew-slot')).toHaveCount(2);
+    await expect(host.locator('.crew-slot.waiting')).toHaveCount(0);
     await host.locator('#arena-select').selectOption('reactor');
     await host.locator('#launch').click();
     await expect(guest.locator('#arena-name')).toHaveText('Reactor Complex', { timeout: 15000 });

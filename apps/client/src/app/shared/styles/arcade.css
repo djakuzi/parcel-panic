@@ -139,7 +139,8 @@ input,
   justify-content: space-between;
   gap: 6px;
   margin-top: 16px;
-  font: 10px ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
   color: var(--muted);
 }
 .section-separator {
