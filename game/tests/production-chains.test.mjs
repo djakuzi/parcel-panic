@@ -41,12 +41,12 @@ test('priority cargo completes its fixed route in sequence on each arena', () =>
       assert.equal(nextStation(c, w), route[i]);
       const wrong = route[i] === 'packer' ? arena.stations[0] : arena.packer;
       const before = c.work;
-      Object.assign(c, wrong);
+      Object.assign(c, { x: wrong.x, z: wrong.z });
       updateProcessing(w, DT);
       assert.equal(c.work, before);
       const station =
         route[i] === 'packer' ? arena.packer : arena.stations.find((s) => s.kind === route[i]);
-      Object.assign(c, station);
+      Object.assign(c, { x: station.x, z: station.z });
       for (let tick = 0; tick < 150; tick++) updateProcessing(w, DT);
       assert.equal(c.work, (i + 1) / route.length);
       assert.equal(completedStages(c, w), i + 1);

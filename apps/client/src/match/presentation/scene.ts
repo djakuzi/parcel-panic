@@ -338,8 +338,7 @@ class SceneBuilder {
       const occupied = w.parcels.some((c) => inHandoff(w, c));
       this.box(pad.x, 0.035, pad.z, 2.3, 0.07, 2.3, C.navy, 0.06);
       this.box(pad.x, 0.08, pad.z, 2.05, 0.06, 2.05, occupied ? C.green : C.teal);
-      for (const x of [-0.5, 0.5])
-        this.box(pad.x + x, 0.13, pad.z, 0.26, 0.035, 1.25, C.white);
+      for (const x of [-0.5, 0.5]) this.box(pad.x + x, 0.13, pad.z, 0.26, 0.035, 1.25, C.white);
       this.box(pad.x, 0.13, pad.z, 1.25, 0.035, 0.26, C.white);
     }
     this.groundCount = this.boxes.length;
