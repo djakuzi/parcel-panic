@@ -15,12 +15,7 @@ export {
 } from './scenes/sector07.js';
 export * from './config/game.js';
 
-export {
-  initialWork,
-  nextStation,
-  isExpress,
-  shiftStars,
-} from './systems/orders.js';
+export { initialWork, nextStation, isExpress, shiftStars } from './systems/orders.js';
 
 export { ARENA_IDS, getArena, type ArenaId, type Arena } from './scenes/arenas.js';
 

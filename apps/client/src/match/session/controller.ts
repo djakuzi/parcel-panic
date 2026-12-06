@@ -71,7 +71,12 @@ export function createMatch(
     setView('home');
   }
 
+  function selectAvailableArena() {
+    if (!preferences.canSelectArena(ui.arenaId)) ui.arenaId = 'sector07';
+  }
+
   function soloMenu() {
+    selectAvailableArena();
     setView('solo');
   }
 
@@ -117,6 +122,7 @@ export function createMatch(
   function openRoom(mode: 'host' | 'guest', code: string) {
     leave();
     role = mode;
+    if (mode === 'host') selectAvailableArena();
     networkError = '';
     lastReady = performance.now();
     net = new Network(mode, code, {
@@ -196,6 +202,7 @@ export function createMatch(
     if (world && role === 'host') net?.send({ v: 5, type: 'state', world, paused });
   }
   function startWorld(count: 1 | 2) {
+    selectAvailableArena();
     world = createWorld(count, ui.difficulty, undefined, ui.arenaId);
     oldScore = 0;
     oldIntegrity = 100;
@@ -236,12 +243,10 @@ export function createMatch(
   function result() {
     if (!world) return;
     const won = world.status === 'won';
-    if (!saved) {
-      saved = true;
-      preferences.saveScore(world.score);
-      beep(won ? 740 : 140);
-    }
     ui.result = {
+      arenaId: world.arenaId,
+      difficulty: world.difficulty,
+      mode: role === 'solo' ? 'solo' : 'duo',
       won,
       stars: shiftStars(world),
       expressDelivered: world.expressDelivered,
@@ -252,6 +257,11 @@ export function createMatch(
       score: world.score,
       integrity: Math.round(world.integrity),
     };
+    if (!saved) {
+      saved = true;
+      preferences.recordResult(ui.result);
+      beep(won ? 740 : 140);
+    }
     setView('result');
   }
 
@@ -386,6 +396,7 @@ export function createMatch(
     retry: click(retry),
     showHelp: click(() => secondary('help')),
     showSettings: click(() => secondary('settings')),
+    showProfile: click(() => setView('profile')),
     back: click(() => backTarget()),
   };
   return { start, dispose, actions };

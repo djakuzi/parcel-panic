@@ -11,5 +11,6 @@ export interface SessionActions {
   retry(): void;
   showHelp(): void;
   showSettings(): void;
+  showProfile(): void;
   back(): void;
 }

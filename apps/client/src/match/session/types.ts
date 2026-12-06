@@ -11,9 +11,13 @@ export type View =
   | 'result'
   | 'help'
   | 'settings'
+  | 'profile'
   | 'fatal';
 
 export type MatchResult = {
+  arenaId: ArenaId;
+  difficulty: Difficulty;
+  mode: 'solo' | 'duo';
   won: boolean;
   stars: number;
   expressDelivered: number;
@@ -64,5 +68,6 @@ export interface MatchUi {
 }
 export interface MatchPreferences {
   settings: { quality: number; sound: boolean };
-  saveScore(score: number): void;
+  canSelectArena(id: ArenaId): boolean;
+  recordResult(result: MatchResult): void;
 }
