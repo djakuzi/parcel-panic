@@ -101,7 +101,8 @@ export const cases = [
       assert.equal(second.profile.solo, 1);
       assert.equal(second.profile.duo, 1);
       assert.equal(second.profile.team, 2);
-      assert.deepEqual(normalizeProfile(JSON.parse(JSON.stringify(second.profile))), second.profile);
+      const restored = normalizeProfile(JSON.parse(JSON.stringify(second.profile)));
+      assert.deepEqual(restored, second.profile);
       const third = recordShift(second.profile, { ...shift, arenaId: 'reactor' });
       assert.ok(achievements(third.profile).find((a) => a.name === 'Все сектора').earned);
     },

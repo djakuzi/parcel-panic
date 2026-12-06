@@ -78,8 +78,9 @@ export function normalizeProfile(value: unknown): Profile {
 }
 
 export const levelOf = (xp: number) => 1 + Math.floor(count(xp) / 100);
-export const canSelectArena = (profile: Profile, id: ArenaId) =>
-  levelOf(profile.xp) >= ARENA_LEVELS[id];
+export function canSelectArena(profile: Profile, id: ArenaId) {
+  return levelOf(profile.xp) >= ARENA_LEVELS[id];
+}
 
 export function achievements(profile: Profile) {
   return [
@@ -102,10 +103,9 @@ export function achievements(profile: Profile) {
   ];
 }
 
-export function recordShift(profile: Profile, result: MatchResult): {
-  profile: Profile;
-  reward: Reward;
-} {
+type ShiftRecord = { profile: Profile; reward: Reward };
+
+export function recordShift(profile: Profile, result: MatchResult): ShiftRecord {
   const before = normalizeProfile(profile);
   const next = normalizeProfile(before);
   const delivered = count(result.delivered, 30);
@@ -129,15 +129,15 @@ export function recordShift(profile: Profile, result: MatchResult): {
   record.shifts++;
   record.wins += Number(result.won);
   const normalized = normalizeProfile(next);
-  const previous = new Set(achievements(before).filter((a) => a.earned).map((a) => a.name));
+  const earnedBefore = achievements(before).filter((a) => a.earned);
+  const previous = new Set(earnedBefore.map((a) => a.name));
+  const unlocked = ARENAS.filter((id) => !canSelectArena(before, id) && canSelectArena(next, id));
   return {
     profile: normalized,
     reward: {
       xp: normalized.xp - before.xp,
       level: levelOf(normalized.xp),
-      unlocked: ARENAS.filter(
-        (id) => !canSelectArena(before, id) && canSelectArena(normalized, id),
-      ),
+      unlocked,
       achievements: achievements(normalized)
         .filter((a) => a.earned && !previous.has(a.name))
         .map((a) => a.name),
