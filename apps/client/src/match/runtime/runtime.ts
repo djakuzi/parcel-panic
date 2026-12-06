@@ -17,10 +17,16 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   const stats = new FrameStats();
   let surface: HTMLCanvasElement | undefined;
   let samples = 0;
+  let sampling = false;
+  let lastTick = -1;
+  let lastArena: World['arenaId'] | null = null;
 
   function resetStats() {
     stats.reset();
     samples = 0;
+    sampling = false;
+    lastTick = -1;
+    lastArena = null;
     if (!surface) return;
     for (const key of [
       'fps',
@@ -58,7 +64,6 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     },
     reset() {
       fixedStep.reset();
-      resetStats();
     },
     advance(w: World, dt: number, local: Input, remote: Input, remoteAge: number) {
       advanceAuthoritative(w, fixedStep, dt, local, remote, remoteAge);
@@ -80,6 +85,10 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
         quality,
       );
       if (surface && renderer && w && !document.hidden) {
+        if (w.tick < lastTick || w.arenaId !== lastArena) resetStats();
+        sampling = true;
+        lastTick = w.tick;
+        lastArena = w.arenaId;
         const sample = stats.add(start, performance.now() - start);
         if (sample) {
           surface.dataset.fps = sample.fps.toFixed(1);
@@ -94,7 +103,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
           surface.dataset.renderBufferBytes = String(metrics.bufferBytes);
           surface.dataset.frameSamples = String(++samples);
         }
-      } else {
+      } else if (sampling) {
         resetStats();
       }
     },

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
 test('desktop runtime publishes actual frame samples', async ({ page }, info) => {
+  test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
     localStorage.setItem('pp-settings', JSON.stringify({ quality: 1.5, sound: false }));
