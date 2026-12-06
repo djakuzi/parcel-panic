@@ -1,7 +1,17 @@
-import { shadowMesh, shadeFace, sunlight, type Face, type Vertex } from './mesh.js';
+import { shadeFace, sunlight, type Face, type Vertex } from './mesh.js';
+import { appendBox, appendShadow, outside, validRanges } from './packing.js';
 import { GeometryCache } from './geometryCache.js';
 import { VertexStream } from './vertexStream.js';
 import type { CameraCommand, Color, RenderScene, RendererMetrics, ShadowCommand } from './types.js';
+
+type StaticBatch = {
+  buffer: WebGLBuffer;
+  key: string;
+  vertices: number;
+  culled: number;
+  bytes: number;
+};
+type DrawBatch = { buffer: WebGLBuffer; start: number; count: number; shadow: boolean };
 
 const cameraDefault: CameraCommand = { zoom: 1, offsetX: 0, offsetY: 0 };
 const depth = (v: Vertex) => 0.38 * v[0] + 0.64 * v[2] + 0.66 * v[1];
@@ -17,10 +27,14 @@ export class Renderer {
   private aspect!: WebGLUniformLocation;
   private scale!: WebGLUniformLocation;
   private offset!: WebGLUniformLocation;
+  private sunUniform!: WebGLUniformLocation;
+  private normal = 0;
+  private staticBatches: StaticBatch[] = [];
+  private staticStream = new VertexStream(true);
   private camera = { ...cameraDefault };
   private last = 0;
   private geometry = new GeometryCache();
-  private stream = new VertexStream();
+  private stream = new VertexStream(true);
   private gpuCapacity = 0;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
   private lastMetrics: RendererMetrics = {
@@ -30,6 +44,10 @@ export class Renderer {
     drawCalls: 0,
     uploadBytes: 0,
     bufferBytes: 0,
+    staticVertices: 0,
+    staticUploadBytes: 0,
+    culledVertices: 0,
+    culledBoxes: 0,
   };
 
   metrics(): RendererMetrics {
@@ -58,7 +76,29 @@ export class Renderer {
     };
     const vs = shader(
       gl.VERTEX_SHADER,
-      `attribute vec3 aPos;attribute vec4 aColor;uniform float uAspect;uniform float uScale;uniform vec2 uOffset;varying vec4 vColor;void main(){float sx=.86*aPos.x-.51*aPos.z;float sy=-.34*aPos.x-.57*aPos.z+.75*aPos.y;float depth=.38*aPos.x+.64*aPos.z+.66*aPos.y;gl_Position=vec4(sx*uScale/uAspect+uOffset.x,(sy+.7)*uScale+uOffset.y,-depth*.025,1.);vColor=aColor;}`,
+      `attribute vec3 aPos;
+attribute vec4 aColor;
+attribute vec3 aNormal;
+uniform float uAspect;
+uniform float uScale;
+uniform vec2 uOffset;
+uniform vec3 uSun;
+varying vec4 vColor;
+void main(){
+  float sx=.86*aPos.x-.51*aPos.z;
+  float sy=-.34*aPos.x-.57*aPos.z+.75*aPos.y;
+  float depth=.38*aPos.x+.64*aPos.z+.66*aPos.y;
+  gl_Position=vec4(sx*uScale/uAspect+uOffset.x,(sy+.7)*uScale+uOffset.y,-depth*.025,1.);
+  if(dot(aNormal,aNormal)>.5){
+    float diffuse=max(0.,dot(aNormal,uSun));
+    float sky=.59+.22*max(0.,aNormal.y)+.08*max(0.,-aNormal.y);
+    float shade=sky+.4*diffuse;
+    vec3 lit=clamp(aColor.rgb*shade+vec3(diffuse*.025,diffuse*.018,.018),0.,1.);
+    vColor=vec4(lit,aColor.a);
+  }else{
+    vColor=aColor;
+  }
+}`,
     );
     const fs = shader(
       gl.FRAGMENT_SHADER,
@@ -81,6 +121,8 @@ export class Renderer {
     this.aspect = gl.getUniformLocation(program, 'uAspect')!;
     this.scale = gl.getUniformLocation(program, 'uScale')!;
     this.offset = gl.getUniformLocation(program, 'uOffset')!;
+    this.sunUniform = gl.getUniformLocation(program, 'uSun')!;
+    this.normal = gl.getAttribLocation(program, 'aNormal');
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.clearColor(0.78, 0.88, 0.91, 1);
@@ -127,34 +169,96 @@ export class Renderer {
         drawCalls: 0,
         uploadBytes: 0,
         bufferBytes: 0,
+        staticVertices: 0,
+        staticUploadBytes: 0,
+        culledVertices: 0,
+        culledBoxes: 0,
       };
       return;
     }
     const stream = this.stream;
     stream.reset();
-    const lit: Color = [0, 0, 0];
+    const groundCount = Math.max(0, Math.min(scene.groundCount, scene.boxes.length));
+    const ranges = validRanges(scene.staticRanges ?? [], groundCount, scene.boxes.length);
+    const batches: DrawBatch[] = [];
+    let staticVertices = 0;
+    let staticUploadBytes = 0;
+    let culledVertices = 0;
+    let culledBoxes = 0;
+    while (this.staticBatches.length > ranges.length) {
+      gl.deleteBuffer(this.staticBatches.pop()!.buffer);
+    }
     const append = (from: number, to: number) => {
+      const start = stream.vertices;
       for (let j = from; j < to; j++) {
         const box = scene.boxes[j];
-        for (const face of this.geometry.get(box)) {
-          shadeFace(face.normal, box[6], sun, lit);
-          for (let i = 1; i < face.points.length - 1; i++) {
-            stream.append(face.points[0], lit);
-            stream.append(face.points[i], lit);
-            stream.append(face.points[i + 1], lit);
-          }
+        if (outside(box, this.camera, k, W / H)) {
+          culledBoxes++;
+          continue;
         }
+        culledVertices += appendBox(stream, this.geometry, box);
+      }
+      if (stream.vertices > start) {
+        batches.push({
+          buffer: this.buffer,
+          start,
+          count: stream.vertices - start,
+          shadow: false,
+        });
       }
     };
-    const groundCount = Math.min(scene.groundCount, scene.boxes.length);
-    append(0, groundCount);
-    const groundEnd = stream.vertices;
-    const shadowColor: Color = [0.18, 0.24, 0.3];
-    for (const shadow of shadows)
-      for (const triangle of shadowMesh(shadow))
-        for (const v of triangle) stream.append(v.point, shadowColor, v.alpha);
-    const shadowEnd = stream.vertices;
-    append(groundCount, scene.boxes.length);
+    const appendStatic = (index: number) => {
+      const range = ranges[index];
+      const boxes = scene.boxes.slice(range.start, range.end);
+      // Include material and transform values, not camera or light.
+      const key = JSON.stringify(boxes);
+      let batch = this.staticBatches[index];
+      if (!batch) {
+        batch = { buffer: gl.createBuffer()!, key: '', vertices: 0, culled: 0, bytes: 0 };
+        this.staticBatches[index] = batch;
+      }
+      if (batch.key !== key) {
+        this.staticStream.reset();
+        batch.culled = 0;
+        for (const box of boxes) {
+          batch.culled += appendBox(this.staticStream, this.geometry, box);
+        }
+        const data = this.staticStream.view();
+        gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        batch.key = key;
+        batch.vertices = this.staticStream.vertices;
+        batch.bytes = data.byteLength;
+        staticUploadBytes += batch.bytes;
+      }
+      staticVertices += batch.vertices;
+      culledVertices += batch.culled;
+      if (batch.vertices) {
+        batches.push({ buffer: batch.buffer, start: 0, count: batch.vertices, shadow: false });
+      }
+    };
+    const pass = (from: number, to: number) => {
+      let cursor = from;
+      ranges.forEach((r, index) => {
+        if (r.start < from || r.end > to) return;
+        append(cursor, r.start);
+        appendStatic(index);
+        cursor = r.end;
+      });
+      append(cursor, to);
+    };
+    pass(0, groundCount);
+    const shadowStart = stream.vertices;
+    for (const shadow of shadows) appendShadow(stream, shadow);
+    if (stream.vertices > shadowStart) {
+      batches.push({
+        buffer: this.buffer,
+        start: shadowStart,
+        count: stream.vertices - shadowStart,
+        shadow: true,
+      });
+    }
+    pass(groundCount, scene.boxes.length);
     const data = stream.view();
     gl.viewport(0, 0, W, H);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -164,29 +268,52 @@ export class Renderer {
       this.gpuCapacity = stream.capacityBytes;
       gl.bufferData(gl.ARRAY_BUFFER, this.gpuCapacity, gl.DYNAMIC_DRAW);
     }
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+    if (data.length) gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
     gl.enableVertexAttribArray(this.pos);
-    gl.vertexAttribPointer(this.pos, 3, gl.FLOAT, false, 28, 0);
     gl.enableVertexAttribArray(this.col);
-    gl.vertexAttribPointer(this.col, 4, gl.FLOAT, false, 28, 12);
+    gl.enableVertexAttribArray(this.normal);
     gl.uniform1f(this.aspect, W / H);
     gl.uniform1f(this.scale, k);
     gl.uniform2f(this.offset, this.camera.offsetX, this.camera.offsetY);
-    gl.drawArrays(gl.TRIANGLES, 0, groundEnd);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    gl.drawArrays(gl.TRIANGLES, groundEnd, shadowEnd - groundEnd);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-    gl.drawArrays(gl.TRIANGLES, shadowEnd, stream.vertices - shadowEnd);
+    gl.uniform3f(this.sunUniform, sun[0], sun[1], sun[2]);
+    let bound: WebGLBuffer | null = null;
+    let blending = false;
+    for (const batch of batches) {
+      if (bound !== batch.buffer) {
+        bound = batch.buffer;
+        gl.bindBuffer(gl.ARRAY_BUFFER, bound);
+        gl.vertexAttribPointer(this.pos, 3, gl.FLOAT, false, 40, 0);
+        gl.vertexAttribPointer(this.col, 4, gl.FLOAT, false, 40, 12);
+        gl.vertexAttribPointer(this.normal, 3, gl.FLOAT, false, 40, 28);
+      }
+      if (batch.shadow !== blending) {
+        blending = batch.shadow;
+        if (blending) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+        } else {
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+      }
+      gl.drawArrays(gl.TRIANGLES, batch.start, batch.count);
+    }
+    if (blending) {
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
     this.lastMetrics = {
       cacheHits: this.geometry.hits,
       cacheMisses: this.geometry.misses,
-      vertices: stream.vertices,
-      drawCalls: 3,
-      uploadBytes: data.byteLength,
-      bufferBytes: this.gpuCapacity,
+      vertices: stream.vertices + staticVertices,
+      drawCalls: batches.length,
+      uploadBytes: data.byteLength + staticUploadBytes,
+      bufferBytes: this.gpuCapacity + this.staticBatches.reduce((n, b) => n + b.bytes, 0),
+      staticVertices,
+      staticUploadBytes,
+      culledVertices,
+      culledBoxes,
     };
   }
   private drawSoftware(
@@ -247,6 +374,9 @@ export class Renderer {
   dispose() {
     this.gl?.deleteBuffer(this.buffer);
     this.gl?.deleteProgram(this.program);
+    for (const batch of this.staticBatches) this.gl?.deleteBuffer(batch.buffer);
+    this.staticBatches = [];
+    this.staticStream.clear();
     this.geometry.clear();
     this.stream.clear();
     this.gpuCapacity = 0;
