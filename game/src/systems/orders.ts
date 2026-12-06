@@ -1,9 +1,9 @@
-import type { Kind } from '../config/game.js';
+import type { Kind, StationKind } from '../config/game.js';
 import type { Parcel } from '../entities/parcel.js';
 import type { World } from '../world/types.js';
 import { notice } from '../world/helpers.js';
 
-export type StationKind = 'magnet' | 'volatile' | 'packer';
+export type { StationKind } from '../config/game.js';
 export function initialWork(kind: Kind): number {
   return ['magnet', 'volatile', 'reactor', 'fragile'].includes(kind) ? 0 : 1;
 }

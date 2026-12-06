@@ -20,7 +20,6 @@ export {
   nextStation,
   isExpress,
   shiftStars,
-  type StationKind,
 } from './systems/orders.js';
 
 export { ARENA_IDS, getArena, type ArenaId, type Arena } from './scenes/arenas.js';

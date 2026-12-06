@@ -1,6 +1,5 @@
 import { dist } from '@parcel-panic/engine';
-import { MATCH_DURATION } from '../config/game.js';
-import type { StationKind } from '../systems/orders.js';
+import { MATCH_DURATION, type StationKind } from '../config/game.js';
 import type { World } from '../world/types.js';
 import { getArena } from './arenas.js';
 

@@ -8,7 +8,7 @@ import {
   SWITCH,
   TERMINALS,
 } from './sector07.js';
-import type { StationKind } from '../systems/orders.js';
+import type { StationKind } from '../config/game.js';
 
 export const ARENA_IDS = ['sector07', 'factory', 'reactor'] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
