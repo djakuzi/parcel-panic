@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Performance 4.0
+
+- Асинхронный GPU timer (при поддержке расширения), bounded query queue, индекс интерполяции гостя и P2P flow counters без изменения v5.
+- Синтетический stress на 7200 кадров и короткий browser soak трёх арен с heap после GC, регрессии GPU query и сетевых счётчиков.
+- Исправлен точный Prettier diff предыдущего этапа; новые CI, замеры и публикация ещё не подтверждены. Аппаратный GPU и длительный soak остаются открытыми.
+
 ## Unreleased — Performance 3.0
 
 - Кеш локальных форм до 128 записей, динамическая упаковка без world-space mesh; неизменный Static VBO и Canvas2D.

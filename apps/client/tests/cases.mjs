@@ -661,6 +661,8 @@ export const cases = [
       await Promise.resolve();
       assert.equal(inbox[0][0].type, 'input');
       h.send({ v: 5, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
+      h.send({ v: 5, type: 'state', world: createWorld(2, 'rookie', 13), paused: false });
+      assert.equal(h.metrics().busyDrops, 1);
       await Promise.resolve();
       assert.equal(inbox[1][0].type, 'state');
       assert.equal(h.metrics().stateSent, 1);
@@ -668,9 +670,6 @@ export const cases = [
       assert.equal(h.metrics().stateCharsSent, g.metrics().stateCharsReceived);
       assert.equal(g.metrics().inputSent, 1);
       assert.equal(h.metrics().inputReceived, 1);
-      h.send({ v: 5, type: 'state', world: createWorld(2, 'rookie', 13), paused: false });
-      assert.equal(h.metrics().busyDrops, 1);
-      assert.equal(h.metrics().stateSent, 1);
       endpoints.get('h').left({ peerId: 'g' });
       endpoints.get('g').left({ peerId: 'h' });
       assert.deepEqual(lost, [1, 1]);

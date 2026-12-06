@@ -10,3 +10,6 @@ Performance 2.0: packing.test.mjs проверяет совпадение backfa
 
 
 Performance 3.0: shape-cache.test.mjs сравнивает динамическую упаковку с исходной мировой геометрией при вращениях и перемещениях (погрешность Float32 до 2e-6), проверяет повторное использование после смены цвета и вытеснение при 512 различных размерах. Client проверяет гистерезис и границы adaptive resolution; браузерный тест искусственно замедляет кадры, чтобы проверить снижение framebuffer при прежнем CSS viewport. Fixed benchmark отключает adaptive. Реальная частота и длительная память требуют подтверждения.
+
+
+Performance 4.0: renderer-soak.test.mjs packs 18 moving boxes over 7200 synthetic frames (equivalent to 120 s at 60 Hz, not 120 s wall-clock), asserts ShapeCache capacity and VertexStream bound, logs PACK_SOAK. Client unit mock verifies optional GPU query availability, pending bound, disjoint invalidation and unsupported extension. Browser samples GPU fields when supported. This is not a hardware GPU benchmark or a proof of no leaks.

@@ -15,3 +15,5 @@
 - Game Polish 2: диагностика кадра доступна в data-* canvas и E2E-артефактах; это не GPU timestamp и не доказательство стабильных 60 FPS. Снимки могут пропускать быстрые звуковые события. Полный CCD, ручной баланс и межустройственные тесты остаются открытыми.
 
 - RC baseline: CI Chromium WebGL 1280×720 DPR 1 показал 15.1 FPS, frame p95 86.3 ms, CPU draw p95 18.7 ms. Требуется отдельное профилирование и повторяемые замеры на физическом GPU; целевые 60 FPS не подтверждены. Один JS heap sample 72.2 MB не доказывает отсутствие утечек. Live P2P в двух Chromium contexts прошёл на 4071524 (47646137203), но реальные устройства остаются непроверенными.
+
+- Performance 4.0: optional GPU query may be unavailable/disjoint, in which case gpuMs is null. Three short CI sessions and synthetic bounded-resource tests do not prove no leaks, GPU resource totals or 60 FPS on physical devices. P2P flow counters are not packet-loss statistics. Full v5 snapshots remain; no compression or prediction. Context loss restoration remains open.

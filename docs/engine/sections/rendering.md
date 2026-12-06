@@ -24,3 +24,8 @@ Backface culling использует скалярное произведени�
 ## Performance 3.0
 
 ShapeCache хранит до 128 локальных форм по width/height/depth/bevel, независимо от позиции, yaw и цвета. FIFO вытесняет старые размеры; appendDynamic преобразует вершины и нормали прямо в VertexStream, не создавая world-space Face[] для каждой детали. Static VBO и Canvas2D остаются на прежнем пути. GPU instancing не введён: порядок команд и количество draw calls сохраняются. Renderer.draw принимает отдельный resolutionScale, умножающий min(devicePixelRatio, quality) до округления framebuffer. CSS viewport, правила мира и P2P не меняются. Shape hits/misses/count измеряются отдельно. Ограничение кеша не доказывает отсутствие всех утечек.
+
+
+## Performance 4.0
+
+GpuTimer uses optional WebGL1 EXT_disjoint_timer_query. Every 15 render calls a TIME_ELAPSED query can be issued, with at most four pending queries. Only available results are read; no gl.finish or synchronous wait for result. Disjoint/context loss discards pending timings, dispose releases queries. Latest gpuMs is nullable, gpuSamples counts accepted results, gpuPending reports outstanding queries, gpuSupported indicates extension availability. Timer includes clear, dynamic upload and draw calls (static batch rebuild before timer is excluded); not whole-frame/compositor time or CPU time. Canvas2D and unsupported WebGL report null, not zero. GPU context restoration is not implemented.

@@ -25,7 +25,11 @@ export class GpuTimer {
 
   begin() {
     const ext = this.ext;
-    if (!ext || this.gl.isContextLost()) return;
+    if (!ext) return;
+    if (this.gl.isContextLost()) {
+      this.reset();
+      return;
+    }
     if (this.gl.getParameter(ext.GPU_DISJOINT_EXT)) {
       this.reset();
       return;

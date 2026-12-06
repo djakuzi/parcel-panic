@@ -19,3 +19,6 @@ Performance 2.0: static VBO, shader lighting, backface/orthographic culling и s
 
 
 Performance 3.0: bounded local mesh templates, adaptive framebuffer (отключаемый), fixed и controlled browser tests. Далее — фактический сравнимый FPS, визуальный аудит уменьшенного разрешения, memory soak на физических устройствах, затем по профилю решение об instancing. Не заявлять 60 FPS из shared runner.
+
+
+Performance 4.0: optional GPU timing, guest snapshot index, v5 flow metrics, synthetic stress and short browser heap test. Next gate: complete green CI, review actual measurements, physical-device playtest/soak, network jitter/reconnect, and compare WebGL/Canvas2D visuals. Avoid additional renderer changes until measurements identify a reproducible bottleneck.

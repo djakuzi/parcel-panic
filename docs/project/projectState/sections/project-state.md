@@ -78,3 +78,6 @@ Performance 2.0: e87af0a (CI 47647571012) полностью зелёный, dep
 
 
 Performance 3.0: предыдущий client verify 47648845165 показал 19.8–21.2 FPS, CPU draw p95 6–9.7 ms, 306480–344160 bytes/frame и 0 повторных static uploads. Исправленный Engine be81a0d 15/15. Реализованы ShapeCache (128 записей), прямая упаковка динамической геометрии, adaptive resolution и fixed benchmark. Новые тесты/публикация, аппаратные 60 FPS и длительный memory soak требуют подтверждения.
+
+
+Performance 4.0: CI 47649628621 Engine/Game/AI/documentation passed, Client blocked by formatting of two calls in performance.spec.ts. Applied exact diff. Added asynchronous optional GPU timer, indexed guest interpolation, flow counters, 7200-frame synthetic packing stress and short repeated-arena browser heap test. Actual new measurements, complete CI and deploy require confirmation. Physical-device soak, measured GPU on hardware, manual balance and reconnect remain open.
