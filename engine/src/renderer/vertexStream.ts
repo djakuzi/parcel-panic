@@ -5,9 +5,14 @@ import type { Color } from './types.js';
 export class VertexStream {
   private data = new Float32Array(4096);
   private length = 0;
+  readonly stride: number;
+
+  constructor(normals = false) {
+    this.stride = normals ? 10 : 7;
+  }
 
   get vertices() {
-    return this.length / 7;
+    return this.length / this.stride;
   }
 
   get capacityBytes() {
@@ -18,8 +23,8 @@ export class VertexStream {
     this.length = 0;
   }
 
-  append(p: Vertex, color: Color, alpha = 1) {
-    if (this.length + 7 > this.data.length) {
+  append(p: Vertex, color: Color, alpha = 1, normal?: Vertex) {
+    if (this.length + this.stride > this.data.length) {
       const next = new Float32Array(this.data.length * 2);
       next.set(this.data);
       this.data = next;
@@ -32,7 +37,12 @@ export class VertexStream {
     this.data[i + 4] = color[1];
     this.data[i + 5] = color[2];
     this.data[i + 6] = alpha;
-    this.length += 7;
+    if (this.stride === 10) {
+      this.data[i + 7] = normal?.[0] ?? 0;
+      this.data[i + 8] = normal?.[1] ?? 0;
+      this.data[i + 9] = normal?.[2] ?? 0;
+    }
+    this.length += this.stride;
   }
 
   view() {

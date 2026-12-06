@@ -18,9 +18,11 @@ export type ShadowCommand = {
   opacity: number;
 };
 export type CameraCommand = { zoom: number; offsetX: number; offsetY: number };
+export type StaticRange = { start: number; end: number };
 export type RenderScene = {
   boxes: readonly BoxCommand[];
   groundCount: number;
+  staticRanges?: readonly StaticRange[];
   shadows?: readonly ShadowCommand[];
   camera?: CameraCommand;
   light?: number;
@@ -33,4 +35,8 @@ export type RendererMetrics = {
   drawCalls: number;
   uploadBytes: number;
   bufferBytes: number;
+  staticVertices: number;
+  staticUploadBytes: number;
+  culledVertices: number;
+  culledBoxes: number;
 };

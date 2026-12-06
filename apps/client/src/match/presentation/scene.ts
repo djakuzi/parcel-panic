@@ -300,6 +300,7 @@ class SceneBuilder {
     for (let x = -9; x < 10; x += 2)
       for (let z = -6; z < 7; z += 2)
         if ((x + z) % 4 !== 0) this.box(x, 0.009, z, 0.09, 0.012, 0.09, C.steel);
+    const staticGroundEnd = this.boxes.length;
     for (const zone of arena.flowZones) {
       const color = zone.kind === 'belt' ? C.teal : C.violet;
       this.box(zone.x, 0.018, zone.z, zone.halfX * 2, 0.03, zone.halfZ * 2, color);
@@ -325,6 +326,7 @@ class SceneBuilder {
         this.box(platform.x + i * 0.44, 0.15, platform.z, 0.12, 0.025, 0.9, C.white);
       }
     }
+    const staticObjectStart = this.boxes.length;
     for (const x of [-11.1, 11.1]) {
       this.box(x, 0.12, 0, 0.22, 0.24, 15.5, C.steel);
       for (let z = -7; z < 8; z += 2) {
@@ -352,6 +354,7 @@ class SceneBuilder {
         this.box(term.x + (n - 2) * 0.42, 0.53, term.z - 1.3, 0.24, 0.12, 0.04, color, 0.012);
       this.mark(term.x, 1.36, term.z - 1.25, i, 2);
     }
+    const staticObjectEnd = this.boxes.length;
     const fault = w ? stationFault(w) : null;
     for (const station of [...STATIONS, { ...PACKER, kind: 'packer' as const }]) {
       const offline = fault !== null && fault.kind === station.kind && !fault.powered;
@@ -494,6 +497,10 @@ class SceneBuilder {
     return {
       boxes: this.boxes,
       groundCount: this.groundCount,
+      staticRanges: [
+        { start: 0, end: staticGroundEnd },
+        { start: staticObjectStart, end: staticObjectEnd },
+      ],
       shadows: this.shadows,
       camera: w
         ? { zoom: 0.94, offsetX: 0, offsetY: -0.015 }
