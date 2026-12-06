@@ -16,6 +16,12 @@ test('renderer starts and draws the warehouse and first order guide', async ({ p
   await expect(page.locator('#urgent-order')).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath('warehouse-play.png') });
+  if ((await arena.getAttribute('data-renderer')) === 'webgl') {
+    const error = await arena.evaluate((node: HTMLCanvasElement) =>
+      node.getContext('webgl')!.getError(),
+    );
+    expect(error).toBe(0);
+  }
   expect(errors).toEqual([]);
 });
 

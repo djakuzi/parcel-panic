@@ -101,6 +101,7 @@ test('static hints preserve passes and reject invalid or overlapping ranges', ()
     [{ start: -1, end: 10 }],
     [{ start: 20, end: 41 }],
     [{ start: 1.5, end: 10 }],
-  ])
+  ]) {
     assert.deepEqual(validRanges(bad, 12, 40), []);
+  }
 });

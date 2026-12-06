@@ -13,3 +13,6 @@ Release Candidate 1.0: исправить актуальность production sm
 
 
 Performance 1.0: RC опубликован; реализовано кеширование геометрии, переиспользование CPU/GPU-буферов, сравнительный CPU benchmark и три браузерные выборки. Далее по данным — повторяемый WebGL/Canvas2D профиль на реальном GPU, затем при необходимости static VBO/instancing, culling или оптимизация теней. Не менять визуальный контракт без сравнения кадров. Физические Solo/Duo и memory soak остаются критериями качества.
+
+
+Performance 2.0: static VBO, shader lighting, backface/orthographic culling и shadow template. Следующий gate — измерение warm uploads, WebGL FPS и визуальное сравнение на всех аренах; затем аппаратный GPU, memory soak и ручная игра. Не вводить instancing/LOD или новые зависимости без измеренного узкого места.

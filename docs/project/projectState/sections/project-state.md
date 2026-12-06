@@ -72,3 +72,6 @@ RC visual review of actual client-dist-review artifact 15986272184 found home ov
 
 
 Performance 1.0: RC c4c13d6 (CI 47646461311) успешно прошёл полный pipeline, включая live P2P, production browser smoke и GitHub Pages deploy. fe2e2c1 (CI 47646669336) client verify прошёл 50 unit, 10 browser E2E, включая исправленный layout. Повторный baseline: WebGL 1280×720 DPR 1, 8.9 FPS, p95 frame 149.8 ms, draw 41.7 ms, JS heap 24.5 MB. Реализованы GeometryCache, VertexStream и метрики renderer. Новый CI и результаты оптимизации требуют подтверждения. Ручной GPU benchmark, визуальная повторная проверка и баланс остаются открытыми.
+
+
+Performance 2.0: e87af0a (CI 47647571012) полностью зелёный, deploy успешен; 11/11 Engine, 50/50 Client, 10/10 E2E, live P2P и smoke. Warm WebGL FPS 8.3–9.6, CPU draw p95 10.5–12.2 ms, 736848 upload bytes/frame. Добавлены static VBO пола/терминалов, shader lighting, консервативный culling и переиспользование шаблона теней. Новые результаты CI и визуальное сравнение требуют подтверждения, физический GPU/баланс не проверены.

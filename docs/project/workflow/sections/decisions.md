@@ -42,3 +42,5 @@
 - ADR-023: подсказки используют публичное правило findGrabTarget, а звуки и метрики принадлежат Match presentation/runtime. Камера сохраняет обзор всей арены. FrameStats измеряет реальные интервалы draw и CPU-время, не simulation dt и не GPU-время. CI публикует review-артефакты независимо от успеха; проверки остаются обязательными. P2P v5, порядок тика и баланс не изменяются.
 
 - ADR-024: Renderer кеширует геометрию по числовым параметрам на два кадра; свет/цвет не входят в ключ, точность освещения сохраняется. VertexStream и GPU storage растут по ёмкости, upload активного диапазона выполняется через bufferSubData. Общая геометрия WebGL/Canvas2D, три прохода и World/Engine границы сохраняются. CPU synthetic packing benchmark не подменяет GPU и browser FPS.
+
+- ADR-025: RenderScene staticRanges — до двух проверяемых диапазонов неизменной геометрии, исходный порядок сохраняется. Static VBO содержит базовый цвет и нормаль, свет в vertex shader. Dynamic XY clip и backface culling консервативны, тени используют единичный шаблон. Canvas2D сохраняет CPU-путь. Метрики учитывают actual uploads и static updates, не обещают GPU FPS.
