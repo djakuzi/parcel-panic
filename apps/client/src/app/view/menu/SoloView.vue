@@ -10,10 +10,10 @@ const actions = useSessionActions();
 </script>
 
 <template>
-  <AppPanel>
+  <AppPanel wide>
     <p class="eyebrow">Назначение смены</p>
     <h2>Один оператор</h2>
-    <p>Доставляйте грузы в терминалы их цвета. Не дайте станции развалиться.</p>
+    <p>Выберите сектор и сложность. Смена длится 120 секунд.</p>
     <ArenaSelect v-model="ui.arenaId" />
     <DifficultySelect v-model="ui.difficulty" />
     <div class="actions">

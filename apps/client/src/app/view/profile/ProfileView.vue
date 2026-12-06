@@ -37,18 +37,13 @@ const actions = useSessionActions();
           <small v-if="!preferences.canSelectArena(id)">
             Открывается на уровне {{ ARENA_LEVELS[id] }}
           </small>
-          <small v-else>
-            {{ profile.records[id].wins }} побед · {{ profile.records[id].shifts }} смен
-          </small>
+          <small v-else>{{ profile.records[id].wins }} побед</small>
+          <small>{{ profile.records[id].shifts }} смен</small>
         </div>
         <div class="profile-record">
           <span :aria-label="profile.records[id].stars + ' из 3 звёзд'">
-            <span
-              v-for="n in 3"
-              :key="n"
-              :class="{ earned: n <= profile.records[id].stars }"
-              >★</span
-            >
+            <span class="earned">{{ '★'.repeat(profile.records[id].stars) }}</span>
+            <span>{{ '☆'.repeat(3 - profile.records[id].stars) }}</span>
           </span>
           <small>{{ profile.records[id].score }} очков</small>
         </div>

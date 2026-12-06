@@ -7,10 +7,10 @@ const ui = useSessionUiStore();
 
 <template>
   <canvas id="arena" aria-label="Трёхмерная игровая арена"></canvas>
-  <div class="vignette"></div>
+  <div class="vignette" :class="{ 'menu-vignette': ui.view !== 'play' }"></div>
   <header class="mast">
     <div class="brand">
-      <b>PARCEL<span> / </span>PANIC</b><small>SUNNY WAREHOUSE</small>
+      <b>PARCEL<span> / </span>PANIC</b><small>SECTOR OPERATIONS</small>
     </div>
     <div id="link-status" class="tag">{{ ui.linkStatus }}</div>
   </header>

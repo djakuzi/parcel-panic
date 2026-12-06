@@ -10,14 +10,28 @@ const actions = useSessionActions();
 </script>
 
 <template>
-  <AppPanel>
+  <AppPanel wide>
     <p class="eyebrow">{{ ui.role === 'host' ? 'HOST' : 'GUEST' }} / P2P</p>
-    <h2>Шлюз связи</h2>
+    <h2>Соберите экипаж</h2>
+    <div class="crew-slots">
+      <div class="crew-slot">
+        <span class="crew-avatar orange" aria-hidden="true">01</span>
+        <strong>{{ ui.role === 'host' ? 'Вы · хост' : 'Хост' }}</strong>
+        <small>{{ ui.connected || ui.role === 'host' ? 'В комнате' : 'Подключение' }}</small>
+      </div>
+      <div class="crew-slot" :class="{ waiting: !ui.connected && ui.role === 'host' }">
+        <span class="crew-avatar teal" aria-hidden="true">02</span>
+        <strong>{{ ui.role === 'guest' ? 'Вы · гость' : 'Напарник' }}</strong>
+        <small>{{ ui.connected || ui.role === 'guest' ? 'В комнате' : 'Ожидание' }}</small>
+      </div>
+    </div>
+    <small class="field-caption">Код приглашения</small>
     <div class="code">{{ ui.roomCode }}</div>
     <p id="room-info">{{ ui.roomInfo }}</p>
     <div id="err" class="err">{{ ui.error }}</div>
     <ArenaSelect v-if="ui.role === 'host'" v-model="ui.arenaId" />
-    <DifficultySelect v-if="ui.role === 'host'" v-model="ui.difficulty" />
+    <DifficultySelect v-if="ui.role === 'host'" v-model="ui.difficulty" duo />
+    <p v-else class="hint">Хост выбирает сектор и запускает смену.</p>
     <div class="actions">
       <AppButton id="copy" tag="INVITE" @click="actions.copyInvite">Копировать ссылку</AppButton>
       <AppButton
