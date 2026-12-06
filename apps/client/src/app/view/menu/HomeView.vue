@@ -24,9 +24,7 @@ const actions = useSessionActions();
         </div>
       </div>
     </div>
-    <p>
-      Два робота. Три сектора. 120 секунд на доставку. Управляйте хаосом вместе.
-    </p>
+    <p>Два робота. Три сектора. 120 секунд на доставку. Управляйте хаосом вместе.</p>
     <div class="actions">
       <AppButton id="multi" tag="2 игрока" kind="primary" @click="actions.multiMenu"
         >Играть вдвоём</AppButton

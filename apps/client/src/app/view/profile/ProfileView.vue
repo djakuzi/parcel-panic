@@ -34,9 +34,7 @@ const actions = useSessionActions();
       <div v-for="id in ARENAS" :key="id" class="profile-arena">
         <div>
           <b>{{ ARENA_NAMES[id] }}</b>
-          <small v-if="!preferences.canSelectArena(id)">
-            Открывается на уровне {{ ARENA_LEVELS[id] }}
-          </small>
+          <small v-if="!preferences.canSelectArena(id)">Уровень {{ ARENA_LEVELS[id] }}</small>
           <small v-else>{{ profile.records[id].wins }} побед</small>
           <small>{{ profile.records[id].shifts }} смен</small>
         </div>
@@ -56,9 +54,7 @@ const actions = useSessionActions();
         <small>{{ badge.description }}</small>
       </div>
     </div>
-    <p class="hint">
-      Профиль хранится в этом браузере. В кооперативе награда общая для обоих операторов.
-    </p>
+    <p class="hint">Локальный профиль. В кооперативе награда общая.</p>
     <div class="actions">
       <AppButton id="back" kind="secondary" @click="actions.home">Главное меню</AppButton>
     </div>

@@ -13,9 +13,7 @@ const actions = useSessionActions();
   <AppPanel>
     <p class="eyebrow">WebRTC / P2P</p>
     <h2>Кооперативная смена</h2>
-    <p>
-      Создайте комнату и отправьте ссылку напарнику или присоединитесь по коду.
-    </p>
+    <p>Создайте комнату и отправьте ссылку напарнику или присоединитесь по коду.</p>
     <div class="actions">
       <AppButton id="create" tag="HOST" kind="primary" @click="actions.createRoom"
         >Создать комнату</AppButton
