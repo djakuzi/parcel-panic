@@ -29,6 +29,7 @@ import {
   neutralInput,
 } from '../dist/src/apps/client/src/match/authority/authoritative.js';
 import { ARENA_IDS, getArena } from '../dist/src/game/src/scenes/arenas.js';
+import { movingPlatform, stationFault } from '../dist/src/game/src/scenes/dynamics.js';
 const make = () => createWorld(1, 'rookie', 42);
 const idle = () => ({ ...EMPTY_INPUT });
 const parcel = (kind, target = 0) => ({
@@ -50,6 +51,23 @@ const parcel = (kind, target = 0) => ({
   assists: 0,
 });
 export const cases = [
+  [
+    'platform and station faults are reconstructed from authoritative snapshots',
+    () => {
+      const factory = createWorld(2, 'normal', 42, 'factory');
+      factory.time = 117;
+      const msg = decode(JSON.stringify({ v: 5, type: 'state', world: factory, paused: false }));
+      assert.deepEqual(movingPlatform(msg.world), movingPlatform(factory));
+      const reactor = createWorld(2, 'normal', 42, 'reactor');
+      reactor.time = 95;
+      assert.ok(validWorld(reactor));
+      assert.equal(stationFault(reactor).kind, 'magnet');
+      assert.match(projectHud(reactor, 'guest', false).fault, /Сканер.*сбой/);
+      assert.equal(projectHud(reactor, 'guest', false).fault, projectHud(reactor, 'host', false).fault);
+      Object.assign(reactor.players[0], getArena('reactor').powerPad);
+      assert.match(projectHud(reactor, 'guest', false).fault, /резервное питание/);
+    },
+  ],
   [
     'all arenas render, serialize and keep the selected arena on the HUD',
     () => {

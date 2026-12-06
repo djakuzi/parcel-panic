@@ -27,11 +27,15 @@ test('solo, pause, settings persistence', async ({ page }) => {
   await expect(page.locator('#sound')).not.toBeChecked();
 });
 test('solo can select a different arena', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await page.locator('#solo').click();
   await page.locator('#arena-select').selectOption('factory');
   await page.locator('#start').click();
   await expect(page.locator('#arena-name')).toHaveText('Conveyor Factory');
+  await expect(page.locator('#arena')).toHaveAttribute('data-renderer', /^(webgl|canvas2d)$/);
+  expect(errors).toEqual([]);
 });
 
 test('invalid room code', async ({ page }) => {
