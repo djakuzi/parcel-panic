@@ -174,7 +174,7 @@ void main(){
             color: shadeFace(face.normal, box[6], sun, [0, 0, 0]),
           });
       });
-      this.drawSoftware(W, H, k, ground, objects, shadows);
+      this.drawSoftware(W, H, k, ground, objects, shadows, scene.background);
       this.lastMetrics = {
         cacheHits: this.geometry.hits,
         cacheMisses: this.geometry.misses,
@@ -282,6 +282,8 @@ void main(){
     const data = stream.view();
     this.timer?.begin();
     gl.viewport(0, 0, W, H);
+    const background = scene.background ?? [0.78, 0.88, 0.91];
+    gl.clearColor(background[0], background[1], background[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.program);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
@@ -353,6 +355,7 @@ void main(){
     ground: Face[],
     objects: Face[],
     shadows: readonly ShadowCommand[],
+    background?: Color,
   ) {
     const ctx = this.ctx!;
     const project = (v: Vertex): [number, number] => [
@@ -360,10 +363,14 @@ void main(){
       H / 2 -
         (((-0.34 * v[0] - 0.57 * v[2] + 0.75 * v[1] + 0.7) * k + this.camera.offsetY) * H) / 2,
     ];
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, '#def0f5');
-    gradient.addColorStop(1, '#b4d4df');
-    ctx.fillStyle = gradient;
+    if (background) {
+      ctx.fillStyle = colorCss(background);
+    } else {
+      const gradient = ctx.createLinearGradient(0, 0, 0, H);
+      gradient.addColorStop(0, '#def0f5');
+      gradient.addColorStop(1, '#b4d4df');
+      ctx.fillStyle = gradient;
+    }
     ctx.fillRect(0, 0, W, H);
     const paint = (f: Face) => {
       const p = f.points.map(project);

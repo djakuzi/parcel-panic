@@ -26,6 +26,7 @@ export type RenderScene = {
   shadows?: readonly ShadowCommand[];
   camera?: CameraCommand;
   light?: number;
+  background?: Color;
 };
 
 export type RendererMetrics = {

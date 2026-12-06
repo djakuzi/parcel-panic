@@ -15,6 +15,7 @@ type ArenaVisual = {
   metal: Color;
   accent: Color;
   panel: Color;
+  background: Color;
 };
 
 export const ARENA_VISUALS: Record<ArenaId, ArenaVisual> = {
@@ -26,6 +27,7 @@ export const ARENA_VISUALS: Record<ArenaId, ArenaVisual> = {
     metal: rgb('#8f9e9e'),
     accent: rgb('#edaa46'),
     panel: rgb('#fff1d7'),
+    background: rgb('#c7dde0'),
   },
   factory: {
     deck: rgb('#657e85'),
@@ -35,6 +37,7 @@ export const ARENA_VISUALS: Record<ArenaId, ArenaVisual> = {
     metal: rgb('#8aa5ae'),
     accent: rgb('#e7bc52'),
     panel: rgb('#e6f1f0'),
+    background: rgb('#aabfc7'),
   },
   reactor: {
     deck: rgb('#655b80'),
@@ -44,6 +47,7 @@ export const ARENA_VISUALS: Record<ArenaId, ArenaVisual> = {
     metal: rgb('#838aab'),
     accent: rgb('#b48df5'),
     panel: rgb('#eee9ff'),
+    background: rgb('#aaa9c2'),
   },
 };
 
@@ -65,8 +69,7 @@ export function perimeterDecor(id: ArenaId): BoxCommand[] {
       box(x, 0.94, -8, 2.3, 0.08, 0.6, v.accent);
     } else {
       box(x, 0.65, -8, 1.8, 0.72, 0.6, v.frame);
-      for (const dx of [-0.52, 0, 0.52])
-        box(x + dx, 0.68, -7.67, 0.25, 0.44, 0.045, v.accent);
+      for (const dx of [-0.52, 0, 0.52]) box(x + dx, 0.68, -7.67, 0.25, 0.44, 0.045, v.accent);
       box(x, 1.04, -8, 1.8, 0.12, 0.6, v.metal);
     }
   }

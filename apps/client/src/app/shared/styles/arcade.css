@@ -690,3 +690,21 @@ input,
   border-color: #655b80;
   background: linear-gradient(90deg, #b48df555 25%, transparent 25% 75%, #b48df555 75%);
 }
+
+/* Keep status text away from the far terminal row on desktop. */
+@media (min-width: 1001px) {
+  .notice {
+    left: 2%;
+    transform: none;
+    width: min(210px, 19vw);
+    top: calc(7% + 112px);
+    padding: 8px 10px;
+    border-radius: 12px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .first-order-guide {
+    top: calc(7% + 226px);
+    bottom: auto;
+  }
+}
