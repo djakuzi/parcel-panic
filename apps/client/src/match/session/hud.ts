@@ -66,6 +66,7 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
   const faultStatus = fault?.powered ? 'резервное питание' : 'сбой, встаньте на площадку питания';
   return {
     chain,
+    cargoProgress: held && station ? String(Math.round(held.work * 100)) + '%' : '',
     equipment: w.players.length === 2 ? equipment : '',
     dispatch: dispatch > 0 ? 'Окно отгрузки · +80 · ' + Math.ceil(dispatch) + ' с' : '',
     fault: fault ? `${faultName} · ${faultStatus} · ${Math.ceil(fault.remaining)} с` : '',

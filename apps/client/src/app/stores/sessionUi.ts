@@ -32,6 +32,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
     operator: '',
     operation: '',
     chain: '',
+    cargoProgress: '',
     equipment: '',
     dispatch: '',
     held: 'E: захват · Q: импульс',

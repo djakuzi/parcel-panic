@@ -43,6 +43,9 @@ export function createMatch(
     dash: 270,
     processed: 820,
     fault: 150,
+    control: 640,
+    dispatch: 980,
+    impact: 210,
   };
 
   function beep(freq = 420, delay = 0) {

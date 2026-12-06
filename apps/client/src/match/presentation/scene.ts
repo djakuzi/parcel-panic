@@ -193,6 +193,9 @@ class SceneBuilder {
   private robot(p: Player, i: number, t: number, w: World | null) {
     const color = i ? C.teal : C.orange;
     const speed = Math.hypot(p.vx, p.vz);
+    const held = w?.parcels.find((c) => c.id === p.held);
+    const reach = held ? 0.28 : 0;
+    const thrust = p.cooldown > 0.35 && speed > 5;
     const bob = Math.sin(t * (speed > 0.5 ? 15 : 3) + i) * (speed > 0.5 ? 0.055 : 0.022);
     this.shadow(p.x, p.z, 0.62);
     const start = this.boxes.length;
@@ -202,7 +205,8 @@ class SceneBuilder {
     this.box(p.x, 0.97 + bob, p.z, 1.02, 0.65, 0.88, color, 0.2);
     this.box(p.x, 1.26 + bob, p.z, 0.72, 0.11, 0.64, C.cream, 0.045);
     this.box(p.x, 0.97 + bob, p.z + 0.43, 0.78, 0.38, 0.14, C.ink, 0.055);
-    this.box(p.x, 0.92 + bob, p.z + 0.505, 0.12, 0.035, 0.025, C.blue);
+    const lamp = p.energy < 20 ? C.red : held ? C.green : C.blue;
+    this.box(p.x, 0.92 + bob, p.z + 0.505, 0.12, 0.035, 0.025, lamp);
     for (const x of [-0.17, 0.17]) {
       this.box(
         p.x + x,
@@ -227,7 +231,16 @@ class SceneBuilder {
     }
     for (const side of [-1, 1]) {
       this.box(p.x + side * 0.51, 0.43 + bob, p.z, 0.24, 0.34, 0.32, C.steel, 0.08);
-      this.box(p.x + side * 0.51, 0.27 + bob, p.z + 0.08, 0.29, 0.19, 0.32, C.cream, 0.06);
+      this.box(
+        p.x + side * 0.51,
+        0.27 + bob + reach * 0.4,
+        p.z + 0.08 + reach,
+        0.29,
+        0.19,
+        0.32,
+        held ? color : C.cream,
+        0.06,
+      );
     }
     for (const side of [-1, 1])
       this.box(p.x + side * 0.48, 0.97 + bob, p.z, 0.17, 0.34, 0.34, C.cream, 0.06);
@@ -235,7 +248,6 @@ class SceneBuilder {
     this.box(p.x, 1.55 + bob, p.z, 0.22, 0.2, 0.22, color, 0.065);
     this.rotateFrom(start, p.x, p.z, Math.atan2(-p.facingX, p.facingZ));
     this.box(p.x + p.facingX * 0.57, 0.045, p.z + p.facingZ * 0.57, 0.26, 0.07, 0.26, color);
-    const held = w?.parcels.find((c) => c.id === p.held);
     if (held) {
       for (let n = 1; n < 8; n++) {
         const f = n / 8;
@@ -250,12 +262,12 @@ class SceneBuilder {
         );
       }
     }
-    if (p.cooldown > 0.35 && speed > 5) {
+    if (thrust) {
       for (let j = 1; j <= 3; j++) {
         this.box(
-          p.x - p.facingX * j * 0.25,
+          p.x - (p.vx / speed) * j * 0.32,
           0.14,
-          p.z - p.facingZ * j * 0.25,
+          p.z - (p.vz / speed) * j * 0.32,
           0.17,
           0.11,
           0.17,

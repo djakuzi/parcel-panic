@@ -46,13 +46,22 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
       <b>ПЕРВЫЙ ЗАКАЗ</b> {{ ui.hud.guide }}
     </div>
     <div class="bottom">
-      <div class="energy" :class="{ guest: ui.role === 'guest' }">
+      <div
+        class="energy"
+        :class="{ guest: ui.role === 'guest', depleted: parseFloat(ui.hud.energyWidth) < 20 }"
+      >
         <small>РОБОТ</small>
         <span id="player-id">{{ ui.hud.playerId }}</span>
         <strong>{{ Math.round(parseFloat(ui.hud.energyWidth)) }}%</strong>
         <div class="meter"><i id="energy-bar" :style="{ width: ui.hud.energyWidth }"></i></div>
         <span v-if="ui.hud.operator" id="operator-role">{{ ui.hud.operator }}</span>
         <span id="held">{{ ui.hud.held }}</span>
+        <div v-if="ui.hud.cargoProgress" class="cargo-progress">
+          <small>ОБРАБОТКА · {{ ui.hud.cargoProgress }}</small>
+          <div class="meter">
+            <i id="cargo-progress-bar" :style="{ width: ui.hud.cargoProgress }"></i>
+          </div>
+        </div>
         <span v-if="ui.hud.partner">Напарник · {{ ui.hud.partner }}</span>
       </div>
       <div class="event" id="event">

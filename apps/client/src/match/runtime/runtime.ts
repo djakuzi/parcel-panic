@@ -16,6 +16,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   const loop = new FrameLoop(frame);
   let renderer: Renderer | undefined;
   const effects = new MatchEffects();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const interpolation = new SnapshotInterpolator();
   const stats = new FrameStats();
   const resolution = new AdaptiveResolution();
@@ -83,6 +84,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     },
     disposeRenderer() {
       interpolation.reset();
+      effects.reset();
       renderer?.dispose();
       renderer = undefined;
       resolution.reset();
@@ -123,8 +125,8 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       const scene =
         w && previous ? interpolation.sample(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const now = start / 1000;
-      const render = buildScene(scene, now, playerIndex);
-      const bursts = effects.update(w, now);
+      const render = buildScene(scene, motion.matches ? 0 : now, playerIndex);
+      const bursts = effects.update(w, now, motion.matches || !active);
       renderer?.draw(
         { ...render, boxes: bursts.length ? [...render.boxes, ...bursts] : render.boxes },
         quality,

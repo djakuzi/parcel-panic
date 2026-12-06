@@ -627,3 +627,44 @@ input,
 #equipment-status {
   color: var(--cyan);
 }
+
+/* Game Feel: compact status hierarchy, with text as well as color. */
+.energy.depleted strong {
+  color: #ff9a8b;
+}
+.cargo-progress {
+  margin-top: 6px;
+}
+.cargo-progress small {
+  color: var(--cyan);
+  font-size: 10px;
+}
+.cargo-progress .meter i {
+  background: var(--cyan);
+}
+#operator-role {
+  font-weight: 700;
+  color: var(--cyan);
+}
+#held {
+  overflow-wrap: anywhere;
+}
+#team-operation {
+  color: var(--ink);
+  font-weight: 600;
+}
+.order-board span {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1001px) and (max-height: 780px) {
+  .first-order-guide {
+    bottom: auto;
+    top: calc(7% + 112px);
+  }
+  .event {
+    gap: 2px;
+  }
+  .energy span {
+    margin-top: 3px;
+  }
+}

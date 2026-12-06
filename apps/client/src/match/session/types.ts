@@ -47,6 +47,7 @@ export interface HudSnapshot {
   operator: string;
   operation: string;
   chain: string;
+  cargoProgress: string;
   equipment: string;
   dispatch: string;
   held: string;

@@ -4,7 +4,7 @@ import type { BoxCommand, Color } from '@parcel-panic/engine/browser';
 
 type Point = { x: number; z: number };
 type Burst = Point & { at: number; color: Color; seed: number; kind: 'delivery' | 'pulse' | 'impact' };
-type CargoSample = Point & { vx: number; vz: number; stages: number; damage: number };
+type CargoSample = Point & { stages: number; damage: number };
 const success: Color = [0.35, 0.9, 0.5],
   failure: Color = [1, 0.45, 0.22],
   neutral: Color = [0.85, 0.82, 0.68],
@@ -16,7 +16,7 @@ export class MatchEffects {
   private arena: World['arenaId'] | null = null;
   private delivered = 0;
   private parcels = new Map<number, CargoSample>();
-  private operators: { held: number; cooldown: number; stabilize: number }[] = [];
+  private operators: { held: number; cooldown: number; stabilize: number; energy: number }[] = [];
   private bursts: Burst[] = [];
 
   reset() {
@@ -43,8 +43,6 @@ export class MatchEffects {
           {
             x: c.x,
             z: c.z,
-            vx: c.vx,
-            vz: c.vz,
             stages: completedStages(c, world),
             damage: c.damage,
           },
@@ -69,7 +67,7 @@ export class MatchEffects {
           const old = this.operators[i];
           if (!old) return;
           const changed = p.held !== old.held || p.cooldown > old.cooldown + 0.3;
-          const pulse = p.stabilize !== old.stabilize;
+          const pulse = p.stabilize !== old.stabilize && old.energy - p.energy >= 12;
           if (changed || pulse) {
             this.bursts.push({
               x: p.x,
@@ -83,10 +81,11 @@ export class MatchEffects {
         });
       }
       this.parcels = current;
-      this.operators = world.players.map(({ held, cooldown, stabilize }) => ({
+      this.operators = world.players.map(({ held, cooldown, stabilize, energy }) => ({
         held,
         cooldown,
         stabilize,
+        energy,
       }));
       this.tick = world.tick;
       this.delivered = world.delivered;
