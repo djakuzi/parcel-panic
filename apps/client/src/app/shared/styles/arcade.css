@@ -611,3 +611,11 @@ input,
     margin: 0 0 4px;
   }
 }
+
+#production-chain {
+  color: var(--cyan);
+  border-top: 1px solid #496375;
+  margin-top: 5px;
+  padding-top: 5px;
+  line-height: 1.4;
+}

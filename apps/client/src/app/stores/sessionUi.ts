@@ -31,6 +31,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
     playerId: '01',
     operator: '',
     operation: '',
+    chain: '',
     held: 'E: захват · Q: импульс',
     combo: '×1',
     partner: '',

@@ -4,6 +4,8 @@ import {
   movingPlatform,
   stationFault,
   nextStation,
+  productionRoute,
+  focusPriority,
   isExpress,
   TERMINALS,
   type Parcel,
@@ -83,7 +85,8 @@ class SceneBuilder {
       );
     }
   }
-  private parcel(c: Parcel, t: number) {
+  private parcel(c: Parcel, t: number, w?: World) {
+    const station = nextStation(c, w);
     const r = c.kind === 'heavy' ? 0.75 : 0.52;
     const color = rgb(TERMINALS[c.target].color);
     const y = r * 0.83 + 0.018 * Math.sin(t * 6 + c.id);
@@ -129,7 +132,13 @@ class SceneBuilder {
         0.35,
         0.35,
         0.35,
-        c.work >= 1 ? C.green : c.work >= 0.5 ? C.blue : C.violet,
+        c.work >= 1
+          ? C.green
+          : station === 'packer'
+            ? C.orange
+            : station === 'volatile'
+              ? C.blue
+              : C.violet,
         0.09,
       );
       for (const x of [-0.31, 0.31]) this.box(c.x + x, y + r * 0.94, c.z, 0.1, 0.2, 0.78, C.steel);
@@ -146,7 +155,7 @@ class SceneBuilder {
       const pulse = 0.14 + Math.sin(t * 7 + c.id) * 0.035;
       this.box(c.x, y + r * 1.75 + 0.45, c.z, pulse, 0.26, pulse, C.orange, 0.025);
     }
-    if (['magnet', 'volatile', 'reactor', 'fragile'].includes(c.kind)) {
+    if (productionRoute(c, w).length > 0) {
       const h = y + r * 1.6 + 0.12;
       this.box(c.x, h, c.z, r * 1.7, 0.09, 0.15, C.ink);
       if (c.work > 0)
@@ -168,9 +177,9 @@ class SceneBuilder {
         0.13,
         c.work === 1
           ? C.green
-          : nextStation(c) === 'magnet'
+          : station === 'magnet'
             ? C.violet
-            : nextStation(c) === 'packer'
+            : station === 'packer'
               ? C.orange
               : C.blue,
       );
@@ -370,7 +379,7 @@ class SceneBuilder {
         !offline &&
         w?.parcels.some(
           (c) =>
-            nextStation(c) === station.kind &&
+            nextStation(c, w) === station.kind &&
             c.work < 1 &&
             Math.hypot(c.x - station.x, c.z - station.z) < station.radius,
         );
@@ -448,7 +457,24 @@ class SceneBuilder {
             }
         }
       }
-      for (const c of w.parcels) this.parcel(c, t);
+      const focus = focusPriority(w, playerIndex);
+      if (focus) {
+        const needed = nextStation(focus, w);
+        const target =
+          needed === 'packer'
+            ? PACKER
+            : needed
+              ? STATIONS.find((station) => station.kind === needed)
+              : TERMINALS[focus.target];
+        if (target) {
+          for (const dx of [-1.65, 1.65])
+            for (const dz of [-1.65, 1.65]) {
+              this.box(target.x + dx, 0.24, target.z + dz, 0.35, 0.08, 0.12, C.white);
+              this.box(target.x + dx, 0.24, target.z + dz, 0.12, 0.08, 0.35, C.white);
+            }
+        }
+      }
+      for (const c of w.parcels) this.parcel(c, t, w);
       w.players.forEach((p, i) => this.robot(p, i, t, w));
     } else {
       for (let i = 0; i < 5; i++)

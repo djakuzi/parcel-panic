@@ -38,6 +38,7 @@ const integrityLow = computed(() => parseFloat(ui.hud.integrity) <= 35);
       <b id="arena-name">{{ ui.hud.arena }}</b>
       <span id="contracts">{{ ui.hud.contracts }}</span>
       <span id="urgent-order">{{ ui.hud.urgent }}</span>
+      <span v-if="ui.hud.chain" id="production-chain">{{ ui.hud.chain }}</span>
     </div>
     <div id="notice" class="notice" :key="ui.hud.notice" role="status">{{ ui.hud.notice }}</div>
     <div v-if="ui.hud.guide" id="first-order-guide" class="first-order-guide">

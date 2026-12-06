@@ -1,5 +1,5 @@
 import type { World } from '@parcel-panic/game';
-import { stationFault } from '@parcel-panic/game';
+import { stationFault, productionRoute } from '@parcel-panic/game';
 
 export type Cue = 'grab' | 'release' | 'dash' | 'processed' | 'fault';
 
@@ -32,7 +32,12 @@ export class MatchFeedback {
       if (
         w.parcels.some((c) => {
           const previous = this.work.get(c.id);
-          return previous !== undefined && previous < 1 && c.work >= 1;
+          if (previous === undefined) return false;
+          const route = productionRoute(c, w);
+          return route.some((_, i) => {
+            const limit = (i + 1) / route.length;
+            return previous < limit && c.work >= limit;
+          });
         })
       )
         cues.push('processed');

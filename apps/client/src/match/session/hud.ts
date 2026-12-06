@@ -8,6 +8,10 @@ import {
   engineerPowered,
   canRechargePartner,
   priorityKind,
+  isPriorityOrder,
+  productionRoute,
+  completedStages,
+  focusPriority,
   type World,
 } from '@parcel-panic/game';
 import type { SessionRole, HudSnapshot } from './types.js';
@@ -21,7 +25,14 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
   const names = { heavy: 'тяжёлые', fragile: 'хрупкие', reactor: 'реакторы' };
   const priorityName = names[priority];
   const held = w.parcels.find((c) => c.id === p.held);
-  const station = held ? nextStation(held) : null;
+  const station = held ? nextStation(held, w) : null;
+  const focus = focusPriority(w, role === 'guest' ? 1 : 0);
+  const stationLabels = { magnet: 'Сканер', volatile: 'Охладитель', packer: 'Упаковщик' };
+  const route = focus ? productionRoute(focus, w) : [];
+  const done = focus ? completedStages(focus, w) : 0;
+  const remaining = route.slice(done).map((kind) => stationLabels[kind]);
+  if (focus) remaining.push(['A', 'B', 'C'][focus.target]);
+  const chain = focus ? `#${focus.id} · ${done}/${route.length} · ${remaining.join(' → ')}` : '';
   const stationName =
     station === 'magnet'
       ? 'фиолетовом сканере'
@@ -37,6 +48,7 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
     : '';
   const faultStatus = fault?.powered ? 'резервное питание' : 'сбой, встаньте на площадку питания';
   return {
+    chain,
     fault: fault ? `${faultName} · ${faultStatus} · ${Math.ceil(fault.remaining)} с` : '',
     arena: getArena(w.arenaId).name,
     guide:
@@ -89,23 +101,27 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
             ? 'Q · передать напарнику 16 энергии'
             : 'Приоритет сектора: ' + priorityName,
     held: held
-      ? held.kind === 'reactor'
+      ? isPriorityOrder(held, w)
         ? station
-          ? 'Реактор · ' + (station === 'magnet' ? 'сканер → охлаждение' : 'охлаждение')
-          : 'Реактор готов · E отпустить'
-        : held.kind === 'fragile'
+          ? 'Приоритет · ' + stationLabels[station]
+          : 'Приоритет готов · E отпустить'
+        : held.kind === 'reactor'
           ? station
-            ? 'Хрупкий · упаковщик · ' + Math.round(held.damage * 100) + '% урон'
-            : 'Упакован · E отпустить'
-          : held.kind === 'magnet' && station
-            ? 'Магнит · сканер'
-            : held.kind === 'volatile'
-              ? (station ? 'Охладитель · ' : 'На отправку · ') +
-                Math.round(held.heat * 10) +
-                '% нагрев'
-              : held.kind === 'heavy'
-                ? 'Тяжёлый · E: вдвоём'
-                : 'Q: бросить · E: отпустить'
+            ? 'Реактор · ' + (station === 'magnet' ? 'сканер → охлаждение' : 'охлаждение')
+            : 'Реактор готов · E отпустить'
+          : held.kind === 'fragile'
+            ? station
+              ? 'Хрупкий · упаковщик · ' + Math.round(held.damage * 100) + '% урон'
+              : 'Упакован · E отпустить'
+            : held.kind === 'magnet' && station
+              ? 'Магнит · сканер'
+              : held.kind === 'volatile'
+                ? (station ? 'Охладитель · ' : 'На отправку · ') +
+                  Math.round(held.heat * 10) +
+                  '% нагрев'
+                : held.kind === 'heavy'
+                  ? 'Тяжёлый · E: вдвоём'
+                  : 'Q: бросить · E: отпустить'
       : findGrabTarget(w, p)
         ? 'E: взять доступный груз'
         : 'Подойдите к грузу · Q: импульс',
