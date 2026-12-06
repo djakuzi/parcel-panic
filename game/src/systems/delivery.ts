@@ -1,10 +1,11 @@
 import { dist } from '@parcel-panic/engine';
-import { TERMINALS } from '../scenes/sector07.js';
+import { getArena } from '../scenes/arenas.js';
 import { recordOrder, stationHint } from './orders.js';
 import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
 export function resolveDeliveries(w: World) {
+  const { terminals: TERMINALS } = getArena(w.arenaId);
   const remove = new Set<number>();
   for (const c of w.parcels) {
     if (c.heat >= 10) {

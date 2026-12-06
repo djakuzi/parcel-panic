@@ -2,13 +2,14 @@ import { extent, solveRigidContact, type PhysicsBody, type Shape } from '@parcel
 import { damageFragile } from './orders.js';
 import type { Parcel } from '../entities/parcel.js';
 import { mass, radius } from '../entities/parcel.js';
-import { BOUNDS, BARRIERS, GATE } from '../scenes/sector07.js';
+import { getArena } from '../scenes/arenas.js';
 import type { World } from '../world/types.js';
 
 const robot = { radius: 0.45 };
 const shape = (r: number) => ({ halfX: r, halfZ: r });
 
 export function resolveCollisions(w: World) {
+  const { bounds: BOUNDS, barriers: BARRIERS, gate: GATE } = getArena(w.arenaId);
   const walls = [
     ...BARRIERS,
     ...(w.gateTime > 0 ? [] : [GATE]),

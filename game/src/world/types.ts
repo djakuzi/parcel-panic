@@ -1,8 +1,10 @@
 import type { Difficulty, EventKind } from '../config/game.js';
 import type { Player } from '../entities/player.js';
 import type { Parcel } from '../entities/parcel.js';
+import type { ArenaId } from '../scenes/arenas.js';
 
 export type World = {
+  arenaId: ArenaId;
   tick: number;
   gateTime: number;
   seed: number;

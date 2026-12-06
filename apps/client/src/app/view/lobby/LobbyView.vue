@@ -2,6 +2,7 @@
 import AppPanel from '../../shared/components/AppPanel.vue';
 import AppButton from '../../shared/components/AppButton.vue';
 import { useSessionActions } from '../../providers/sessionActions.js';
+import ArenaSelect from '../../features/matchSetup/ArenaSelect.vue';
 import DifficultySelect from '../../features/matchSetup/DifficultySelect.vue';
 import { useSessionUiStore } from '../../stores/sessionUi.js';
 const ui = useSessionUiStore();
@@ -15,6 +16,7 @@ const actions = useSessionActions();
     <div class="code">{{ ui.roomCode }}</div>
     <p id="room-info">{{ ui.roomInfo }}</p>
     <div id="err" class="err">{{ ui.error }}</div>
+    <ArenaSelect v-if="ui.role === 'host'" v-model="ui.arenaId" />
     <DifficultySelect v-if="ui.role === 'host'" v-model="ui.difficulty" />
     <div class="actions">
       <AppButton id="copy" tag="INVITE" @click="actions.copyInvite">Копировать ссылку</AppButton>

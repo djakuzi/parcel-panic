@@ -1,13 +1,15 @@
 import { dist } from '@parcel-panic/engine';
-import { GATE, SWITCH } from '../scenes/sector07.js';
+import { getArena } from '../scenes/arenas.js';
 import { radius } from '../entities/parcel.js';
 import type { World } from '../world/types.js';
 
 export function switchOccupied(w: World, except = -1) {
+  const { switchPad: SWITCH } = getArena(w.arenaId);
   return w.players.some((p, i) => i !== except && dist(p, SWITCH) <= SWITCH.radius);
 }
 
 export function updateEquipment(w: World, dt: number) {
+  const { gate: GATE } = getArena(w.arenaId);
   const pressed = switchOccupied(w);
   const inDoor = (x: number, z: number, r: number) =>
     Math.abs(x - GATE.x) < GATE.halfX + r && Math.abs(z - GATE.z) < GATE.halfZ + r;

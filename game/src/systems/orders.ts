@@ -45,11 +45,11 @@ export function shiftStars(w: World): number {
 export function stationHint(c: Parcel): string {
   const station = nextStation(c);
   return station === 'magnet'
-    ? 'Сначала сканер слева!'
+    ? 'Сначала сканер!'
     : station === 'volatile'
-      ? 'Сначала охладитель справа!'
+      ? 'Сначала охладитель!'
       : station === 'packer'
-        ? 'Сначала упаковщик в центре!'
+        ? 'Сначала упаковщик!'
         : 'На отправку!';
 }
 export function damageFragile(w: World, c: Parcel, impulse: number) {

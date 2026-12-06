@@ -2,6 +2,7 @@ import { blendBody, wrapAngle } from '@parcel-panic/engine';
 import type { World } from '@parcel-panic/game';
 
 export function interpolate(a: World, b: World, t: number): World {
+  if (a.arenaId !== b.arenaId) return b;
   return {
     ...b,
     players: b.players.map((p, i) => blendBody(a.players[i], p, t)),

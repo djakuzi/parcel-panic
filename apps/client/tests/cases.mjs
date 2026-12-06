@@ -28,6 +28,7 @@ import {
   advanceAuthoritative,
   neutralInput,
 } from '../dist/src/apps/client/src/match/authority/authoritative.js';
+import { ARENA_IDS, getArena } from '../dist/src/game/src/scenes/arenas.js';
 const make = () => createWorld(1, 'rookie', 42);
 const idle = () => ({ ...EMPTY_INPUT });
 const parcel = (kind, target = 0) => ({
@@ -49,6 +50,22 @@ const parcel = (kind, target = 0) => ({
   assists: 0,
 });
 export const cases = [
+  [
+    'all arenas render, serialize and keep the selected arena on the HUD',
+    () => {
+      for (const id of ARENA_IDS) {
+        const w = createWorld(2, 'normal', 42, id);
+        assert.ok(validWorld(w));
+        assert.equal(projectHud(w, 'guest', false).arena, getArena(id).name);
+        assert.ok(buildScene(w, 0, 1).boxes.length > 0);
+        const message = decode(JSON.stringify({ v: 5, type: 'state', world: w, paused: false }));
+        assert.equal(message.world.arenaId, id);
+      }
+      const invalid = { ...createWorld(2), arenaId: 'unknown' };
+      assert.equal(validWorld(invalid), false);
+      assert.equal(decode(JSON.stringify({ v: 4, type: 'lobby' })), null);
+    },
+  ],
   [
     'app invite links preserve base path and legacy hash',
     () => {
@@ -345,10 +362,10 @@ export const cases = [
       endpoints.get('h').joined({ peerId: 'g' });
       endpoints.get('g').joined({ peerId: 'h' });
       assert.deepEqual(ready, [1, 1]);
-      g.send({ v: 4, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
+      g.send({ v: 5, type: 'input', seq: 1, input: { ...idle(), x: 1 } });
       await Promise.resolve();
       assert.equal(inbox[0][0].type, 'input');
-      h.send({ v: 4, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
+      h.send({ v: 5, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
       await Promise.resolve();
       assert.equal(inbox[1][0].type, 'state');
       endpoints.get('h').left({ peerId: 'g' });
@@ -794,13 +811,13 @@ export const cases = [
       assert.equal(decode('{'), null);
       assert.equal(decode('x'.repeat(35001)), null);
       assert.equal(
-        decode(JSON.stringify({ v: 4, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
+        decode(JSON.stringify({ v: 5, type: 'input', seq: 1, input: { ...idle(), x: 99 } })),
         null,
       );
       assert.equal(decode(JSON.stringify({ v: 99, type: 'lobby' })), null);
       assert.equal(decode(JSON.stringify({ v: 1, type: 'lobby' })), null);
       assert.equal(
-        decode(JSON.stringify({ v: 4, type: 'input', seq: 1, input: idle() })).type,
+        decode(JSON.stringify({ v: 5, type: 'input', seq: 1, input: idle() })).type,
         'input',
       );
     },
@@ -811,7 +828,7 @@ export const cases = [
       const w = createWorld(2, 'normal', 42);
       assert.ok(validWorld(w));
       assert.equal(
-        decode(JSON.stringify({ v: 4, type: 'state', world: w, paused: false })).type,
+        decode(JSON.stringify({ v: 5, type: 'state', world: w, paused: false })).type,
         'state',
       );
       assert.equal(decode(JSON.stringify({ v: 2, type: 'lobby' })), null);

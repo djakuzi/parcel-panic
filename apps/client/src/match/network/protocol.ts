@@ -1,15 +1,15 @@
-import { DIFFICULTIES, EVENTS, KINDS } from '@parcel-panic/game';
+import { ARENA_IDS, DIFFICULTIES, EVENTS, KINDS } from '@parcel-panic/game';
 import type { PhysicsBody } from '@parcel-panic/engine';
 import type { Input } from '@parcel-panic/game';
 import type { World } from '@parcel-panic/game';
-export const VERSION = 4;
+export const VERSION = 5;
 export type Message =
-  | { v: 4; type: 'hello'; role: 'host' | 'guest'; token: string }
-  | { v: 4; type: 'input'; seq: number; input: Input }
-  | { v: 4; type: 'state'; world: World; paused: boolean }
-  | { v: 4; type: 'lobby' }
-  | { v: 4; type: 'reject' }
-  | { v: 4; type: 'ping' | 'pong'; at: number };
+  | { v: 5; type: 'hello'; role: 'host' | 'guest'; token: string }
+  | { v: 5; type: 'input'; seq: number; input: Input }
+  | { v: 5; type: 'state'; world: World; paused: boolean }
+  | { v: 5; type: 'lobby' }
+  | { v: 5; type: 'reject' }
+  | { v: 5; type: 'ping' | 'pong'; at: number };
 const obj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const num = (n: unknown, min: number, max: number): n is number =>
@@ -31,6 +31,7 @@ export function validWorld(v: unknown): v is World {
     !obj(v) ||
     !int(v.tick, 0, 1e6) ||
     !int(v.seed, 0, 4294967295) ||
+    !ARENA_IDS.includes(v.arenaId as never) ||
     !DIFFICULTIES.includes(v.difficulty as never) ||
     !EVENTS.includes(v.event as never) ||
     !['running', 'won', 'lost'].includes(v.status as string)

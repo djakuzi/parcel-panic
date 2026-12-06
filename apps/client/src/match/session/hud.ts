@@ -1,4 +1,4 @@
-import { nextStation, isExpress, type World } from '@parcel-panic/game';
+import { getArena, nextStation, isExpress, type World } from '@parcel-panic/game';
 import type { SessionRole, HudSnapshot } from './types.js';
 
 export function projectHud(w: World, role: SessionRole, remotePaused: boolean): HudSnapshot {
@@ -16,6 +16,7 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
     .filter(isExpress)
     .sort((a, b) => a.deadline - a.age - (b.deadline - b.age))[0];
   return {
+    arena: getArena(w.arenaId).name,
     guide:
       w.difficulty === 'rookie' && w.delivered === 0
         ? !held
@@ -61,9 +62,9 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
             ? 'Хрупкий · упаковщик · ' + Math.round(held.damage * 100) + '% урон'
             : 'Упакован · E отпустить'
           : held.kind === 'magnet' && station
-            ? 'Магнит · сканер слева'
+            ? 'Магнит · сканер'
             : held.kind === 'volatile'
-              ? (station ? 'Охладитель справа · ' : 'На отправку · ') +
+              ? (station ? 'Охладитель · ' : 'На отправку · ') +
                 Math.round(held.heat * 10) +
                 '% нагрев'
               : held.kind === 'heavy'

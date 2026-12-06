@@ -1,11 +1,12 @@
 import { integrate, dist, wrapAngle } from '@parcel-panic/engine';
 import { mass, radius } from '../entities/parcel.js';
-import { GATE } from '../scenes/sector07.js';
+import { getArena } from '../scenes/arenas.js';
 import { switchOccupied } from './equipment.js';
 import { notice } from '../world/helpers.js';
 import type { World } from '../world/types.js';
 
 export function updateParcels(w: World, dt: number) {
+  const { gate: GATE, flowZones } = getArena(w.arenaId);
   for (const c of w.parcels) {
     c.age += dt;
     for (const p of w.players) if (p.held === c.id && dist(p, c) > 4) p.held = -1;
@@ -32,6 +33,13 @@ export function updateParcels(w: World, dt: number) {
     } else if (c.z > 5.0 && c.z < 6.8) {
       c.vz -= 3.2 * dt;
     }
+    if (!holders.length)
+      for (const zone of flowZones) {
+        if (Math.abs(c.x - zone.x) < zone.halfX && Math.abs(c.z - zone.z) < zone.halfZ) {
+          c.vx += zone.ax * dt;
+          c.vz += zone.az * dt;
+        }
+      }
     if (c.kind === 'volatile') c.heat = Math.max(0, c.heat + dt * (holders.length ? 1.25 : -0.25));
     if (w.event === 'wind') {
       c.vx += (dt * 2.7) / mass(c);

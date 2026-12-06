@@ -1,10 +1,11 @@
 import { dist } from '@parcel-panic/engine';
-import { STATIONS, PACKER, POWER_PAD } from '../scenes/sector07.js';
+import { getArena } from '../scenes/arenas.js';
 import { notice } from '../world/helpers.js';
 import { nextStation } from './orders.js';
 import type { World } from '../world/types.js';
 
 export function updateProcessing(w: World, dt: number) {
+  const { stations: STATIONS, packer: PACKER, powerPad: POWER_PAD } = getArena(w.arenaId);
   for (const c of w.parcels) {
     const needed = nextStation(c);
     const station = needed === 'packer' ? PACKER : STATIONS.find((s) => s.kind === needed);

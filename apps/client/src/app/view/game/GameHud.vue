@@ -26,10 +26,10 @@ const ui = useSessionUiStore();
     </div>
     <div class="terminal-key">
       <span class="sol">■ A</span><span class="ion">■ B</span><span class="void">■ C</span>
-      <span>◆ Сканер слева</span><span>❄ Охладитель справа</span><span>▣ Упаковщик</span>
+      <span>◆ Сканер</span><span>❄ Охладитель</span><span>▣ Упаковщик</span>
     </div>
     <div class="order-board">
-      <b>ЦЕЛИ СМЕНЫ</b><span id="contracts">{{ ui.hud.contracts }}</span
+      <b id="arena-name">{{ ui.hud.arena }}</b><span id="contracts">{{ ui.hud.contracts }}</span
       ><span id="urgent-order">{{ ui.hud.urgent }}</span>
     </div>
     <div id="notice" class="notice" :key="ui.hud.notice">{{ ui.hud.notice }}</div>

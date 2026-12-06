@@ -1,4 +1,5 @@
 import { MATCH_DURATION, QUOTAS, type Difficulty } from '../config/game.js';
+import { getArena, type ArenaId } from '../scenes/arenas.js';
 import { spawnParcel } from '../systems/spawn.js';
 import type { World } from './types.js';
 
@@ -6,15 +7,17 @@ export function createWorld(
   count: 1 | 2,
   difficulty: Difficulty = 'normal',
   seed = Date.now() >>> 0,
+  arenaId: ArenaId = 'sector07',
 ): World {
+  const arena = getArena(arenaId);
   const w: World = {
+    arenaId,
     tick: 0,
     gateTime: 0,
     seed: seed >>> 0,
     difficulty,
     players: Array.from({ length: count }, (_, i) => ({
-      x: i ? 1.8 : -1.8,
-      z: 2,
+      ...arena.starts[i ? 1 : 0],
       vx: 0,
       vz: 0,
       held: -1,
@@ -42,7 +45,7 @@ export function createWorld(
     combo: 0,
     comboTime: 0,
     status: 'running',
-    notice: 'Sunny Warehouse! Сканируйте, охлаждайте, доставляйте!',
+    notice: arena.name + '! Сканируйте, охлаждайте, доставляйте!',
     noticeTime: 4,
   };
   for (let i = 0; i < 4; i++)

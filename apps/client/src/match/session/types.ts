@@ -25,8 +25,9 @@ export type MatchResult = {
   integrity: number;
 };
 
-import type { Difficulty } from '@parcel-panic/game';
+import type { ArenaId, Difficulty } from '@parcel-panic/game';
 export interface HudSnapshot {
+  arena: string;
   guide: string;
   urgent: string;
   contracts: string;
@@ -50,6 +51,7 @@ export interface MatchUi {
   view: View;
   role: SessionRole;
   difficulty: Difficulty;
+  arenaId: ArenaId;
   connected: boolean;
   roomCode: string;
   roomInfo: string;

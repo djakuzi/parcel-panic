@@ -26,6 +26,14 @@ test('solo, pause, settings persistence', async ({ page }) => {
   await expect(page.locator('#quality')).toHaveValue('1');
   await expect(page.locator('#sound')).not.toBeChecked();
 });
+test('solo can select a different arena', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solo').click();
+  await page.locator('#arena-select').selectOption('factory');
+  await page.locator('#start').click();
+  await expect(page.locator('#arena-name')).toHaveText('Conveyor Factory');
+});
+
 test('invalid room code', async ({ page }) => {
   await page.goto('/');
   await page.locator('#multi').click();
@@ -47,7 +55,9 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     const code = await host.locator('.code').textContent();
     await guest.goto(`${baseURL}/#room=${code}`);
     await expect(host.locator('#launch')).toBeEnabled({ timeout: 75000 });
+    await host.locator('#arena-select').selectOption('reactor');
     await host.locator('#launch').click();
+    await expect(guest.locator('#arena-name')).toHaveText('Reactor Complex', { timeout: 15000 });
     await expect(guest.locator('#quota')).toHaveText('0/13', { timeout: 15000 });
     await expect(guest.locator('#contracts')).toContainText('Командные 0/2');
     await expect(host.locator('#contracts')).toHaveText(

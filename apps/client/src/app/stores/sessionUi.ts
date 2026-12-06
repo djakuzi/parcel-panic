@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, shallowRef } from 'vue';
-import type { Difficulty } from '../../match/index.js';
+import type { ArenaId, Difficulty } from '../../match/index.js';
 import type { HudSnapshot } from '../../match/index.js';
 import type { MatchResult, SessionRole, View } from '../../match/index.js';
 
@@ -8,6 +8,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
   const view = ref<View>('home');
   const role = ref<SessionRole>('solo');
   const difficulty = ref<Difficulty>('normal');
+  const arenaId = ref<ArenaId>('sector07');
   const connected = ref(false);
   const roomCode = ref('');
   const roomInfo = ref('');
@@ -15,6 +16,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
   const linkStatus = ref('● OFFLINE');
   const hudVisible = ref(false);
   const hud = shallowRef<HudSnapshot>({
+    arena: '',
     guide: '',
     urgent: '',
     contracts: '',
@@ -39,6 +41,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
     view,
     role,
     difficulty,
+    arenaId,
     connected,
     roomCode,
     roomInfo,

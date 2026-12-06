@@ -1,13 +1,8 @@
 import {
-  STATIONS,
-  PACKER,
-  POWER_PAD,
+  getArena,
   nextStation,
   isExpress,
   TERMINALS,
-  GATE,
-  BARRIERS,
-  SWITCH,
   type Parcel,
   type Player,
   type World,
@@ -22,8 +17,6 @@ const rgb = (h: string): Color => [
 const C = {
   cream: rgb('#fff1d7'),
   sand: rgb('#e4cd9e'),
-  floor: rgb('#f5e6c6'),
-  seam: rgb('#d9c69f'),
   navy: rgb('#304b62'),
   steel: rgb('#7794a7'),
   shadow: rgb('#c2b18f'),
@@ -255,6 +248,7 @@ class SceneBuilder {
     }
   }
   private equipment(w: World | null, t: number) {
+    const { barriers: BARRIERS, gate: GATE, switchPad: SWITCH } = getArena(w?.arenaId);
     const open = w ? w.gateTime > 0 : Math.sin(t) > -0.3;
     for (const b of BARRIERS) {
       this.box(b.x, 0.25, b.z, b.halfX * 2, 0.5, b.halfZ * 2, C.steel);
@@ -266,11 +260,11 @@ class SceneBuilder {
     if (!open) {
       this.box(GATE.x, 0.48, GATE.z, GATE.halfX * 2, 0.96, GATE.halfZ * 2, C.orange);
       for (let x = -1.2; x <= 1.2; x += 0.4)
-        this.box(x, 0.5, GATE.z + 0.28, 0.09, 0.85, 0.035, C.navy);
+        this.box(GATE.x + x, 0.5, GATE.z + 0.28, 0.09, 0.85, 0.035, C.navy);
     }
     for (const x of [-GATE.halfX, GATE.halfX]) {
-      this.box(x, 0.8, GATE.z, 0.2, 1.6, 0.44, C.navy);
-      this.box(x, 1.66, GATE.z, 0.3, 0.18, 0.4, open ? C.green : C.red);
+      this.box(GATE.x + x, 0.8, GATE.z, 0.2, 1.6, 0.44, C.navy);
+      this.box(GATE.x + x, 1.66, GATE.z, 0.3, 0.18, 0.4, open ? C.green : C.red);
     }
     const pressed = w?.players.some(
       (p) => Math.hypot(p.x - SWITCH.x, p.z - SWITCH.z) <= SWITCH.radius,
@@ -292,15 +286,27 @@ class SceneBuilder {
   }
 
   build(w: World | null, t: number, playerIndex: number): RenderScene {
+    const arena = getArena(w?.arenaId);
+    const { stations: STATIONS, packer: PACKER, powerPad: POWER_PAD, terminals: TERMINALS } = arena;
     this.box(0, -0.53, 0, 23.1, 0.9, 16.1, C.navy, 0.18);
     this.box(0, -0.25, 0, 23.2, 0.13, 16.2, C.teal, 0.04);
     this.box(0, -0.13, 0, 22.8, 0.25, 15.8, C.sand);
-    this.box(0, -0.045, 0, 22, 0.09, 15, C.floor);
-    for (let x = -10; x <= 10; x += 2) this.box(x, 0.005, 0, 0.025, 0.015, 15, C.seam);
-    for (let z = -7; z <= 7; z += 2) this.box(0, 0.006, z, 22, 0.016, 0.025, C.seam);
+    this.box(0, -0.045, 0, 22, 0.09, 15, rgb(arena.floor));
+    for (let x = -10; x <= 10; x += 2) this.box(x, 0.005, 0, 0.025, 0.015, 15, rgb(arena.seam));
+    for (let z = -7; z <= 7; z += 2) this.box(0, 0.006, z, 22, 0.016, 0.025, rgb(arena.seam));
     for (let x = -9; x < 10; x += 2)
       for (let z = -6; z < 7; z += 2)
         if ((x + z) % 4 !== 0) this.box(x, 0.009, z, 0.09, 0.012, 0.09, C.steel);
+    for (const zone of arena.flowZones) {
+      const color = zone.kind === 'belt' ? C.teal : C.violet;
+      this.box(zone.x, 0.018, zone.z, zone.halfX * 2, 0.03, zone.halfZ * 2, color);
+      for (let i = -2; i <= 2; i++) {
+        const shift = ((t * 0.7) % 1) - 0.5;
+        const x = zone.x + (zone.ax ? (i + shift) * zone.halfX * 0.35 : 0);
+        const z = zone.z + (zone.az ? (i + shift * Math.sign(zone.az)) * zone.halfZ * 0.35 : 0);
+        this.box(x, 0.042, z, zone.ax ? 0.14 : 1.3, 0.035, zone.ax ? 1.3 : 0.14, C.white);
+      }
+    }
     this.groundCount = this.boxes.length;
     for (const x of [-11.1, 11.1]) {
       this.box(x, 0.12, 0, 0.22, 0.24, 15.5, C.steel);
