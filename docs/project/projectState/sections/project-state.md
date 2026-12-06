@@ -81,3 +81,6 @@ Performance 3.0: предыдущий client verify 47648845165 показал 1
 
 
 Performance 4.0: CI 47649628621 Engine/Game/AI/documentation passed, Client blocked by formatting of two calls in performance.spec.ts. Applied exact diff. Added asynchronous optional GPU timer, indexed guest interpolation, flow counters, 7200-frame synthetic packing stress and short repeated-arena browser heap test. Actual new measurements, complete CI and deploy require confirmation. Physical-device soak, measured GPU on hardware, manual balance and reconnect remain open.
+
+
+Gameplay 7.0: CI Performance 4.0 47650486639 подтвердил Engine/Game/AI/Documentation; Client остановился на форматировании одной строки soak.spec.ts, точный diff исправлен. Добавлены фиксированные специализации Duo, усиленный инженерский Q, передача энергии, ускорение станций, профильные срочные грузы трёх арен, HUD/лобби и регрессии. Solo, v5, квоты и tick order сохранены. Новый CI, физический плейтест и числовой баланс не подтверждены.

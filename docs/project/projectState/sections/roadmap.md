@@ -22,3 +22,6 @@ Performance 3.0: bounded local mesh templates, adaptive framebuffer (отклю�
 
 
 Performance 4.0: optional GPU timing, guest snapshot index, v5 flow metrics, synthetic stress and short browser heap test. Next gate: complete green CI, review actual measurements, physical-device playtest/soak, network jitter/reconnect, and compare WebGL/Canvas2D visuals. Avoid additional renderer changes until measurements identify a reproducible bottleneck.
+
+
+Gameplay 7.0: асимметричные роли и профильные срочные контракты. Далее зелёный CI, playtest трёх арен на Solo/Duo, баланс коэффициентов, затем отдельные производственные цепочки и командные задачи по результатам игры. Не расширять v5 без отдельного решения.

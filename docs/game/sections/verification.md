@@ -1,3 +1,6 @@
 # Проверки Game
 
 Из корня после npm ci: npm run verify:game. TypeScript без DOM, ESLint, форматирование и Node test полного seeded headless-прогона. Исходные регрессионные cases и live P2P остаются обязательными для клиентского потребителя.
+
+
+Gameplay 7.0: operators.test.mjs checks solo and duo speed rules, heavy cooperation, energy transfer edge, cooling range, closed-gate occlusion, powered station assist and arena-specific seeded express cargo. Tests are controlled fixtures, not proof of successful real shifts.
