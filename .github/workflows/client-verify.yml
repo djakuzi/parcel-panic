@@ -36,7 +36,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run doctor
       - run: npm run verify:docs-versions
-      - run: npm run format:check
+      - name: Run npm run format:check
+        run: |
+          if ! npm run format:check; then
+            (npx prettier --list-different src index.html tests e2e scripts *.json *.ts || true) |
+              while IFS= read -r file; do
+                npx prettier "$file" | diff -u "$file" - || true
+              done
+            exit 1
+          fi
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
