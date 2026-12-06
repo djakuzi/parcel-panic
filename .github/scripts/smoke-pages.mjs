@@ -69,8 +69,10 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 const game = origin + prefix;
 let browser;
 const failures = [];
+let scenarios = 0;
 
 async function scenario(name, action, standalone = false) {
+  scenarios++;
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     colorScheme: 'dark',
@@ -117,7 +119,7 @@ try {
     await page.locator('#start').click();
     await expect(page.locator('#quota')).toHaveText('0/6');
     await expect(page.locator('.terminal-key')).toContainText('Сканер');
-    await expect(page.locator('#held')).toContainText('E: захват');
+    await expect(page.locator('#held')).toContainText(/Подойдите к грузу|E: взять доступный груз/);
     await expect(page.locator('#gate-status')).toContainText('Ворота закрыты');
     await expect(page.locator('#contracts')).toContainText('Сложные 0/2');
     const initial = await page.locator('#time').textContent();
@@ -130,6 +132,44 @@ try {
     await page.locator('#resume').click();
     await expect(page.locator('#time')).not.toHaveText(paused, { timeout: 5000 });
     await expect(page.locator('#arena')).toBeVisible();
+  });
+  await scenario('game-career-and-arenas', async page => {
+    await page.goto(game);
+    await page.locator('#profile').click();
+    await expect(page.locator('#profile-level')).toHaveText('Уровень 1');
+    await page.locator('#back').click();
+    await page.locator('#solo').click();
+    await expect(page.locator('.arena-card.factory')).toBeDisabled();
+    await expect(page.locator('.arena-card.reactor')).toBeDisabled();
+    await page.evaluate(() => {
+      localStorage.setItem('pp-profile-v1', JSON.stringify({ version: 1, xp: 200 }));
+    });
+    await page.reload();
+    await page.locator('#profile').click();
+    await expect(page.locator('#profile-level')).toHaveText('Уровень 3');
+    await page.screenshot({ path: join(report, 'career-profile.png') });
+    await page.locator('#back').click();
+    for (const [id, name] of [
+      ['sector07', 'Sunny Warehouse'],
+      ['factory', 'Conveyor Factory'],
+      ['reactor', 'Reactor Complex'],
+    ]) {
+      await page.locator('#solo').click();
+      const card = page.locator('.arena-card.' + id);
+      await expect(card).toBeEnabled();
+      await card.click();
+      await expect(card).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#arena-select')).toHaveValue(id);
+      await page.locator('#difficulty').selectOption('rookie');
+      await page.locator('#start').click();
+      await expect(page.locator('#arena-name')).toHaveText(name);
+      await expect(page.locator('#quota')).toHaveText('0/6');
+      await expect(page.locator('#arena')).toHaveAttribute('data-renderer', /^(webgl|canvas2d)$/);
+      await page.screenshot({ path: join(report, 'game-' + id + '.png') });
+      await page.keyboard.press('Escape');
+      await page.locator('#exit').click();
+      await expect(page.locator('#solo')).toBeVisible();
+    }
   });
   await scenario('documentation-navigation-mermaid', async page => {
     await page.goto(game + 'docs/');
@@ -152,18 +192,18 @@ try {
     await page.goto(game + 'docs/');
     const input = page.locator('input.navbar__search-input');
     await expect(input).toBeVisible();
-    await input.fill('P2P protocol v4');
+    await input.fill('P2P protocol v5');
     // The pinned search plugin renders separate hitTitle and hitPath spans.
     // Match the actual document title, not arbitrary matching excerpts or result order.
     const suggestion = page.locator('[class*="suggestion"] [class*="hitTitle"]').filter({
-      hasText: /^P2P protocol v4$/,
+      hasText: /^P2P protocol v5$/,
     });
     await expect(suggestion).toHaveCount(1, { timeout: 25000 });
     await expect(suggestion).toBeVisible({ timeout: 25000 });
     await page.screenshot({ path: join(report, 'documentation-search-results.png') });
     await suggestion.click();
     await expect(page).toHaveURL(/\/parcel-panic\/docs\/client\/architecture\/sections\/networking\/(?:#.*)?$/);
-    await expect(page.locator('main h1')).toHaveText('P2P protocol v4');
+    await expect(page.locator('main h1')).toHaveText('P2P protocol v5');
   });
   await scenario('standalone-file-offline', async page => {
     await page.goto(pathToFileURL(join(root, 'standalone.html')).href);
@@ -204,7 +244,7 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'horizontal overflow on ' + route);
     }
   });
-  console.log('Pages browser smoke: ' + (6 - failures.length) + '/6 scenarios passed.');
+  console.log('Pages browser smoke: ' + (scenarios - failures.length) + '/' + scenarios + ' scenarios passed.');
   if (failures.length) throw new AggregateError(failures, 'Production browser smoke failed');
 } finally {
   await browser?.close();
