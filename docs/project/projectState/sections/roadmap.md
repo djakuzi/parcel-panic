@@ -25,3 +25,6 @@ Performance 4.0: optional GPU timing, guest snapshot index, v5 flow metrics, syn
 
 
 Gameplay 7.0: асимметричные роли и профильные срочные контракты. Далее зелёный CI, playtest трёх арен на Solo/Duo, баланс коэффициентов, затем отдельные производственные цепочки и командные задачи по результатам игры. Не расширять v5 без отдельного решения.
+
+
+Gameplay 8.0: deterministic production chains with dynamic order focus and timed team bonus, no new wire fields. Next: actual CI results, playtest and balance, visual verification of route HUD, then interactive handoff stations/crew role selection only with explicit design and compatibility decision. Physical GPU and memory soak remain open.

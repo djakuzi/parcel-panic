@@ -82,6 +82,40 @@ const shift = {
 
 export const cases = [
   [
+    'priority chain HUD and scene follow the current stage without mutating snapshots',
+    () => {
+      const w = createWorld(2, 'normal', 42, 'reactor');
+      w.parcels = [];
+      w.nextId = 7;
+      spawnParcel(w);
+      const c = w.parcels[0];
+      w.players[0].held = c.id;
+      const before = structuredClone(w);
+      const hud = projectHud(w, 'host', false);
+      assert.match(hud.chain, /#7 · 0\/3 · Сканер → Охладитель → Упаковщик/);
+      assert.equal(hud.held, 'Приоритет · Сканер');
+      const scene = buildScene(w, 0);
+      assert.deepEqual(w, before);
+      const fx = new MatchFeedback();
+      assert.deepEqual(fx.update(w, 0), []);
+      w.tick++;
+      c.work = 1 / 3;
+      assert.equal(projectHud(w, 'host', false).held, 'Приоритет · Охладитель');
+      assert.match(projectHud(w, 'guest', false).chain, /1\/3 · Охладитель/);
+      assert.deepEqual(fx.update(w, 0), ['processed']);
+      assert.notDeepEqual(buildScene(w, 0).boxes, scene.boxes);
+      w.tick++;
+      c.work = 2 / 3;
+      assert.equal(projectHud(w, 'host', false).held, 'Приоритет · Упаковщик');
+      assert.deepEqual(fx.update(w, 0), ['processed']);
+      w.tick++;
+      c.work = 1;
+      assert.match(projectHud(w, 'guest', false).chain, /3\/3/);
+      assert.deepEqual(fx.update(w, 0), ['processed']);
+      assert.equal(projectHud(make(), 'solo', false).chain, '');
+    },
+  ],
+  [
     'snapshot interpolation retains authoritative data and skips settled snapshots',
     () => {
       const a = createWorld(2, 'normal', 42);

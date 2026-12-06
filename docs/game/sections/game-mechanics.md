@@ -39,3 +39,6 @@ Game Polish 2: публичная findGrabTarget используется в app
 
 
 Gameplay 7.0: operatorRole, operatorSpeed, engineerPowered, canRechargePartner и priorityKind — правила Game. Роль выводится из count/index, без сетевых полей. Engineer Q передаёт энергию до обычного импульса (без дополнительного расхода, только при пустом захвате и энергии партнёра <=70); инженерский радиус 4, охлаждение 8. Power pad + близость логиста ускоряет обработку, использует существующий assist bit 16. Существующее ускорение реактора любым напарником сохранено. Priority cargo использует существующий deadline и счётчики; отдельного persistent contract state нет. Solo параметры не меняются. Ручная проверка баланса необходима.
+
+
+Gameplay 8.0: productionRoute(c,w), completedStages(c,w), nextStation(c,w), isPriorityOrder(c,w), focusPriority(w,index) — общий источник маршрута для Game и Match. Без контекста World nextStation возвращает legacy route. Priority требует Duo, ID >=7, ID%4=3, deadline>0 и профильный kind, а не isExpress, поэтому просрочка не меняет последовательность. Spawn задаёт work=0. Processing зажимает границу (index+1)/count и применяет dt/count/duration. Delivery проверяет work>=1 и даёт дополнительный бонус 120 только при isExpress && priority && assists!=0. Assist bits, World и Input остаются прежними.

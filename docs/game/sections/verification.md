@@ -4,3 +4,6 @@
 
 
 Gameplay 7.0: operators.test.mjs checks solo and duo speed rules, heavy cooperation, energy transfer edge, cooling range, closed-gate occlusion, powered station assist and arena-specific seeded express cargo. Tests are controlled fixtures, not proof of successful real shifts.
+
+
+Gameplay 8.0: production-chains.test.mjs проверяет порядок станций на каждой арене, преждевременную доставку, неверные станции, точные границы этапов, одноразовый timed teamwork bonus, просрочку, legacy Solo и динамический выбор фокуса. Client cases проверяют HUD, смену подсказки и сцену, отсутствие мутации World и звук на границах. Это fixtures, не ручное прохождение смен.

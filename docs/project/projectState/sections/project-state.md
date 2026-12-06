@@ -84,3 +84,6 @@ Performance 4.0: CI 47649628621 Engine/Game/AI/documentation passed, Client bloc
 
 
 Gameplay 7.0: CI Performance 4.0 47650486639 подтвердил Engine/Game/AI/Documentation; Client остановился на форматировании одной строки soak.spec.ts, точный diff исправлен. Добавлены фиксированные специализации Duo, усиленный инженерский Q, передача энергии, ускорение станций, профильные срочные грузы трёх арен, HUD/лобби и регрессии. Solo, v5, квоты и tick order сохранены. Новый CI, физический плейтест и числовой баланс не подтверждены.
+
+
+Gameplay 8.0: Gameplay 7.0 Client/Live P2P passed на dbc1441 (CI 47651045532), 53 unit, 12 E2E, live P2P отдельно; Game 17/17 на f7bd733 (CI 47651153474), Engine passed. Fixed WebGL 1280x720 Performance 4.0+Gameplay 7.0: 20.1–22.1 FPS, CPU draw p95 1.9–4.2 ms, GPU timer unsupported (null), static upload 0. Browser soak post-GC heap baseline 2259056, after sector07 4863764, factory 5768864, reactor 5853220 bytes; shape cache 96/128/128, buffer 735968. Growth is observed; no leak conclusion from three short sessions. Gameplay 8.0 extends priority routes, HUD and timed team bonus. New CI/deploy and manual playtest remain unconfirmed.
