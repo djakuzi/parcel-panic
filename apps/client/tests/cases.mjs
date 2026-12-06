@@ -30,6 +30,13 @@ import {
 } from '../dist/src/apps/client/src/match/authority/authoritative.js';
 import { ARENA_IDS, getArena } from '../dist/src/game/src/scenes/arenas.js';
 import { movingPlatform, stationFault } from '../dist/src/game/src/scenes/dynamics.js';
+import {
+  achievements,
+  canSelectArena,
+  levelOf,
+  normalizeProfile,
+  recordShift,
+} from '../dist/src/apps/client/src/app/domain/progression/profile.js';
 const make = () => createWorld(1, 'rookie', 42);
 const idle = () => ({ ...EMPTY_INPUT });
 const parcel = (kind, target = 0) => ({
@@ -50,7 +57,102 @@ const parcel = (kind, target = 0) => ({
   carrier: -1,
   assists: 0,
 });
+const shift = {
+  arenaId: 'sector07',
+  difficulty: 'rookie',
+  mode: 'solo',
+  won: true,
+  stars: 1,
+  delivered: 6,
+  quota: 6,
+  score: 800,
+  integrity: 100,
+  expressDelivered: 0,
+  teamDelivered: 0,
+  complexDelivered: 0,
+};
+
 export const cases = [
+  [
+    'progression rewards first win and unlocks both arenas at fixed thresholds',
+    () => {
+      const initial = normalizeProfile(null);
+      assert.equal(levelOf(initial.xp), 1);
+      assert.ok(canSelectArena(initial, 'sector07'));
+      assert.equal(canSelectArena(initial, 'factory'), false);
+      const first = recordShift(initial, shift);
+      assert.equal(initial.xp, 0);
+      assert.equal(first.reward.xp, 100);
+      assert.equal(first.reward.level, 2);
+      assert.deepEqual(first.reward.unlocked, ['factory']);
+      assert.deepEqual(first.reward.achievements, ['Первая победа']);
+      assert.equal(first.profile.records.sector07.stars, 1);
+      const second = recordShift(first.profile, {
+        ...shift,
+        arenaId: 'factory',
+        mode: 'duo',
+        stars: 3,
+        teamDelivered: 2,
+      });
+      assert.equal(second.reward.xp, 140);
+      assert.equal(second.reward.level, 3);
+      assert.deepEqual(second.reward.unlocked, ['reactor']);
+      assert.deepEqual(second.reward.achievements, ['Идеальная смена']);
+      assert.equal(second.profile.solo, 1);
+      assert.equal(second.profile.duo, 1);
+      assert.equal(second.profile.team, 2);
+      assert.deepEqual(normalizeProfile(JSON.parse(JSON.stringify(second.profile))), second.profile);
+      const third = recordShift(second.profile, { ...shift, arenaId: 'reactor' });
+      assert.ok(achievements(third.profile).find((a) => a.name === 'Все сектора').earned);
+    },
+  ],
+  [
+    'progression keeps records and does not award idle losses or repeat achievements',
+    () => {
+      const first = recordShift(normalizeProfile(null), { ...shift, stars: 3 });
+      const second = recordShift(first.profile, {
+        ...shift,
+        won: false,
+        stars: 0,
+        delivered: 0,
+        score: 0,
+      });
+      assert.equal(second.reward.xp, 0);
+      assert.equal(second.reward.newRecord, false);
+      assert.deepEqual(second.reward.achievements, []);
+      assert.equal(second.profile.records.sector07.stars, 3);
+      assert.equal(second.profile.records.sector07.score, 800);
+      assert.equal(second.profile.wins, 1);
+      assert.equal(second.profile.shifts, 2);
+      const loss = recordShift(second.profile, {
+        ...shift,
+        won: false,
+        stars: 0,
+        delivered: 2,
+      });
+      assert.equal(loss.reward.xp, 10);
+    },
+  ],
+  [
+    'progression normalizes malformed and unknown-version saves',
+    () => {
+      const profile = normalizeProfile({
+        version: 1,
+        xp: Infinity,
+        shifts: 1,
+        solo: 12,
+        duo: -4,
+        wins: 9,
+        records: { factory: { score: 'bad', stars: 99, shifts: 2, wins: 8 } },
+      });
+      assert.equal(profile.xp, 0);
+      assert.equal(profile.solo, 1);
+      assert.equal(profile.duo, 0);
+      assert.equal(profile.wins, 1);
+      assert.deepEqual(profile.records.factory, { score: 0, stars: 3, shifts: 2, wins: 2 });
+      assert.deepEqual(normalizeProfile({ version: 99, xp: 1000 }), normalizeProfile(null));
+    },
+  ],
   [
     'platform and station faults are reconstructed from authoritative snapshots',
     () => {

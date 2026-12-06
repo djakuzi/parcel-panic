@@ -135,7 +135,9 @@ export function recordShift(profile: Profile, result: MatchResult): {
     reward: {
       xp: normalized.xp - before.xp,
       level: levelOf(normalized.xp),
-      unlocked: ARENAS.filter((id) => !canSelectArena(before, id) && canSelectArena(normalized, id)),
+      unlocked: ARENAS.filter(
+        (id) => !canSelectArena(before, id) && canSelectArena(normalized, id),
+      ),
       achievements: achievements(normalized)
         .filter((a) => a.earned && !previous.has(a.name))
         .map((a) => a.name),

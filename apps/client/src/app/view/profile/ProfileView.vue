@@ -25,7 +25,8 @@ const actions = useSessionActions();
       <div><small>Смены</small><b>{{ preferences.profile.shifts }}</b></div>
       <div><small>Победы</small><b>{{ preferences.profile.wins }}</b></div>
       <div>
-        <small>Solo / Duo</small><b>{{ preferences.profile.solo }} / {{ preferences.profile.duo }}</b>
+        <small>Solo / Duo</small>
+        <b>{{ preferences.profile.solo }} / {{ preferences.profile.duo }}</b>
       </div>
       <div><small>Грузы</small><b>{{ preferences.profile.delivered }}</b></div>
     </div>

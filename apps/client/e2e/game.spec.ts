@@ -30,12 +30,38 @@ test('solo can select a different arena', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem('pp-profile-v1', JSON.stringify({ version: 1, xp: 100 }));
+  });
+  await page.reload();
   await page.locator('#solo').click();
   await page.locator('#arena-select').selectOption('factory');
   await page.locator('#start').click();
   await expect(page.locator('#arena-name')).toHaveText('Conveyor Factory');
   await expect(page.locator('#arena')).toHaveAttribute('data-renderer', /^(webgl|canvas2d)$/);
   expect(errors).toEqual([]);
+});
+
+test('local profile, locked arenas and legacy record survive reload', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#profile').click();
+  await expect(page.locator('#profile-level')).toHaveText('Уровень 1');
+  await page.locator('#back').click();
+  await page.locator('#solo').click();
+  await expect(page.locator('#arena-select option[value="factory"]')).toBeDisabled();
+  await expect(page.locator('#arena-select option[value="reactor"]')).toBeDisabled();
+  await page.evaluate(() => {
+    localStorage.setItem('pp-best', '1234');
+    localStorage.setItem('pp-profile-v1', JSON.stringify({ version: 1, xp: 200 }));
+  });
+  await page.reload();
+  await expect(page.locator('#screen')).toContainText('1234');
+  await page.locator('#profile').click();
+  await expect(page.locator('#profile-level')).toHaveText('Уровень 3');
+  await page.locator('#back').click();
+  await page.locator('#solo').click();
+  await expect(page.locator('#arena-select option[value="factory"]')).toBeEnabled();
+  await expect(page.locator('#arena-select option[value="reactor"]')).toBeEnabled();
 });
 
 test('invalid room code', async ({ page }) => {
@@ -54,6 +80,10 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     const host = await a.newPage(),
       guest = await b.newPage();
     await host.goto(baseURL!);
+    await host.evaluate(() => {
+      localStorage.setItem('pp-profile-v1', JSON.stringify({ version: 1, xp: 200 }));
+    });
+    await host.reload();
     await host.locator('#multi').click();
     await host.locator('#create').click();
     const code = await host.locator('.code').textContent();
