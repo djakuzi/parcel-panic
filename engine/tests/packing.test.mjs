@@ -64,12 +64,9 @@ test('orthographic rejection is conservative at screen edges and camera offsets'
             .map(project);
           const xs = points.map((p) => (p[0] * 0.08) / 1.77 + offsetX);
           const ys = points.map((p) => (p[1] + 0.7) * 0.08);
-          assert.ok(
-            xs.every((v) => v > 1) ||
-              xs.every((v) => v < -1) ||
-              ys.every((v) => v > 1) ||
-              ys.every((v) => v < -1),
-          );
+          const horizontal = xs.every((v) => v > 1) || xs.every((v) => v < -1);
+          const vertical = ys.every((v) => v > 1) || ys.every((v) => v < -1);
+          assert.ok(horizontal || vertical);
         }
       }
     }
@@ -82,26 +79,21 @@ test('shadow template retains triangle order, alpha and unlit normals', () => {
   appendShadow(stream, shadow);
   const reference = shadowMesh(shadow).flat();
   assert.equal(stream.vertices, reference.length);
-  const expected = new Float32Array(
-    reference.flatMap((v) => [...v.point, 0.18, 0.24, 0.3, v.alpha, 0, 0, 0]),
-  );
+  const values = reference.flatMap((v) => [...v.point, 0.18, 0.24, 0.3, v.alpha, 0, 0, 0]);
+  const expected = new Float32Array(values);
   const actual = stream.view();
   for (let i = 0; i < actual.length; i++) assert.ok(Math.abs(actual[i] - expected[i]) < 1e-6);
 });
 
 test('static hints preserve passes and reject invalid or overlapping ranges', () => {
-  const ranges = [
-    { start: 0, end: 10 },
-    { start: 15, end: 25 },
-  ];
+  const floor = { start: 0, end: 10 };
+  const objects = { start: 15, end: 25 };
+  const ranges = [floor, objects];
   assert.equal(validRanges(ranges, 12, 40), ranges);
-  for (const bad of [
-    [{ start: 0, end: 13 }],
-    [{ start: 0, end: 10 }, { start: 9, end: 11 }],
-    [{ start: -1, end: 10 }],
-    [{ start: 20, end: 41 }],
-    [{ start: 1.5, end: 10 }],
-  ]) {
-    assert.deepEqual(validRanges(bad, 12, 40), []);
-  }
+  const reject = (bad) => assert.deepEqual(validRanges(bad, 12, 40), []);
+  reject([{ start: 0, end: 13 }]);
+  reject([floor, { start: 9, end: 11 }]);
+  reject([{ start: -1, end: 10 }]);
+  reject([{ start: 20, end: 41 }]);
+  reject([{ start: 1.5, end: 10 }]);
 });

@@ -24,3 +24,10 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm run verify:engine
+      - name: Show formatting diff on failure
+        if: failure()
+        run: |
+          (npx prettier --list-different engine || true) |
+            while IFS= read -r file; do
+              npx prettier "$file" | diff -u "$file" - || true
+            done
