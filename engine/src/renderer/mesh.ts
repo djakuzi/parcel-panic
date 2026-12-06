@@ -2,6 +2,7 @@ import type { BoxCommand, Color, ShadowCommand } from './types.js';
 
 export type Vertex = [number, number, number];
 export type Face = { points: Vertex[]; color: Color };
+export type GeometryFace = { points: Vertex[]; normal: Vertex };
 const sub = (a: Vertex, b: Vertex): Vertex => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: Vertex, b: Vertex): Vertex => [
   a[1] * b[2] - a[2] * b[1],
@@ -11,9 +12,25 @@ const cross = (a: Vertex, b: Vertex): Vertex => [
 const dot = (a: Vertex, b: Vertex) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
+export const sunlight = (light: number): Vertex => [
+  -0.42 + Math.sin(light) * 0.06,
+  0.84,
+  -0.32,
+];
+
+export function shadeFace(normal: Vertex, color: Color, sun: Vertex, out: Color): Color {
+  const diffuse = Math.max(0, dot(normal, sun));
+  const sky = 0.59 + 0.22 * Math.max(0, normal[1]) + 0.08 * Math.max(0, -normal[1]);
+  const shade = sky + 0.4 * diffuse;
+  out[0] = clamp(color[0] * shade + diffuse * 0.025);
+  out[1] = clamp(color[1] * shade + diffuse * 0.018);
+  out[2] = clamp(color[2] * shade + 0.018);
+  return out;
+}
+
 /** A box or a chamfered solid. All normals point away from the center. */
-export function meshBox(command: BoxCommand, light = 0): Face[] {
-  const [x, y, z, width, height, depth, color, yaw = 0, bevel = 0] = command;
+export function meshGeometry(command: BoxCommand): GeometryFace[] {
+  const [x, y, z, width, height, depth, , yaw = 0, bevel = 0] = command;
   const X = width / 2,
     Y = height / 2,
     Z = depth / 2;
@@ -25,8 +42,7 @@ export function meshBox(command: BoxCommand, light = 0): Face[] {
     p[1] + y,
     p[0] * s + p[2] * c + z,
   ];
-  const faces: Face[] = [];
-  const sun: Vertex = [-0.42 + Math.sin(light) * 0.06, 0.84, -0.32];
+  const faces: GeometryFace[] = [];
   const face = (local: Vertex[]) => {
     const points = local.map(transform);
     let n = cross(sub(points[1], points[0]), sub(points[2], points[0]));
@@ -46,15 +62,7 @@ export function meshBox(command: BoxCommand, light = 0): Face[] {
       points.reverse();
       n = n.map((v) => -v) as Vertex;
     }
-    const diffuse = Math.max(0, dot(n, sun));
-    const sky = 0.59 + 0.22 * Math.max(0, n[1]) + 0.08 * Math.max(0, -n[1]);
-    const shade = sky + 0.4 * diffuse;
-    const lit: Color = [
-      clamp(color[0] * shade + diffuse * 0.025),
-      clamp(color[1] * shade + diffuse * 0.018),
-      clamp(color[2] * shade + 0.018),
-    ];
-    faces.push({ points, color: lit });
+    faces.push({ points, normal: n });
   };
   const ring = (a: number, b: number, h: number, cut: number): Vertex[] =>
     cut > 0
@@ -94,6 +102,15 @@ export function meshBox(command: BoxCommand, light = 0): Face[] {
     }
   }
   return faces;
+}
+
+/** Shaded mesh, shared with the reference and software rendering paths. */
+export function meshBox(command: BoxCommand, light = 0): Face[] {
+  const sun = sunlight(light);
+  return meshGeometry(command).map((face) => ({
+    points: face.points,
+    color: shadeFace(face.normal, command[6], sun, [0, 0, 0]),
+  }));
 }
 
 /** Soft elliptical shadow mesh, independent of game state and rendering backend. */

@@ -1,5 +1,13 @@
-import { meshBox, shadowMesh, type Face, type Vertex } from './mesh.js';
-import type { CameraCommand, Color, RenderScene, ShadowCommand } from './types.js';
+import { shadowMesh, shadeFace, sunlight, type Face, type Vertex } from './mesh.js';
+import { GeometryCache } from './geometryCache.js';
+import { VertexStream } from './vertexStream.js';
+import type {
+  CameraCommand,
+  Color,
+  RenderScene,
+  RendererMetrics,
+  ShadowCommand,
+} from './types.js';
 
 const cameraDefault: CameraCommand = { zoom: 1, offsetX: 0, offsetY: 0 };
 const depth = (v: Vertex) => 0.38 * v[0] + 0.64 * v[2] + 0.66 * v[1];
@@ -17,6 +25,23 @@ export class Renderer {
   private offset!: WebGLUniformLocation;
   private camera = { ...cameraDefault };
   private last = 0;
+  private geometry = new GeometryCache();
+  private stream = new VertexStream();
+  private gpuCapacity = 0;
+  private motion = matchMedia('(prefers-reduced-motion: reduce)');
+  private lastMetrics: RendererMetrics = {
+    cacheHits: 0,
+    cacheMisses: 0,
+    vertices: 0,
+    drawCalls: 0,
+    uploadBytes: 0,
+    bufferBytes: 0,
+  };
+
+  metrics(): RendererMetrics {
+    return { ...this.lastMetrics };
+  }
+
   constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
     if (!gl) {
@@ -71,9 +96,7 @@ export class Renderer {
     const now = performance.now(),
       dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 1;
     this.last = now;
-    const blend = matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 1
-      : 1 - Math.exp(-dt * 7);
+    const blend = this.motion.matches ? 1 : 1 - Math.exp(-dt * 7);
     for (const key of ['zoom', 'offsetX', 'offsetY'] as const)
       this.camera[key] += (target[key] - this.camera[key]) * blend;
   }
@@ -88,38 +111,66 @@ export class Renderer {
     }
     this.updateCamera(scene.camera ?? cameraDefault);
     const k = Math.min(0.082, W / H / 17.5) * this.camera.zoom;
-    const ground: Face[] = [],
-      objects: Face[] = [];
-    scene.boxes.forEach((box, i) =>
-      (i < scene.groundCount ? ground : objects).push(...meshBox(box, scene.light)),
-    );
+    const sun = sunlight(scene.light ?? 0);
     const shadows = scene.shadows ?? [];
+    this.geometry.begin();
     if (!gl) {
+      const ground: Face[] = [],
+        objects: Face[] = [];
+      scene.boxes.forEach((box, i) => {
+        const target = i < scene.groundCount ? ground : objects;
+        for (const face of this.geometry.get(box))
+          target.push({
+            points: face.points,
+            color: shadeFace(face.normal, box[6], sun, [0, 0, 0]),
+          });
+      });
       this.drawSoftware(W, H, k, ground, objects, shadows);
+      this.lastMetrics = {
+        cacheHits: this.geometry.hits,
+        cacheMisses: this.geometry.misses,
+        vertices: 0,
+        drawCalls: 0,
+        uploadBytes: 0,
+        bufferBytes: 0,
+      };
       return;
     }
-    const data: number[] = [];
-    const vertex = (p: Vertex, color: Color, alpha = 1) => data.push(...p, ...color, alpha);
-    const append = (faces: Face[]) => {
-      for (const f of faces)
-        for (let i = 1; i < f.points.length - 1; i++) {
-          vertex(f.points[0], f.color);
-          vertex(f.points[i], f.color);
-          vertex(f.points[i + 1], f.color);
+    const stream = this.stream;
+    stream.reset();
+    const lit: Color = [0, 0, 0];
+    const append = (from: number, to: number) => {
+      for (let j = from; j < to; j++) {
+        const box = scene.boxes[j];
+        for (const face of this.geometry.get(box)) {
+          shadeFace(face.normal, box[6], sun, lit);
+          for (let i = 1; i < face.points.length - 1; i++) {
+            stream.append(face.points[0], lit);
+            stream.append(face.points[i], lit);
+            stream.append(face.points[i + 1], lit);
+          }
         }
+      }
     };
-    append(ground);
-    const groundEnd = data.length / 7;
+    const groundCount = Math.min(scene.groundCount, scene.boxes.length);
+    append(0, groundCount);
+    const groundEnd = stream.vertices;
+    const shadowColor: Color = [0.18, 0.24, 0.3];
     for (const shadow of shadows)
       for (const triangle of shadowMesh(shadow))
-        for (const v of triangle) vertex(v.point, [0.18, 0.24, 0.3], v.alpha);
-    const shadowEnd = data.length / 7;
-    append(objects);
+        for (const v of triangle) stream.append(v.point, shadowColor, v.alpha);
+    const shadowEnd = stream.vertices;
+    append(groundCount, scene.boxes.length);
+    const data = stream.view();
     gl.viewport(0, 0, W, H);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.program);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+    if (this.gpuCapacity !== stream.capacityBytes) {
+      this.gpuCapacity = stream.capacityBytes;
+      gl.bufferData(gl.ARRAY_BUFFER, this.gpuCapacity, gl.DYNAMIC_DRAW);
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
     gl.enableVertexAttribArray(this.pos);
     gl.vertexAttribPointer(this.pos, 3, gl.FLOAT, false, 28, 0);
     gl.enableVertexAttribArray(this.col);
@@ -134,7 +185,15 @@ export class Renderer {
     gl.drawArrays(gl.TRIANGLES, groundEnd, shadowEnd - groundEnd);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
-    gl.drawArrays(gl.TRIANGLES, shadowEnd, data.length / 7 - shadowEnd);
+    gl.drawArrays(gl.TRIANGLES, shadowEnd, stream.vertices - shadowEnd);
+    this.lastMetrics = {
+      cacheHits: this.geometry.hits,
+      cacheMisses: this.geometry.misses,
+      vertices: stream.vertices,
+      drawCalls: 3,
+      uploadBytes: data.byteLength,
+      bufferBytes: this.gpuCapacity,
+    };
   }
   private drawSoftware(
     W: number,
@@ -194,6 +253,9 @@ export class Renderer {
   dispose() {
     this.gl?.deleteBuffer(this.buffer);
     this.gl?.deleteProgram(this.program);
+    this.geometry.clear();
+    this.stream.clear();
+    this.gpuCapacity = 0;
     delete this.canvas.dataset.renderer;
   }
 }

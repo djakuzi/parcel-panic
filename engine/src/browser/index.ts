@@ -6,4 +6,5 @@ export type {
   RenderScene,
   ShadowCommand,
   CameraCommand,
+  RendererMetrics,
 } from '../renderer/types.js';

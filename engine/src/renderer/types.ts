@@ -25,3 +25,12 @@ export type RenderScene = {
   camera?: CameraCommand;
   light?: number;
 };
+
+export type RendererMetrics = {
+  cacheHits: number;
+  cacheMisses: number;
+  vertices: number;
+  drawCalls: number;
+  uploadBytes: number;
+  bufferBytes: number;
+};
