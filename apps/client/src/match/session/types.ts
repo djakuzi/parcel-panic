@@ -28,6 +28,7 @@ export type MatchResult = {
 import type { ArenaId, Difficulty } from '@parcel-panic/game';
 export interface HudSnapshot {
   arena: string;
+  fault: string;
   guide: string;
   urgent: string;
   contracts: string;

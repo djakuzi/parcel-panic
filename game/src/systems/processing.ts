@@ -1,22 +1,26 @@
 import { dist } from '@parcel-panic/engine';
 import { getArena } from '../scenes/arenas.js';
+import { stationFault } from '../scenes/dynamics.js';
 import { notice } from '../world/helpers.js';
 import { nextStation } from './orders.js';
 import type { World } from '../world/types.js';
 
 export function updateProcessing(w: World, dt: number) {
   const { stations: STATIONS, packer: PACKER, powerPad: POWER_PAD } = getArena(w.arenaId);
+  const fault = stationFault(w);
   for (const c of w.parcels) {
     const needed = nextStation(c);
     const station = needed === 'packer' ? PACKER : STATIONS.find((s) => s.kind === needed);
     // Cooling remains available after processing volatile cargo.
     if (
       c.kind === 'volatile' &&
+      (fault?.kind !== 'volatile' || fault.powered) &&
       dist(c, STATIONS[1]) <= STATIONS[1].radius &&
       Math.hypot(c.vx, c.vz) <= 2.5
     )
       c.heat = Math.max(0, c.heat - 8 * dt);
     if (!station || dist(c, station) > station.radius || Math.hypot(c.vx, c.vz) > 2.5) continue;
+    if (fault?.kind === needed && !fault.powered) continue;
     const reactor = c.kind === 'reactor';
     const boost =
       reactor &&

@@ -24,3 +24,5 @@ export {
 } from './systems/orders.js';
 
 export { ARENA_IDS, getArena, type ArenaId, type Arena } from './scenes/arenas.js';
+
+export { movingPlatform, stationFault } from './scenes/dynamics.js';

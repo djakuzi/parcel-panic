@@ -1,5 +1,7 @@
 import {
   getArena,
+  movingPlatform,
+  stationFault,
   nextStation,
   isExpress,
   TERMINALS,
@@ -307,7 +309,19 @@ class SceneBuilder {
         this.box(x, 0.042, z, zone.ax ? 0.14 : 1.3, 0.035, zone.ax ? 1.3 : 0.14, C.white);
       }
     }
+    const platform = w ? movingPlatform(w) : null;
+    if (platform) {
+      this.box(0, 0.016, platform.z, 9.2, 0.025, 1.65, C.steel);
+      for (const z of [-0.74, 0.74])
+        this.box(0, 0.033, platform.z + z, 9.2, 0.035, 0.09, C.navy);
+    }
     this.groundCount = this.boxes.length;
+    if (platform) {
+      this.box(platform.x, 0.055, platform.z, 2.7, 0.11, 1.3, C.orange, 0.04);
+      this.box(platform.x, 0.12, platform.z, 2.38, 0.045, 1.05, C.navy, 0.03);
+      for (let i = -2; i <= 2; i++)
+        this.box(platform.x + i * 0.44, 0.15, platform.z, 0.12, 0.025, 0.9, C.white);
+    }
     for (const x of [-11.1, 11.1]) {
       this.box(x, 0.12, 0, 0.22, 0.24, 15.5, C.steel);
       for (let z = -7; z < 8; z += 2) {
@@ -335,15 +349,18 @@ class SceneBuilder {
         this.box(term.x + (n - 2) * 0.42, 0.53, term.z - 1.3, 0.24, 0.12, 0.04, color, 0.012);
       this.mark(term.x, 1.36, term.z - 1.25, i, 2);
     }
+    const fault = w ? stationFault(w) : null;
     for (const station of [...STATIONS, { ...PACKER, kind: 'packer' as const }]) {
+      const offline = fault?.kind === station.kind && !fault.powered;
       const color = rgb(station.color);
-      this.box(station.x, 0.035, station.z, 3.35, 0.07, 3.35, color);
+      const statusColor = offline ? C.red : color;
+      this.box(station.x, 0.035, station.z, 3.35, 0.07, 3.35, statusColor);
       this.box(station.x, 0.08, station.z, 2.9, 0.09, 2.9, C.cream);
       for (const x of [-1.45, 1.45]) {
         this.box(station.x + x, 0.16, station.z, 0.14, 0.1, 2.9, color);
         this.box(station.x + x, 0.14, station.z - 1.5, 0.25, 0.15, 0.25, C.navy);
       }
-      const active = w?.parcels.some(
+      const active = !offline && w?.parcels.some(
         (c) =>
           nextStation(c) === station.kind &&
           c.work < 1 &&
@@ -357,7 +374,7 @@ class SceneBuilder {
           0.3,
           0.065,
           0.12,
-          active && Math.sin(t * 8 - n) > 0 ? C.green : color,
+          active && Math.sin(t * 8 - n) > 0 ? C.green : statusColor,
         );
       }
       // Low equipment housings and status lamps stay inside the nonblocking pad.
@@ -370,7 +387,7 @@ class SceneBuilder {
           0.28,
           0.16,
           0.28,
-          active ? C.green : color,
+          active ? C.green : statusColor,
           0.04,
         );
       if (active)
@@ -385,6 +402,10 @@ class SceneBuilder {
             color,
             0.012,
           );
+      if (offline) {
+        this.box(station.x, 0.9, station.z, 0.32, 0.32, 0.32, C.red, 0.06);
+        this.box(station.x, 1.25, station.z, 0.12, 0.24, 0.12, C.white);
+      }
       // Distinct floor pictograms: scanner bars and cooling cross.
       this.box(station.x, 0.15, station.z, 1.35, 0.04, 0.16, color);
       if (station.kind === 'volatile')

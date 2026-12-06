@@ -8,6 +8,7 @@ import {
   SWITCH,
   TERMINALS,
 } from './sector07.js';
+import type { StationKind } from '../systems/orders.js';
 
 export const ARENA_IDS = ['sector07', 'factory', 'reactor'] as const;
 export type ArenaId = (typeof ARENA_IDS)[number];
@@ -30,6 +31,13 @@ export type Arena = {
   powerPad: Pad;
   starts: readonly [Point, Point];
   flowZones: readonly FlowZone[];
+  platform?: Wall & { travel: number; period: number };
+  faultCycle?: {
+    stations: readonly [StationKind, ...StationKind[]];
+    start: number;
+    period: number;
+    duration: number;
+  };
   floor: string;
   seam: string;
 };
@@ -76,6 +84,8 @@ const arenas: Readonly<Record<ArenaId, Arena>> = {
       { x: 3.2, z: 3.2 },
     ],
     flowZones: [{ x: 0, z: 0.6, halfX: 3.6, halfZ: 0.85, ax: 5, az: 0, kind: 'belt' }],
+    platform: { x: 0, z: 4.2, halfX: 1.35, halfZ: 0.65, travel: 3.2, period: 8 },
+    faultCycle: { stations: ['packer'], start: 32, period: 32, duration: 6 },
     floor: '#dce9ec',
     seam: '#b5cbd0',
   },
@@ -104,6 +114,7 @@ const arenas: Readonly<Record<ArenaId, Arena>> = {
       { x: -4.1, z: 0.1, halfX: 1.1, halfZ: 1.7, ax: 0, az: 4, kind: 'gravity' },
       { x: 4, z: 0.1, halfX: 1.1, halfZ: 1.7, ax: 0, az: -4, kind: 'gravity' },
     ],
+    faultCycle: { stations: ['magnet', 'volatile'], start: 24, period: 28, duration: 7 },
     floor: '#e9e3f5',
     seam: '#cdc2e3',
   },

@@ -1,4 +1,4 @@
-import { getArena, nextStation, isExpress, type World } from '@parcel-panic/game';
+import { getArena, nextStation, isExpress, stationFault, type World } from '@parcel-panic/game';
 import type { SessionRole, HudSnapshot } from './types.js';
 
 export function projectHud(w: World, role: SessionRole, remotePaused: boolean): HudSnapshot {
@@ -15,7 +15,13 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
   const urgent = w.parcels
     .filter(isExpress)
     .sort((a, b) => a.deadline - a.age - (b.deadline - b.age))[0];
+  const fault = stationFault(w);
+  const faultName = fault
+    ? { magnet: 'Сканер', volatile: 'Охладитель', packer: 'Упаковщик' }[fault.kind]
+    : '';
+  const faultStatus = fault?.powered ? 'резервное питание' : 'сбой, встаньте на площадку питания';
   return {
+    fault: fault ? `${faultName} · ${faultStatus} · ${Math.ceil(fault.remaining)} с` : '',
     arena: getArena(w.arenaId).name,
     guide:
       w.difficulty === 'rookie' && w.delivered === 0

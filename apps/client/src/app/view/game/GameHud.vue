@@ -29,8 +29,9 @@ const ui = useSessionUiStore();
       <span>◆ Сканер</span><span>❄ Охладитель</span><span>▣ Упаковщик</span>
     </div>
     <div class="order-board">
-      <b id="arena-name">{{ ui.hud.arena }}</b><span id="contracts">{{ ui.hud.contracts }}</span
-      ><span id="urgent-order">{{ ui.hud.urgent }}</span>
+      <b id="arena-name">{{ ui.hud.arena }}</b>
+      <span id="contracts">{{ ui.hud.contracts }}</span>
+      <span id="urgent-order">{{ ui.hud.urgent }}</span>
     </div>
     <div id="notice" class="notice" :key="ui.hud.notice">{{ ui.hud.notice }}</div>
     <div v-if="ui.hud.guide" id="first-order-guide" class="first-order-guide">
@@ -48,6 +49,7 @@ const ui = useSessionUiStore();
       <div class="event" id="event">
         {{ ui.hud.event }} · {{ ui.hud.task }}
         <div id="gate-status" class="gate-status">{{ ui.hud.gate }}</div>
+        <div v-if="ui.hud.fault" id="station-fault" class="gate-status">{{ ui.hud.fault }}</div>
       </div>
       <div class="shortcuts">
         <kbd>WASD</kbd> движение <kbd>E</kbd> взять / отпустить <kbd>Q</kbd> бросок / охлаждение

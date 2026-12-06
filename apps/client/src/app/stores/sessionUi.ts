@@ -17,6 +17,7 @@ export const useSessionUiStore = defineStore('session-ui', () => {
   const hudVisible = ref(false);
   const hud = shallowRef<HudSnapshot>({
     arena: '',
+    fault: '',
     guide: '',
     urgent: '',
     contracts: '',
