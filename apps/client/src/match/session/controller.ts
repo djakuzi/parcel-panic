@@ -8,6 +8,7 @@ import type { SessionRole, View, MatchUi, MatchPreferences } from './types.js';
 import type { SessionActions } from './actions.js';
 import { inviteUrl, parseInvite } from './invite.js';
 import { projectHud } from './hud.js';
+import { MatchFeedback, type Cue } from '../presentation/feedback.js';
 import { createMatchControls } from '../input/controls.js';
 
 export function createMatch(
@@ -35,6 +36,7 @@ export function createMatch(
     saved = false;
   let local: Input = { ...EMPTY_INPUT };
   let backTarget: () => void = home;
+  const feedback = new MatchFeedback();
 
   function beep(freq = 420) {
     if (preferences.settings.sound) playTone(freq);
@@ -49,6 +51,7 @@ export function createMatch(
   }
 
   function leave() {
+    feedback.reset();
     net?.close();
     net = null;
     role = 'solo';
@@ -177,6 +180,7 @@ export function createMatch(
       snapshotAt = now;
       remotePaused = m.paused;
       if (first) {
+        feedback.reset();
         oldScore = 0;
         oldIntegrity = 100;
         oldGate = false;
@@ -203,6 +207,7 @@ export function createMatch(
     if (world && role === 'host') net?.send({ v: 5, type: 'state', world, paused });
   }
   function startWorld(count: 1 | 2) {
+    feedback.reset();
     selectAvailableArena();
     world = createWorld(count, ui.difficulty, undefined, ui.arenaId);
     oldScore = 0;
@@ -344,6 +349,14 @@ export function createMatch(
     if (world && now - lastHud > 80) {
       lastHud = now;
       ui.hud = projectHud(world, role, remotePaused);
+      const tones: Record<Cue, number> = {
+        grab: 510,
+        release: 330,
+        dash: 270,
+        processed: 820,
+        fault: 150,
+      };
+      for (const cue of feedback.update(world, role === 'guest' ? 1 : 0)) beep(tones[cue]);
       if (world.score > oldScore) {
         beep(690);
         if (preferences.settings.sound) playTone(920, 0.09);

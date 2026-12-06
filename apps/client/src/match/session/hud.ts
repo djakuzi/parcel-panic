@@ -1,4 +1,11 @@
-import { getArena, nextStation, isExpress, stationFault, type World } from '@parcel-panic/game';
+import {
+  getArena,
+  nextStation,
+  isExpress,
+  stationFault,
+  findGrabTarget,
+  type World,
+} from '@parcel-panic/game';
 import type { SessionRole, HudSnapshot } from './types.js';
 
 export function projectHud(w: World, role: SessionRole, remotePaused: boolean): HudSnapshot {
@@ -76,7 +83,9 @@ export function projectHud(w: World, role: SessionRole, remotePaused: boolean): 
               : held.kind === 'heavy'
                 ? 'Тяжёлый · E: вдвоём'
                 : 'Q: бросить · E: отпустить'
-      : 'E: захват · Q: импульс',
+      : findGrabTarget(w, p)
+        ? 'E: взять доступный груз'
+        : 'Подойдите к грузу · Q: импульс',
     combo: '×' + Math.max(1, w.combo),
     partner:
       w.players.length === 2 ? Math.round(w.players[role === 'guest' ? 0 : 1].energy) + '%' : '',

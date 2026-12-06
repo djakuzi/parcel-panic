@@ -6,6 +6,7 @@ import type { World } from '@parcel-panic/game';
 import { interpolate } from '../synchronization/interpolate.js';
 import { MatchEffects } from '../presentation/effects.js';
 import { buildScene } from '../presentation/scene.js';
+import { FrameStats } from './frameStats.js';
 import { advanceAuthoritative } from '../authority/authoritative.js';
 
 export function createGameRuntime(frame: (now: number, dt: number) => void) {
@@ -13,10 +14,14 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   const loop = new FrameLoop(frame);
   let renderer: Renderer | undefined;
   const effects = new MatchEffects();
+  const stats = new FrameStats();
+  let surface: HTMLCanvasElement | undefined;
 
   return {
     attach(canvas: HTMLCanvasElement) {
       renderer = new Renderer(canvas);
+      surface = canvas;
+      stats.reset();
     },
     start() {
       loop.start();
@@ -27,6 +32,8 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     disposeRenderer() {
       renderer?.dispose();
       renderer = undefined;
+      surface = undefined;
+      stats.reset();
     },
     reset() {
       fixedStep.reset();
@@ -42,9 +49,29 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       playerIndex = 0,
     ) {
       const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
-      const now = performance.now() / 1000;
+      const start = performance.now();
+      const now = start / 1000;
       const render = buildScene(scene, now, playerIndex);
-      renderer?.draw({ ...render, boxes: [...render.boxes, ...effects.update(w, now)] }, quality);
+      const bursts = effects.update(w, now);
+      renderer?.draw(
+        { ...render, boxes: bursts.length ? [...render.boxes, ...bursts] : render.boxes },
+        quality,
+      );
+      if (surface && w) {
+        const sample = stats.add(start, performance.now() - start);
+        if (sample) {
+          surface.dataset.fps = sample.fps.toFixed(1);
+          surface.dataset.frameP95 = sample.frameP95.toFixed(1);
+          surface.dataset.drawP95 = sample.drawP95.toFixed(1);
+        }
+      } else {
+        stats.reset();
+        if (surface) {
+          delete surface.dataset.fps;
+          delete surface.dataset.frameP95;
+          delete surface.dataset.drawP95;
+        }
+      }
     },
   };
 }

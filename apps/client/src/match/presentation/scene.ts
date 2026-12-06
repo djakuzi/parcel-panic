@@ -1,5 +1,6 @@
 import {
   getArena,
+  findGrabTarget,
   movingPlatform,
   stationFault,
   nextStation,
@@ -434,11 +435,7 @@ class SceneBuilder {
     if (w) {
       const player = w.players[playerIndex];
       if (player && player.held < 0) {
-        const nearby = w.parcels
-          .filter((c) => c.kind === 'heavy' || !w.players.some((p) => p.held === c.id))
-          .map((c) => ({ c, d: Math.hypot(c.x - player.x, c.z - player.z) }))
-          .filter((item) => item.d < 2.1)
-          .sort((a, b) => a.d - b.d)[0]?.c;
+        const nearby = findGrabTarget(w, player);
         if (nearby) {
           const r = nearby.kind === 'heavy' ? 0.94 : 0.69;
           for (const dx of [-r, r])
@@ -499,7 +496,7 @@ class SceneBuilder {
       groundCount: this.groundCount,
       shadows: this.shadows,
       camera: w
-        ? { zoom: 1, offsetX: 0, offsetY: -0.015 }
+        ? { zoom: 0.94, offsetX: 0, offsetY: -0.015 }
         : { zoom: 1.08, offsetX: 0.25, offsetY: -0.02 },
       light: w?.event === 'blackout' ? Math.PI / 2 : t * 0.14,
     };

@@ -20,3 +20,5 @@ export { initialWork, nextStation, isExpress, shiftStars } from './systems/order
 export { ARENA_IDS, getArena, type ArenaId, type Arena } from './scenes/arenas.js';
 
 export { movingPlatform, stationFault } from './scenes/dynamics.js';
+
+export { findGrabTarget } from './mechanics/grab.js';
