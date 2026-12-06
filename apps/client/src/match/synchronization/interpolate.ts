@@ -19,7 +19,9 @@ export class SnapshotInterpolator {
     if (this.previous !== a) {
       this.previous = a;
       this.parcels.clear();
-      for (const p of a.parcels) this.parcels.set(p.id, p);
+      for (const p of a.parcels) {
+        if (!this.parcels.has(p.id)) this.parcels.set(p.id, p);
+      }
     }
     return {
       ...b,

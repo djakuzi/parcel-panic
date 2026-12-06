@@ -8,6 +8,7 @@ import { MatchEffects } from '../presentation/effects.js';
 import { buildScene } from '../presentation/scene.js';
 import { FrameStats } from './frameStats.js';
 import { AdaptiveResolution } from './adaptiveResolution.js';
+import type { Network } from '../network/session.js';
 import { advanceAuthoritative } from '../authority/authoritative.js';
 
 export function createGameRuntime(frame: (now: number, dt: number) => void) {
@@ -54,6 +55,14 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       'gpuMs',
       'gpuSamples',
       'gpuPending',
+      'networkStateSent',
+      'networkStateReceived',
+      'networkStateCharsSent',
+      'networkStateCharsReceived',
+      'networkInputSent',
+      'networkInputReceived',
+      'networkBusyDrops',
+      'networkSendErrors',
     ]) {
       delete surface.dataset[key];
     }
@@ -94,6 +103,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       playerIndex = 0,
       adaptive = false,
       active = true,
+      network: Network | null = null,
     ) {
       const start = performance.now();
       if (quality !== priorQuality || adaptive !== priorAdaptive) {
@@ -147,6 +157,17 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
           surface.dataset.gpuPending = String(metrics.gpuPending);
           if (metrics.gpuMs === null) delete surface.dataset.gpuMs;
           else surface.dataset.gpuMs = metrics.gpuMs.toFixed(3);
+          if (network) {
+            const flow = network.metrics();
+            surface.dataset.networkStateSent = String(flow.stateSent);
+            surface.dataset.networkStateReceived = String(flow.stateReceived);
+            surface.dataset.networkStateCharsSent = String(flow.stateCharsSent);
+            surface.dataset.networkStateCharsReceived = String(flow.stateCharsReceived);
+            surface.dataset.networkInputSent = String(flow.inputSent);
+            surface.dataset.networkInputReceived = String(flow.inputReceived);
+            surface.dataset.networkBusyDrops = String(flow.busyDrops);
+            surface.dataset.networkSendErrors = String(flow.sendErrors);
+          }
           surface.dataset.frameSamples = String(++samples);
           if (adaptive && resolution.observe(sample)) stats.reset();
         }

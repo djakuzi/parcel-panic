@@ -22,7 +22,11 @@ import { EMPTY_INPUT } from '../dist/src/game/src/entities/player.js';
 import { TERMINALS } from '../dist/src/game/src/scenes/sector07.js';
 import { createWorld } from '../dist/src/game/src/world/createWorld.js';
 import { step } from '../dist/src/game/src/world/step.js';
-import { interpolate } from '../dist/src/apps/client/src/match/synchronization/interpolate.js';
+import {
+  interpolate,
+  SnapshotInterpolator,
+} from '../dist/src/apps/client/src/match/synchronization/interpolate.js';
+import { GpuTimer } from '../dist/src/engine/src/renderer/gpuTimer.js';
 import { nextStation, shiftStars, damageFragile } from '../dist/src/game/src/systems/orders.js';
 import { updateProcessing } from '../dist/src/game/src/systems/processing.js';
 import { spawnParcel } from '../dist/src/game/src/systems/spawn.js';
@@ -77,6 +81,77 @@ const shift = {
 };
 
 export const cases = [
+  [
+    'snapshot interpolation retains authoritative data and skips settled snapshots',
+    () => {
+      const a = createWorld(2, 'normal', 42);
+      const b = structuredClone(a);
+      b.parcels.reverse();
+      b.parcels[0].x += 2;
+      b.parcels[0].angle += 0.2;
+      b.players[1].energy = 40;
+      const saved = structuredClone(b);
+      const interpolator = new SnapshotInterpolator();
+      const prior = a.parcels.find((p) => p.id === b.parcels[0].id);
+      const half = interpolator.sample(a, b, 0.5);
+      assert.equal(half.parcels[0].x, prior.x + 1);
+      assert.equal(half.players[1], b.players[1]);
+      assert.equal(interpolator.sample(a, b, 1), b);
+      assert.deepEqual(b, saved);
+      const next = structuredClone(b);
+      next.parcels[0].x += 4;
+      assert.equal(interpolator.sample(b, next, 0.5).parcels[0].x, b.parcels[0].x + 2);
+      interpolator.reset();
+      assert.equal(interpolator.sample(b, b, 0.5), b);
+    },
+  ],
+  [
+    'optional GPU timer never blocks and bounds outstanding queries',
+    () => {
+      let available = false;
+      let disjoint = false;
+      let created = 0;
+      let deleted = 0;
+      const ext = {
+        TIME_ELAPSED_EXT: 1,
+        QUERY_RESULT_EXT: 2,
+        QUERY_RESULT_AVAILABLE_EXT: 3,
+        GPU_DISJOINT_EXT: 4,
+        createQueryEXT: () => ({ id: ++created }),
+        deleteQueryEXT: () => deleted++,
+        beginQueryEXT: () => {},
+        endQueryEXT: () => {},
+        getQueryObjectEXT: (_query, key) => (key === 3 ? available : 2500000),
+      };
+      const timer = new GpuTimer({
+        getExtension: () => ext,
+        isContextLost: () => false,
+        getParameter: () => disjoint,
+      });
+      for (let i = 0; i < 120; i++) {
+        timer.begin();
+        timer.end();
+      }
+      assert.equal(created, 4);
+      assert.equal(timer.metrics().gpuPending, 4);
+      assert.equal(timer.metrics().gpuMs, null);
+      available = true;
+      timer.begin();
+      timer.end();
+      assert.equal(timer.metrics().gpuMs, 2.5);
+      assert.equal(timer.metrics().gpuSamples, 4);
+      disjoint = true;
+      timer.begin();
+      assert.equal(timer.metrics().gpuMs, null);
+      assert.equal(timer.metrics().gpuPending, 0);
+      assert.equal(deleted, created);
+      const unsupported = new GpuTimer({ getExtension: () => null });
+      unsupported.begin();
+      unsupported.end();
+      assert.equal(unsupported.metrics().gpuSupported, false);
+      assert.equal(unsupported.metrics().gpuMs, null);
+    },
+  ],
   [
     'adaptive resolution is bounded and recovers with asymmetric hysteresis',
     () => {
@@ -588,6 +663,14 @@ export const cases = [
       h.send({ v: 5, type: 'state', world: createWorld(2, 'rookie', 12), paused: false });
       await Promise.resolve();
       assert.equal(inbox[1][0].type, 'state');
+      assert.equal(h.metrics().stateSent, 1);
+      assert.equal(g.metrics().stateReceived, 1);
+      assert.equal(h.metrics().stateCharsSent, g.metrics().stateCharsReceived);
+      assert.equal(g.metrics().inputSent, 1);
+      assert.equal(h.metrics().inputReceived, 1);
+      h.send({ v: 5, type: 'state', world: createWorld(2, 'rookie', 13), paused: false });
+      assert.equal(h.metrics().busyDrops, 1);
+      assert.equal(h.metrics().stateSent, 1);
       endpoints.get('h').left({ peerId: 'g' });
       endpoints.get('g').left({ peerId: 'h' });
       assert.deepEqual(lost, [1, 1]);

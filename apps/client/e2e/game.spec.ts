@@ -106,6 +106,17 @@ test('two real P2P contexts, opt-in', async ({ browser, baseURL }) => {
     await guest.keyboard.down('w');
     await guest.waitForTimeout(600);
     await guest.keyboard.up('w');
+    const hostCanvas = host.locator('#arena');
+    const guestCanvas = guest.locator('#arena');
+    await expect
+      .poll(async () => Number(await hostCanvas.getAttribute('data-network-state-sent')))
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => Number(await guestCanvas.getAttribute('data-network-state-received')))
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => Number(await hostCanvas.getAttribute('data-network-input-received')))
+      .toBeGreaterThan(0);
     await guest.close();
     await expect(host.locator('#screen')).toContainText('Связь потеряна', { timeout: 30000 });
   } finally {

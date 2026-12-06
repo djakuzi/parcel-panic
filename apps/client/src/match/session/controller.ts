@@ -376,6 +376,7 @@ export function createMatch(
       role === 'guest' ? 1 : 0,
       preferences.settings.adaptive,
       ui.view === 'play',
+      net,
     );
   }
   function start(canvas: HTMLCanvasElement) {

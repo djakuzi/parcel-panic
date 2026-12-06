@@ -10,7 +10,33 @@ export const roomCode = () =>
     x.toString(16).padStart(2, '0'),
   ).join('');
 export const validCode = (code: string) => /^[0-9a-f]{24}$/.test(code);
+export type NetworkMetrics = {
+  stateSent: number;
+  stateReceived: number;
+  stateCharsSent: number;
+  stateCharsReceived: number;
+  inputSent: number;
+  inputReceived: number;
+  busyDrops: number;
+  sendErrors: number;
+};
+
 export class Network {
+  private flow: NetworkMetrics = {
+    stateSent: 0,
+    stateReceived: 0,
+    stateCharsSent: 0,
+    stateCharsReceived: 0,
+    inputSent: 0,
+    inputReceived: 0,
+    busyDrops: 0,
+    sendErrors: 0,
+  };
+
+  metrics(): NetworkMetrics {
+    return { ...this.flow };
+  }
+
   private transport: Transport;
   private peer: string | null = null;
   private reserved: string | null = null;
@@ -92,6 +118,11 @@ export class Network {
             this.direct({ v: 5, type: 'pong', at: m.at }, peerId);
             return;
           }
+          if (m.type === 'state') {
+            this.flow.stateReceived++;
+            this.flow.stateCharsReceived += typeof raw === 'string' ? raw.length : 0;
+          }
+          if (m.type === 'input') this.flow.inputReceived++;
           this.callbacks.message(m);
         },
         joined: (peerId) => {
@@ -119,11 +150,21 @@ export class Network {
   send(m: Message) {
     if (!this.peer || !this.transport.isOpen) return;
     if (m.type === 'state' || m.type === 'input') {
-      if (this.busy) return;
+      if (this.busy) {
+        this.flow.busyDrops++;
+        return;
+      }
       this.busy = true;
+      const payload = JSON.stringify(m);
+      if (m.type === 'state') {
+        this.flow.stateSent++;
+        this.flow.stateCharsSent += payload.length;
+      } else this.flow.inputSent++;
       void this.transport
-        .send(JSON.stringify(m), this.peer)
-        .catch(() => {})
+        .send(payload, this.peer)
+        .catch(() => {
+          this.flow.sendErrors++;
+        })
         .finally(() => {
           this.busy = false;
         });
