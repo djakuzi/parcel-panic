@@ -90,3 +90,6 @@ Gameplay 8.0: Gameplay 7.0 Client/Live P2P passed на dbc1441 (CI 47651045532),
 
 
 Gameplay 9.0: f7bd733 (47651153474) полностью прошёл CI, production smoke и Pages deploy. Gameplay 8.0 (9049af3, 47651617765) Engine/AI/Client/Documentation passed, Game blocked by one Prettier parenthesis diff in processing.ts, applied exact fix. Interactive controls, handoff and dispatch windows added, no v5 fields. New CI, visual and manual balance require verification.
+
+
+Game Feel 10.0: prior Gameplay 9.0 run 47652051111 had one failed production-route fixture, two client formatting warnings. Corrected fixture coordinate-only assignment and exact formatting diffs. Added bounded presentation feedback, robot grip/energy/thrust visuals, equipment audio, reduced-motion handling and cargo progress HUD. No simulation or wire changes. CI, visual review and manual balance pending.

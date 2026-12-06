@@ -1,5 +1,11 @@
 import type { World } from '@parcel-panic/game';
-import { stationFault, productionRoute, controlActive, dualControl, dispatchWindow } from '@parcel-panic/game';
+import {
+  stationFault,
+  productionRoute,
+  controlActive,
+  dualControl,
+  dispatchWindow,
+} from '@parcel-panic/game';
 
 export type Cue = 'grab' | 'release' | 'dash' | 'processed' | 'fault' | 'control' | 'dispatch' | 'impact';
 
@@ -37,8 +43,8 @@ export class MatchFeedback {
       if (faultKind && faultKind !== this.fault) cues.push('fault');
       if (control !== this.control) cues.push('control');
       if (dispatch && !this.dispatch) cues.push('dispatch');
-      if (w.parcels.some((c) => c.damage > (this.damage.get(c.id) ?? c.damage)))
-        cues.push('impact');
+      const damaged = w.parcels.some((c) => c.damage > (this.damage.get(c.id) ?? c.damage));
+      if (damaged) cues.push('impact');
       if (
         w.parcels.some((c) => {
           const previous = this.work.get(c.id);

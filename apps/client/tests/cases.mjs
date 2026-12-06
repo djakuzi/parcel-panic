@@ -82,6 +82,75 @@ const shift = {
 
 export const cases = [
   [
+    'action effects are bounded, motion-aware and neutral for mixed deliveries',
+    () => {
+      const w = make();
+      const fx = new MatchEffects();
+      const p = w.players[0];
+      const c = { ...parcel('fragile'), work: 0 };
+      w.parcels = [c, { ...parcel('standard'), id: 56 }];
+      assert.deepEqual(fx.update(w, 0), []);
+      w.tick++;
+      p.held = c.id;
+      assert.equal(fx.update(w, 0.1).length, 6);
+      assert.equal(fx.update(w, 0.1).length, 6);
+      assert.deepEqual(fx.update(w, 0.2, true), []);
+      w.tick++;
+      p.stabilize++;
+      assert.deepEqual(fx.update(w, 0.3), []);
+      w.tick++;
+      p.stabilize++;
+      p.energy -= 20;
+      c.damage += 0.1;
+      assert.equal(fx.update(w, 0.4).length, 12);
+      w.tick++;
+      c.work = 1;
+      assert.equal(fx.update(w, 0.5).length, 18);
+      for (let i = 0; i < 30; i++) {
+        w.tick++;
+        c.damage += 0.01;
+        assert.ok(fx.update(w, 0.55 + i * 0.001).length <= 108);
+      }
+      assert.deepEqual(fx.update(w, 1.4), []);
+      p.held = -1;
+      w.tick++;
+      fx.update(w, 1.5, true);
+      w.tick++;
+      w.parcels = [];
+      w.delivered++;
+      const mixed = fx.update(w, 1.6);
+      assert.equal(mixed.length, 18);
+      assert.ok(mixed.every((box) => box[6].join(',') === '0.85,0.82,0.68'));
+      fx.reset();
+      assert.deepEqual(fx.update(w, 1.7), []);
+    },
+  ],
+  [
+    'equipment, dispatch and actual cargo damage produce edge-triggered audio cues',
+    () => {
+      const w = createWorld(2, 'normal', 42, 'factory');
+      const arena = getArena(w.arenaId);
+      const c = { ...parcel('fragile'), work: 0.4 };
+      w.parcels = [c];
+      const fx = new MatchFeedback();
+      assert.deepEqual(fx.update(w, 0), []);
+      Object.assign(w.players[1], arena.controlPad);
+      w.tick++;
+      assert.deepEqual(fx.update(w, 0), ['control']);
+      assert.deepEqual(fx.update(w, 0), []);
+      w.tick++;
+      w.time = 95;
+      c.damage = 0.1;
+      assert.deepEqual(fx.update(w, 0), ['dispatch', 'impact']);
+      w.tick++;
+      assert.deepEqual(fx.update(w, 0), []);
+      w.players[0].held = c.id;
+      assert.equal(projectHud(w, 'host', false).cargoProgress, '40%');
+      c.work = 1;
+      assert.equal(projectHud(w, 'host', false).cargoProgress, '');
+    },
+  ],
+  [
     'arena controls and dispatch window project from authoritative world',
     () => {
       const w = createWorld(2, 'normal', 42, 'factory');

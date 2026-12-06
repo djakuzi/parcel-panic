@@ -40,6 +40,11 @@ test('sector cards, compact desktop HUD and reduced motion', async ({ page }, in
   const box = await guide.boundingBox();
   expect(box!.x + box!.width).toBeLessThan(1024 / 4);
   await page.screenshot({ path: info.outputPath('arcade-hud.png') });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const guide720 = await guide.boundingBox();
+  const energy720 = await page.locator('.energy').boundingBox();
+  expect(guide720!.y + guide720!.height).toBeLessThan(energy720!.y);
+  await page.screenshot({ path: info.outputPath('game-feel-hud-720p.png') });
   await page.keyboard.press('Escape');
   await expect(page.locator('#resume')).toBeVisible();
   await page.screenshot({ path: info.outputPath('arcade-pause.png') });

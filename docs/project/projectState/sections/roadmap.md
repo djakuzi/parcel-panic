@@ -31,3 +31,6 @@ Gameplay 8.0: deterministic production chains with dynamic order focus and timed
 
 
 Gameplay 9.0: arena control pads, dual synchronization, handoff braking and timed dispatch windows. Next: verify new CI and playtest; prioritize responsive interaction/visual audit and balance before more mechanics. Free role selection deferred because old v5 clients infer fixed roles.
+
+
+Game Feel 10.0: visual/action feedback and compact HUD, reduced motion and regression coverage. Next prioritize stabilization, actual screenshots, manual Solo/Duo balance and reconnect tests before new mechanics. Real hardware FPS, memory and sound review remain open.

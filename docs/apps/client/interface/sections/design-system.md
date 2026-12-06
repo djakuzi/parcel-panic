@@ -35,3 +35,6 @@ Gameplay 8.0: order-board добавляет production-chain только пр�
 
 
 Gameplay 9.0: оранжевый пульт становится зелёным при активации, конвейерные полосы меняют направление, подавленная гравитационная зона сереет и перестаёт двигаться. Бирюзовая площадка передачи с белой маркировкой зеленеет при наличии груза. Синхронизация выделяет оба пульта зелёными лампами. Во время окна отгрузки терминалы показывают оранжевый маяк, HUD — таймер и +80. Solo не показывает новые пульты и подсказки. Визуальная приёмка остаётся открытой.
+
+
+Game Feel 10.0: grasping robots extend their manipulators and change their status lamp; energy below 20 shows a red lamp and highlighted HUD value. Thrust traces follow velocity. Action pulses, completion bursts and fragile-damage particles use observed snapshot transitions, not collision callbacks. Mixed removal outcomes receive a neutral color. Up to 12 bursts, lifetime 0.65 seconds, at most 108 effect boxes. Reduced-motion freezes decorative scene time and suppresses transient bursts; physics/platform movement remains authoritative. Paused/inactive views suppress bursts. Held cargo processing shows percentage and progress bar; compact desktop guide moves above energy. Distinct audio cues for equipment, dispatch opening and damage; all respect sound setting. No changes to scoring, collision solver, inputs or v5.
