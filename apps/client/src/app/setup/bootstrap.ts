@@ -7,6 +7,7 @@ import { useSessionUiStore } from '../stores/sessionUi.js';
 import { createSessionController } from '../providers/sessionController.js';
 import { sessionActionsKey } from '../providers/sessionActions.js';
 import '../shared/styles/index.css';
+import '../shared/styles/arcade.css';
 
 export async function bootstrap(): Promise<void> {
   const app = createApp(AppLayout);

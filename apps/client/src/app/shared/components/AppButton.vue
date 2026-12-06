@@ -18,6 +18,6 @@ const emit = defineEmits<{ click: [] }>();
     @click="emit('click')"
   >
     <slot />
-    <span>{{ tag }}</span>
+    <span v-if="tag">{{ tag }}</span>
   </button>
 </template>

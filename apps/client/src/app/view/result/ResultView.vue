@@ -11,18 +11,30 @@ const actions = useSessionActions();
 </script>
 
 <template>
-  <AppPanel v-if="ui.result">
+  <AppPanel v-if="ui.result" wide>
     <p class="eyebrow">{{ ui.result.won ? 'SHIFT COMPLETE' : 'SHIFT FAILED' }}</p>
-    <h2>{{ ui.result.won ? 'Смена выполнена' : 'Станция не справилась' }}</h2>
+    <h2 class="result-title" :class="{ failed: !ui.result.won }">
+      {{ ui.result.won ? 'Смена выполнена' : 'Станция не справилась' }}
+    </h2>
     <p>{{ ARENA_NAMES[ui.result.arenaId] }} · {{ ui.result.mode === 'solo' ? 'Solo' : 'Duo' }}</p>
     <div class="shift-stars" :aria-label="`${ui.result.stars} из 3 звёзд`">
       <span v-for="n in 3" :key="n" :class="{ earned: n <= ui.result.stars }">★</span>
     </div>
-    <div class="statline">
-      <span>{{ ui.result.delivered }}/{{ ui.result.quota }} грузов</span>
-      <span>{{ ui.result.score }} очков</span>
+    <div class="result-metrics">
+      <div>
+        <small>ДОСТАВЛЕНО</small>
+        <strong>{{ ui.result.delivered }}/{{ ui.result.quota }}</strong>
+      </div>
+      <div>
+        <small>ОЧКИ</small>
+        <strong>{{ ui.result.score }}</strong>
+      </div>
+      <div>
+        <small>ЦЕЛОСТНОСТЬ</small>
+        <strong>{{ ui.result.integrity }}%</strong>
+      </div>
     </div>
-    <p>Целостность станции: {{ ui.result.integrity }}%. Личный рекорд: {{ preferences.best }}.</p>
+    <p class="hint">Личный рекорд: {{ preferences.best }} очков</p>
     <div class="result-contracts">
       <span
         >Срочные доставки <b>{{ ui.result.expressDelivered }}</b></span
