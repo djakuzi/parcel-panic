@@ -1,6 +1,7 @@
 import { integrate, dist, wrapAngle } from '@parcel-panic/engine';
 import { mass, radius } from '../entities/parcel.js';
 import { getArena } from '../scenes/arenas.js';
+import { flowMultiplier, inHandoff } from '../scenes/interactions.js';
 import { clearCarryPath } from '../scenes/visibility.js';
 import { switchOccupied } from './equipment.js';
 import { notice } from '../world/helpers.js';
@@ -8,6 +9,7 @@ import type { World } from '../world/types.js';
 
 export function updateParcels(w: World, dt: number) {
   const { gate: GATE, flowZones } = getArena(w.arenaId);
+  const flow = flowMultiplier(w);
   // Evaluate magnetic forces against the same positions before integrating any parcel.
   for (const c of w.parcels) {
     if (c.kind === 'magnet' || w.event === 'surge')
@@ -54,8 +56,8 @@ export function updateParcels(w: World, dt: number) {
     if (!holders.length)
       for (const zone of flowZones) {
         if (Math.abs(c.x - zone.x) < zone.halfX && Math.abs(c.z - zone.z) < zone.halfZ) {
-          c.vx += zone.ax * dt;
-          c.vz += zone.az * dt;
+          c.vx += zone.ax * flow * dt;
+          c.vz += zone.az * flow * dt;
         }
       }
     if (c.kind === 'volatile') c.heat = Math.max(0, c.heat + dt * (holders.length ? 1.25 : -0.25));
@@ -66,6 +68,12 @@ export function updateParcels(w: World, dt: number) {
     const drag = Math.exp(-dt * (holders.length ? 0.8 : c.kind === 'slippery' ? 0.65 : 2.4));
     c.vx *= drag;
     c.vz *= drag;
+    if (!holders.length && inHandoff(w, c)) {
+      const brake = Math.exp(-8 * dt);
+      c.vx *= brake;
+      c.vz *= brake;
+      c.spin *= brake;
+    }
     const speed = Math.hypot(c.vx, c.vz);
     if (speed > 13) {
       c.vx *= 13 / speed;

@@ -1,5 +1,6 @@
 import { dist } from '@parcel-panic/engine';
 import { getArena } from '../scenes/arenas.js';
+import { dualControl } from '../scenes/interactions.js';
 import { radius } from '../entities/parcel.js';
 import type { World } from '../world/types.js';
 
@@ -16,7 +17,7 @@ export function updateEquipment(w: World, dt: number) {
   const occupied =
     w.players.some((p) => inDoor(p.x, p.z, 0.45)) ||
     w.parcels.some((c) => inDoor(c.x, c.z, radius(c) * Math.SQRT2));
-  if (pressed) w.gateTime = w.players.length === 1 ? 6 : 1.5;
+  if (pressed) w.gateTime = w.players.length === 1 || dualControl(w) ? 6 : 1.5;
   else if (w.gateTime > 0 && occupied) w.gateTime = Math.max(w.gateTime, 0.25);
   else w.gateTime = Math.max(0, w.gateTime - dt);
 }

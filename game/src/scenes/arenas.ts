@@ -29,6 +29,8 @@ export type Arena = {
   switchPad: Pad;
   packer: Station;
   powerPad: Pad;
+  handoffPad: Pad;
+  controlPad?: Pad;
   starts: readonly [Point, Point];
   flowZones: readonly FlowZone[];
   platform?: Wall & { travel: number; period: number };
@@ -52,6 +54,7 @@ const sector07: Arena = {
   switchPad: SWITCH,
   packer: PACKER,
   powerPad: POWER_PAD,
+  handoffPad: { x: 0, z: -0.4, radius: 1.15 },
   starts: [
     { x: -1.8, z: 2 },
     { x: 1.8, z: 2 },
@@ -79,6 +82,8 @@ const arenas: Readonly<Record<ArenaId, Arena>> = {
     switchPad: { ...SWITCH, x: 3.3, z: -0.4 },
     packer: { ...PACKER, z: 3 },
     powerPad: { ...POWER_PAD, x: 7.8, z: 2.7 },
+    handoffPad: { x: 1.7, z: -1.15, radius: 1.15 },
+    controlPad: { x: -8.5, z: 3.7, radius: 0.9 },
     starts: [
       { x: -3.2, z: 3.2 },
       { x: 3.2, z: 3.2 },
@@ -106,6 +111,8 @@ const arenas: Readonly<Record<ArenaId, Arena>> = {
     switchPad: { ...SWITCH, z: 1.5 },
     packer: { ...PACKER, z: 3.1 },
     powerPad: { ...POWER_PAD, x: -2.7, z: 0.3 },
+    handoffPad: { x: 0, z: 0.7, radius: 1.15 },
+    controlPad: { x: 8.5, z: 4, radius: 0.9 },
     starts: [
       { x: -2.8, z: 3.4 },
       { x: 2.8, z: 3.4 },

@@ -1,6 +1,7 @@
 import { dist } from '@parcel-panic/engine';
 import { getArena } from '../scenes/arenas.js';
 import { stationFault } from '../scenes/dynamics.js';
+import { dualControl } from '../scenes/interactions.js';
 import { engineerPowered } from '../mechanics/operators.js';
 import { notice } from '../world/helpers.js';
 import { completedStages, nextStation, productionRoute, stationHint } from './orders.js';
@@ -10,6 +11,7 @@ export function updateProcessing(w: World, dt: number) {
   const { stations: STATIONS, packer: PACKER, powerPad: POWER_PAD } = getArena(w.arenaId);
   const fault = stationFault(w);
   const engineer = engineerPowered(w);
+  const synchronized = dualControl(w);
   for (const c of w.parcels) {
     const needed = nextStation(c, w);
     const station = needed === 'packer' ? PACKER : STATIONS.find((s) => s.kind === needed);
@@ -35,14 +37,14 @@ export function updateProcessing(w: World, dt: number) {
       );
     const nearby = dist(w.players[0], c) <= 3.2;
     const engineeringBoost = engineer && w.players[0].held !== c.id && nearby;
-    const boost = reactorBoost || engineeringBoost;
+    const boost = reactorBoost || engineeringBoost || synchronized;
     const stages = productionRoute(c, w).length;
     const limit = (completedStages(c, w) + 1) / stages;
     const previous = c.work;
     const base = needed === 'packer' ? 1.1 : 0.8;
     const reactorStage = reactor && needed !== 'packer';
     const duration = reactorStage ? (boost ? 0.65 : 1.8) : boost ? base * 0.6 : base;
-    c.work = Math.min(limit, c.work + (dt / stages) / duration);
+    c.work = Math.min(limit, c.work + dt / stages / duration);
     if (boost && !(c.assists & 16) && c.work === limit) {
       c.assists |= 16;
       const next = limit < 1 ? ' ' + stationHint(c, w) : '';

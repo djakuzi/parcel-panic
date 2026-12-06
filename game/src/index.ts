@@ -39,3 +39,11 @@ export {
   canRechargePartner,
   priorityKind,
 } from './mechanics/operators.js';
+
+export {
+  controlActive,
+  flowMultiplier,
+  dualControl,
+  inHandoff,
+  dispatchWindow,
+} from './scenes/interactions.js';

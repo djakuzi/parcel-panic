@@ -3,6 +3,7 @@ import type { Parcel } from '../entities/parcel.js';
 import type { World } from '../world/types.js';
 import { notice } from '../world/helpers.js';
 import { priorityKind } from '../mechanics/operators.js';
+import { dispatchWindow } from '../scenes/interactions.js';
 
 export type { StationKind } from '../config/game.js';
 export function initialWork(kind: Kind): number {
@@ -78,6 +79,7 @@ export function recordOrder(w: World, c: Parcel): number {
   if (c.assists !== 0 && w.players.length === 2) {
     w.teamDelivered++;
     if (w.teamDelivered === 2) bonus += 150;
+    if (dispatchWindow(w) > 0) bonus += 80;
   }
   if (c.kind === 'reactor' || c.kind === 'fragile') {
     w.complexDelivered++;
