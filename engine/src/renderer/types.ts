@@ -42,4 +42,8 @@ export type RendererMetrics = {
   shapeHits: number;
   shapeMisses: number;
   shapeCount: number;
+  gpuSupported: boolean;
+  gpuMs: number | null;
+  gpuSamples: number;
+  gpuPending: number;
 };

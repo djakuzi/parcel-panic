@@ -5,7 +5,10 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
   test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
-    localStorage.setItem('pp-settings', JSON.stringify({ quality: 1.5, sound: false, adaptive: false }));
+    localStorage.setItem(
+      'pp-settings',
+      JSON.stringify({ quality: 1.5, sound: false, adaptive: false }),
+    );
   });
   await page.goto('/');
   const canvas = page.locator('#arena');
@@ -39,6 +42,10 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
         shapeMisses: Number(node.dataset.renderShapeMisses),
         shapeCount: Number(node.dataset.renderShapeCount),
         scale: Number(node.dataset.renderScale),
+        gpuSupported: node.dataset.gpuSupported === 'true',
+        gpuMs: node.dataset.gpuMs === undefined ? null : Number(node.dataset.gpuMs),
+        gpuSamples: Number(node.dataset.gpuSamples),
+        gpuPending: Number(node.dataset.gpuPending),
       };
     });
   const samples = [await read()];
@@ -51,6 +58,9 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
   }
   for (const result of samples) {
     expect(result.scale).toBe(1);
+    expect(result.gpuPending).toBeLessThanOrEqual(4);
+    if (!result.gpuSupported) expect(result.gpuMs).toBeNull();
+    if (result.gpuMs !== null) expect(result.gpuMs).toBeGreaterThanOrEqual(0);
     expect(result.fps).toBeGreaterThan(0);
     expect(result.frameP95).toBeGreaterThan(0);
     expect(result.drawP95).toBeGreaterThanOrEqual(0);
@@ -79,7 +89,10 @@ test('adaptive mode reduces framebuffer without resizing CSS', async ({ page }, 
   test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
-    localStorage.setItem('pp-settings', JSON.stringify({ quality: 1, sound: false, adaptive: true }));
+    localStorage.setItem(
+      'pp-settings',
+      JSON.stringify({ quality: 1, sound: false, adaptive: true }),
+    );
     const request = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) =>
       request((time) => {

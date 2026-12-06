@@ -3,7 +3,7 @@ import { FixedStep } from '@parcel-panic/engine';
 import { FrameLoop, Renderer } from '@parcel-panic/engine/browser';
 import type { Input } from '@parcel-panic/game';
 import type { World } from '@parcel-panic/game';
-import { interpolate } from '../synchronization/interpolate.js';
+import { SnapshotInterpolator } from '../synchronization/interpolate.js';
 import { MatchEffects } from '../presentation/effects.js';
 import { buildScene } from '../presentation/scene.js';
 import { FrameStats } from './frameStats.js';
@@ -15,6 +15,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   const loop = new FrameLoop(frame);
   let renderer: Renderer | undefined;
   const effects = new MatchEffects();
+  const interpolation = new SnapshotInterpolator();
   const stats = new FrameStats();
   const resolution = new AdaptiveResolution();
   let priorQuality = -1;
@@ -49,6 +50,10 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       'renderShapeMisses',
       'renderShapeCount',
       'renderScale',
+      'gpuSupported',
+      'gpuMs',
+      'gpuSamples',
+      'gpuPending',
     ]) {
       delete surface.dataset[key];
     }
@@ -68,6 +73,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       loop.stop();
     },
     disposeRenderer() {
+      interpolation.reset();
       renderer?.dispose();
       renderer = undefined;
       resolution.reset();
@@ -103,7 +109,9 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       lastTick = w?.tick ?? -1;
       lastArena = w?.arenaId ?? null;
       const scale = adaptive && w ? resolution.scale : 1;
-      const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
+      if (!w || !previous) interpolation.reset();
+      const scene =
+        w && previous ? interpolation.sample(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const now = start / 1000;
       const render = buildScene(scene, now, playerIndex);
       const bursts = effects.update(w, now);
@@ -134,6 +142,11 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
           surface.dataset.renderShapeMisses = String(metrics.shapeMisses);
           surface.dataset.renderShapeCount = String(metrics.shapeCount);
           surface.dataset.renderScale = String(scale);
+          surface.dataset.gpuSupported = String(metrics.gpuSupported);
+          surface.dataset.gpuSamples = String(metrics.gpuSamples);
+          surface.dataset.gpuPending = String(metrics.gpuPending);
+          if (metrics.gpuMs === null) delete surface.dataset.gpuMs;
+          else surface.dataset.gpuMs = metrics.gpuMs.toFixed(3);
           surface.dataset.frameSamples = String(++samples);
           if (adaptive && resolution.observe(sample)) stats.reset();
         }

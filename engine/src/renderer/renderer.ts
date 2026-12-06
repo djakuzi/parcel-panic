@@ -1,6 +1,7 @@
 import { shadeFace, sunlight, type Face, type Vertex } from './mesh.js';
 import { appendBox, appendDynamic, appendShadow, outside, validRanges } from './packing.js';
 import { ShapeCache } from './shapeCache.js';
+import { GpuTimer } from './gpuTimer.js';
 import { GeometryCache } from './geometryCache.js';
 import { VertexStream } from './vertexStream.js';
 import type { CameraCommand, Color, RenderScene, RendererMetrics, ShadowCommand } from './types.js';
@@ -20,6 +21,7 @@ const colorCss = (c: Color) => 'rgb(' + c.map((v) => Math.round(v * 255)).join('
 
 export class Renderer {
   private gl: WebGLRenderingContext | null = null;
+  private timer: GpuTimer | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private program!: WebGLProgram;
   private buffer!: WebGLBuffer;
@@ -53,6 +55,10 @@ export class Renderer {
     shapeHits: 0,
     shapeMisses: 0,
     shapeCount: 0,
+    gpuSupported: false,
+    gpuMs: null,
+    gpuSamples: 0,
+    gpuPending: 0,
   };
 
   metrics(): RendererMetrics {
@@ -68,6 +74,7 @@ export class Renderer {
       return;
     }
     this.gl = gl;
+    this.timer = new GpuTimer(gl);
     const shader = (type: number, src: string) => {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
@@ -182,6 +189,10 @@ void main(){
         shapeHits: 0,
         shapeMisses: 0,
         shapeCount: 0,
+        gpuSupported: false,
+        gpuMs: null,
+        gpuSamples: 0,
+        gpuPending: 0,
       };
       return;
     }
@@ -269,6 +280,7 @@ void main(){
     }
     pass(groundCount, scene.boxes.length);
     const data = stream.view();
+    this.timer?.begin();
     gl.viewport(0, 0, W, H);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.program);
@@ -312,6 +324,7 @@ void main(){
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+    this.timer?.end();
     this.lastMetrics = {
       cacheHits: this.geometry.hits,
       cacheMisses: this.geometry.misses,
@@ -326,6 +339,11 @@ void main(){
       shapeHits: this.shapes.hits,
       shapeMisses: this.shapes.misses,
       shapeCount: this.shapes.size,
+      gpuSupported: false,
+      gpuMs: null,
+      gpuSamples: 0,
+      gpuPending: 0,
+      ...this.timer?.metrics(),
     };
   }
   private drawSoftware(
@@ -384,6 +402,8 @@ void main(){
     for (const f of objects) paint(f);
   }
   dispose() {
+    this.timer?.reset();
+    this.timer = null;
     this.gl?.deleteBuffer(this.buffer);
     this.gl?.deleteProgram(this.program);
     for (const batch of this.staticBatches) this.gl?.deleteBuffer(batch.buffer);
