@@ -63,7 +63,10 @@ export const cases = [
       assert.ok(validWorld(reactor));
       assert.equal(stationFault(reactor).kind, 'magnet');
       assert.match(projectHud(reactor, 'guest', false).fault, /Сканер.*сбой/);
-      assert.equal(projectHud(reactor, 'guest', false).fault, projectHud(reactor, 'host', false).fault);
+      assert.equal(
+        projectHud(reactor, 'guest', false).fault,
+        projectHud(reactor, 'host', false).fault,
+      );
       Object.assign(reactor.players[0], getArena('reactor').powerPad);
       assert.match(projectHud(reactor, 'guest', false).fault, /резервное питание/);
     },

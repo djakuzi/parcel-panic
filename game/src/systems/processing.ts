@@ -20,7 +20,7 @@ export function updateProcessing(w: World, dt: number) {
     )
       c.heat = Math.max(0, c.heat - 8 * dt);
     if (!station || dist(c, station) > station.radius || Math.hypot(c.vx, c.vz) > 2.5) continue;
-    if (fault?.kind === needed && !fault.powered) continue;
+    if (fault && fault.kind === needed && !fault.powered) continue;
     const reactor = c.kind === 'reactor';
     const boost =
       reactor &&

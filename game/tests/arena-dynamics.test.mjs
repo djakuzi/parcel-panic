@@ -12,7 +12,7 @@ import {
   step,
 } from '../../.headless/game/src/index.js';
 
-test('factory platform transports a robot and an unheld parcel without moving distant cargo', () => {
+test('factory platform carries nearby robots and cargo only', () => {
   const w = createWorld(1, 'normal', 42, 'factory');
   const start = movingPlatform(w);
   const c = { ...w.parcels[0], x: -0.75, z: start.z, vx: 0, vz: 0 };

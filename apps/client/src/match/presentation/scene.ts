@@ -351,7 +351,7 @@ class SceneBuilder {
     }
     const fault = w ? stationFault(w) : null;
     for (const station of [...STATIONS, { ...PACKER, kind: 'packer' as const }]) {
-      const offline = fault?.kind === station.kind && !fault.powered;
+      const offline = fault !== null && fault.kind === station.kind && !fault.powered;
       const color = rgb(station.color);
       const statusColor = offline ? C.red : color;
       this.box(station.x, 0.035, station.z, 3.35, 0.07, 3.35, statusColor);
@@ -360,12 +360,14 @@ class SceneBuilder {
         this.box(station.x + x, 0.16, station.z, 0.14, 0.1, 2.9, color);
         this.box(station.x + x, 0.14, station.z - 1.5, 0.25, 0.15, 0.25, C.navy);
       }
-      const active = !offline && w?.parcels.some(
-        (c) =>
-          nextStation(c) === station.kind &&
-          c.work < 1 &&
-          Math.hypot(c.x - station.x, c.z - station.z) < station.radius,
-      );
+      const active =
+        !offline &&
+        w?.parcels.some(
+          (c) =>
+            nextStation(c) === station.kind &&
+            c.work < 1 &&
+            Math.hypot(c.x - station.x, c.z - station.z) < station.radius,
+        );
       for (let n = 0; n < 5; n++) {
         this.box(
           station.x + (n - 2) * 0.46,
