@@ -67,7 +67,7 @@ export interface MatchUi {
   result: MatchResult | null;
 }
 export interface MatchPreferences {
-  settings: { quality: number; sound: boolean };
+  settings: { quality: number; sound: boolean; adaptive: boolean };
   canSelectArena(id: ArenaId): boolean;
   recordResult(result: MatchResult): void;
 }

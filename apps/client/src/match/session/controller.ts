@@ -374,6 +374,8 @@ export function createMatch(
       now - snapshotAt,
       preferences.settings.quality,
       role === 'guest' ? 1 : 0,
+      preferences.settings.adaptive,
+      ui.view === 'play',
     );
   }
   function start(canvas: HTMLCanvasElement) {

@@ -5,7 +5,7 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
   test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.addInitScript(() => {
-    localStorage.setItem('pp-settings', JSON.stringify({ quality: 1.5, sound: false }));
+    localStorage.setItem('pp-settings', JSON.stringify({ quality: 1.5, sound: false, adaptive: false }));
   });
   await page.goto('/');
   const canvas = page.locator('#arena');
@@ -35,6 +35,10 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
         staticUploadBytes: Number(node.dataset.renderStaticUploadBytes),
         culledVertices: Number(node.dataset.renderCulledVertices),
         culledBoxes: Number(node.dataset.renderCulledBoxes),
+        shapeHits: Number(node.dataset.renderShapeHits),
+        shapeMisses: Number(node.dataset.renderShapeMisses),
+        shapeCount: Number(node.dataset.renderShapeCount),
+        scale: Number(node.dataset.renderScale),
       };
     });
   const samples = [await read()];
@@ -46,10 +50,13 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
     samples.push(await read());
   }
   for (const result of samples) {
+    expect(result.scale).toBe(1);
     expect(result.fps).toBeGreaterThan(0);
     expect(result.frameP95).toBeGreaterThan(0);
     expect(result.drawP95).toBeGreaterThanOrEqual(0);
     if (result.backend === 'webgl') {
+      expect(result.shapeHits).toBeGreaterThan(0);
+      expect(result.shapeCount).toBeLessThanOrEqual(128);
       expect(result.staticVertices).toBeGreaterThan(0);
       expect(result.staticUploadBytes).toBe(0);
       expect(result.culledVertices).toBeGreaterThan(0);

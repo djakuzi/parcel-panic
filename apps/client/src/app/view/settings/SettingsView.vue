@@ -7,8 +7,13 @@ import { usePreferencesStore } from '../../stores/preferences.js';
 const preferences = usePreferencesStore();
 const quality = ref(preferences.settings.quality);
 const sound = ref(preferences.settings.sound);
+const adaptive = ref(preferences.settings.adaptive);
 function save() {
-  preferences.saveSettings({ quality: quality.value, sound: sound.value });
+  preferences.saveSettings({
+    quality: quality.value,
+    sound: sound.value,
+    adaptive: adaptive.value,
+  });
 }
 const actions = useSessionActions();
 </script>
@@ -25,6 +30,11 @@ const actions = useSessionActions();
         <option value="2">Высокий</option>
       </select>
     </label>
+    <label>
+      Адаптивное разрешение (при низком FPS)
+      <input id="adaptive" v-model="adaptive" type="checkbox" @change="save" />
+    </label>
+    <p class="hint">Снижает разрешение 3D-сцены, не меняя HUD, физику или скорость игры.</p>
     <label>
       Звуки интерфейса и событий
       <input id="sound" v-model="sound" type="checkbox" @change="save" />

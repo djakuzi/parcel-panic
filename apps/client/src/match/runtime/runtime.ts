@@ -7,6 +7,7 @@ import { interpolate } from '../synchronization/interpolate.js';
 import { MatchEffects } from '../presentation/effects.js';
 import { buildScene } from '../presentation/scene.js';
 import { FrameStats } from './frameStats.js';
+import { AdaptiveResolution } from './adaptiveResolution.js';
 import { advanceAuthoritative } from '../authority/authoritative.js';
 
 export function createGameRuntime(frame: (now: number, dt: number) => void) {
@@ -15,6 +16,9 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
   let renderer: Renderer | undefined;
   const effects = new MatchEffects();
   const stats = new FrameStats();
+  const resolution = new AdaptiveResolution();
+  let priorQuality = -1;
+  let priorAdaptive = false;
   let surface: HTMLCanvasElement | undefined;
   let samples = 0;
   let sampling = false;
@@ -25,8 +29,6 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     stats.reset();
     samples = 0;
     sampling = false;
-    lastTick = -1;
-    lastArena = null;
     if (!surface) return;
     for (const key of [
       'fps',
@@ -43,6 +45,10 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       'renderStaticUploadBytes',
       'renderCulledVertices',
       'renderCulledBoxes',
+      'renderShapeHits',
+      'renderShapeMisses',
+      'renderShapeCount',
+      'renderScale',
     ]) {
       delete surface.dataset[key];
     }
@@ -52,6 +58,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     attach(canvas: HTMLCanvasElement) {
       renderer = new Renderer(canvas);
       surface = canvas;
+      resolution.reset();
       resetStats();
     },
     start() {
@@ -63,6 +70,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
     disposeRenderer() {
       renderer?.dispose();
       renderer = undefined;
+      resolution.reset();
       resetStats();
       surface = undefined;
     },
@@ -78,8 +86,25 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       snapshotAge: number,
       quality: number,
       playerIndex = 0,
+      adaptive = false,
+      active = true,
     ) {
       const start = performance.now();
+      if (quality !== priorQuality || adaptive !== priorAdaptive) {
+        priorQuality = quality;
+        priorAdaptive = adaptive;
+        resolution.reset();
+        resetStats();
+      }
+      if (!w || w.tick < lastTick || w.arenaId !== lastArena) {
+        resolution.reset();
+        if (sampling) resetStats();
+      }
+      if (w) {
+        lastTick = w.tick;
+        lastArena = w.arenaId;
+      }
+      const scale = adaptive && w ? resolution.scale : 1;
       const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const now = start / 1000;
       const render = buildScene(scene, now, playerIndex);
@@ -87,12 +112,10 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       renderer?.draw(
         { ...render, boxes: bursts.length ? [...render.boxes, ...bursts] : render.boxes },
         quality,
+        scale,
       );
-      if (surface && renderer && w && !document.hidden) {
-        if (w.tick < lastTick || w.arenaId !== lastArena) resetStats();
+      if (surface && renderer && w && active && !document.hidden) {
         sampling = true;
-        lastTick = w.tick;
-        lastArena = w.arenaId;
         const sample = stats.add(start, performance.now() - start);
         if (sample) {
           surface.dataset.fps = sample.fps.toFixed(1);
@@ -109,7 +132,12 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
           surface.dataset.renderStaticUploadBytes = String(metrics.staticUploadBytes);
           surface.dataset.renderCulledVertices = String(metrics.culledVertices);
           surface.dataset.renderCulledBoxes = String(metrics.culledBoxes);
+          surface.dataset.renderShapeHits = String(metrics.shapeHits);
+          surface.dataset.renderShapeMisses = String(metrics.shapeMisses);
+          surface.dataset.renderShapeCount = String(metrics.shapeCount);
+          surface.dataset.renderScale = String(scale);
           surface.dataset.frameSamples = String(++samples);
+          if (adaptive && resolution.observe(sample)) stats.reset();
         }
       } else if (sampling) {
         resetStats();

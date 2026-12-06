@@ -20,11 +20,13 @@ test('solo, pause, settings persistence', async ({ page }) => {
   await page.locator('#settings').click();
   await page.locator('#quality').selectOption('1');
   await page.locator('#sound').uncheck();
+  await page.locator('#adaptive').uncheck();
   await page.locator('#back').click();
   await page.reload();
   await page.locator('#settings').click();
   await expect(page.locator('#quality')).toHaveValue('1');
   await expect(page.locator('#sound')).not.toBeChecked();
+  await expect(page.locator('#adaptive')).not.toBeChecked();
 });
 test('solo can select a different arena', async ({ page }) => {
   const errors: string[] = [];
