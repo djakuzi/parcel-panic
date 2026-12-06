@@ -635,6 +635,7 @@ export const cases = [
       w.parcels.pop();
       w.tick++;
       w.delivered++;
+      w.seed = (w.seed + 1) >>> 0;
       assert.equal(fx.update(w, 0.1).length, 9);
       assert.equal(fx.update(w, 0.2).length, 9);
       assert.deepEqual(fx.update(w, 0.9), []);

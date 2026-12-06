@@ -554,3 +554,8 @@ input,
     transform: none;
   }
 }
+
+.energy #player-id {
+  color: var(--muted);
+  font-size: 13px;
+}
