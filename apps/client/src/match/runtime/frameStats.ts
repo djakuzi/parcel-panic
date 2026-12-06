@@ -16,7 +16,7 @@ export class FrameStats {
   add(now: number, drawMs: number): FrameSample | null {
     const delta = this.previous === null ? 0 : now - this.previous;
     this.previous = now;
-    if (delta <= 0 || delta > 250) {
+    if (delta <= 0 || delta > 5000) {
       this.intervals = [];
       this.draws = [];
       this.elapsed = 0;

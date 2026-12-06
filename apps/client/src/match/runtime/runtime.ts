@@ -57,7 +57,7 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
         { ...render, boxes: bursts.length ? [...render.boxes, ...bursts] : render.boxes },
         quality,
       );
-      if (surface && w) {
+      if (surface && w && !document.hidden) {
         const sample = stats.add(start, performance.now() - start);
         if (sample) {
           surface.dataset.fps = sample.fps.toFixed(1);

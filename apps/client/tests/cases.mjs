@@ -121,10 +121,10 @@ export const cases = [
       let sample;
       for (let i = 1; i <= 50; i++) sample = stats.add(i * 20, 3);
       assert.deepEqual(sample, { fps: 50, frameP95: 20, drawP95: 3 });
-      assert.equal(stats.add(3000, 4), null);
-      assert.equal(stats.add(3020, 4), null);
+      assert.equal(stats.add(7000, 4), null);
+      assert.equal(stats.add(7020, 4), null);
       stats.reset();
-      assert.equal(stats.add(4000, 2), null);
+      assert.equal(stats.add(8000, 2), null);
     },
   ],
   [

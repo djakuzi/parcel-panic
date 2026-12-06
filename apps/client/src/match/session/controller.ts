@@ -45,8 +45,8 @@ export function createMatch(
     fault: 150,
   };
 
-  function beep(freq = 420) {
-    if (preferences.settings.sound) playTone(freq);
+  function beep(freq = 420, delay = 0) {
+    if (preferences.settings.sound) playTone(freq, delay);
   }
 
   function setView(next: View) {
@@ -356,7 +356,8 @@ export function createMatch(
     if (world && now - lastHud > 80) {
       lastHud = now;
       ui.hud = projectHud(world, role, remotePaused);
-      for (const cue of feedback.update(world, role === 'guest' ? 1 : 0)) beep(tones[cue]);
+      const cues = feedback.update(world, role === 'guest' ? 1 : 0);
+      for (const [i, cue] of cues.entries()) beep(tones[cue], i * 0.07);
       if (world.score > oldScore) {
         beep(690);
         if (preferences.settings.sound) playTone(920, 0.09);

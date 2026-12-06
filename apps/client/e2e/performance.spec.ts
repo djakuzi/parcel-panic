@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
 
 test('desktop runtime publishes actual frame samples', async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -13,6 +14,7 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
       backend: node.dataset.renderer,
       width: node.width,
       height: node.height,
+      devicePixelRatio: window.devicePixelRatio,
       fps: Number(node.dataset.fps),
       frameP95: Number(node.dataset.frameP95),
       drawP95: Number(node.dataset.drawP95),
@@ -22,9 +24,8 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
   expect(result.fps).toBeGreaterThan(0);
   expect(result.frameP95).toBeGreaterThan(0);
   expect(result.drawP95).toBeGreaterThanOrEqual(0);
-  await info.attach('frame-metrics', {
-    body: JSON.stringify(result, null, 2),
-    contentType: 'application/json',
-  });
+  const path = info.outputPath('frame-metrics.json');
+  await writeFile(path, JSON.stringify(result, null, 2));
+  await info.attach('frame-metrics', { path, contentType: 'application/json' });
   console.log('FRAME_SAMPLE ' + JSON.stringify(result));
 });
