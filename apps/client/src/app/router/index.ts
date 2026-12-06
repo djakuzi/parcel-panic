@@ -7,6 +7,7 @@ import HelpView from '../view/menu/HelpView.vue';
 import LobbyView from '../view/lobby/LobbyView.vue';
 import SettingsView from '../view/settings/SettingsView.vue';
 import ResultView from '../view/result/ResultView.vue';
+import ProfileView from '../view/profile/ProfileView.vue';
 import PauseOverlay from '../overlay/PauseOverlay.vue';
 import DisconnectOverlay from '../overlay/DisconnectOverlay.vue';
 import FatalOverlay from '../overlay/FatalOverlay.vue';
@@ -25,6 +26,7 @@ export function createAppRouter() {
       { path: '/pause', name: 'pause', component: PauseOverlay },
       { path: '/disconnect', name: 'disconnect', component: DisconnectOverlay },
       { path: '/result', name: 'result', component: ResultView },
+      { path: '/profile', name: 'profile', component: ProfileView },
       { path: '/help', name: 'help', component: HelpView },
       { path: '/settings', name: 'settings', component: SettingsView },
       { path: '/fatal', name: 'fatal', component: FatalOverlay },

@@ -679,3 +679,71 @@ input {
     font-size: 10px;
   }
 }
+
+/* Local operator progression */
+.profile-rank {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  margin: 12px 0;
+  background: #e2efea;
+  border: 1px solid #bfd9d1;
+  border-radius: 12px;
+}
+.profile-rank strong {
+  color: var(--cyan);
+  font-size: 20px;
+}
+.profile-rank small,
+.profile-arena small,
+.profile-achievements small,
+.profile-stats small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.profile-stats > div,
+.profile-achievements > div {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.profile-stats b {
+  font-size: 18px;
+}
+.profile-arenas,
+.profile-achievements {
+  display: grid;
+  gap: 6px;
+}
+.profile-arena {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.profile-record {
+  text-align: right;
+  flex-shrink: 0;
+  color: #b7ad9a;
+}
+.profile-record .earned {
+  color: var(--amber);
+}
+.profile-achievements {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 13px;
+}
+.profile-achievements .earned {
+  background: #e2efea;
+  border-color: #9dc9bc;
+  color: var(--cyan);
+}

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import type { ArenaId } from '../../../match/index.js';
+import { ARENAS, ARENA_LEVELS, ARENA_NAMES } from '../../domain/progression/profile.js';
+import { usePreferencesStore } from '../../stores/preferences.js';
+const preferences = usePreferencesStore();
 const arena = defineModel<ArenaId>({ required: true });
 </script>
 
@@ -7,9 +10,15 @@ const arena = defineModel<ArenaId>({ required: true });
   <label>
     Арена
     <select id="arena-select" v-model="arena">
-      <option value="sector07">Sunny Warehouse / склад</option>
-      <option value="factory">Conveyor Factory / конвейеры</option>
-      <option value="reactor">Reactor Complex / гравитация</option>
+      <option
+        v-for="id in ARENAS"
+        :key="id"
+        :value="id"
+        :disabled="!preferences.canSelectArena(id)"
+      >
+        {{ ARENA_NAMES[id] }}
+        {{ preferences.canSelectArena(id) ? '' : ' / уровень ' + ARENA_LEVELS[id] }}
+      </option>
     </select>
   </label>
 </template>
