@@ -25,7 +25,7 @@ export function resolveDeliveries(w: World) {
     const terminal = TERMINALS.findIndex((t) => dist(t, c) < 1.35);
     if (terminal >= 0 && !w.players.some((p) => p.held === c.id) && Math.hypot(c.vx, c.vz) < 2.5) {
       if (terminal === c.target && c.work < 1) {
-        notice(w, stationHint(c));
+        notice(w, stationHint(c, w));
         continue;
       }
       remove.add(c.id);

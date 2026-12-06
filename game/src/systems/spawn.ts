@@ -34,7 +34,7 @@ export function spawnParcel(w: World, kind?: Kind) {
     age: 0,
     angle: 0,
     spin: 0,
-    work: initialWork(cargoKind),
+    work: priority ? 0 : initialWork(cargoKind),
     deadline: !kind && (w.nextId - 1) % 2 === 1 ? 38 : 0,
     damage: 0,
     carrier: -1,

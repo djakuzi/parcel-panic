@@ -3,7 +3,7 @@ import { getArena } from '../scenes/arenas.js';
 import { stationFault } from '../scenes/dynamics.js';
 import { engineerPowered } from '../mechanics/operators.js';
 import { notice } from '../world/helpers.js';
-import { nextStation } from './orders.js';
+import { completedStages, nextStation, productionRoute, stationHint } from './orders.js';
 import type { World } from '../world/types.js';
 
 export function updateProcessing(w: World, dt: number) {
@@ -11,7 +11,7 @@ export function updateProcessing(w: World, dt: number) {
   const fault = stationFault(w);
   const engineer = engineerPowered(w);
   for (const c of w.parcels) {
-    const needed = nextStation(c);
+    const needed = nextStation(c, w);
     const station = needed === 'packer' ? PACKER : STATIONS.find((s) => s.kind === needed);
     // Cooling remains available after processing volatile cargo.
     if (
@@ -36,19 +36,22 @@ export function updateProcessing(w: World, dt: number) {
     const nearby = dist(w.players[0], c) <= 3.2;
     const engineeringBoost = engineer && w.players[0].held !== c.id && nearby;
     const boost = reactorBoost || engineeringBoost;
-    const limit = reactor && needed === 'magnet' ? 0.5 : 1;
+    const stages = productionRoute(c, w).length;
+    const limit = (completedStages(c, w) + 1) / stages;
     const previous = c.work;
     const base = needed === 'packer' ? 1.1 : 0.8;
-    const duration = reactor ? (boost ? 0.65 : 1.8) : boost ? base * 0.6 : base;
-    c.work = Math.min(limit, c.work + (dt * (reactor ? 0.5 : 1)) / duration);
+    const reactorStage = reactor && needed !== 'packer';
+    const duration = reactorStage ? (boost ? 0.65 : 1.8) : boost ? base * 0.6 : base;
+    c.work = Math.min(limit, c.work + (dt / stages) / duration);
     if (boost && !(c.assists & 16) && c.work === limit) {
       c.assists |= 16;
-      notice(w, 'Питание от напарника! +120 при доставке');
+      const next = limit < 1 ? ' ' + stationHint(c, w) : '';
+      notice(w, 'Питание от напарника! +120 при доставке.' + next);
     } else if (previous < limit && c.work === limit) {
       notice(
         w,
-        limit === 0.5
-          ? 'Реактор отсканирован — в охладитель!'
+        limit < 1
+          ? 'Этап завершён. ' + stationHint(c, w)
           : needed === 'packer'
             ? 'Упаковано — на отправку!'
             : needed === 'magnet'
