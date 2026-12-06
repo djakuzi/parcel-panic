@@ -1,4 +1,5 @@
 import type { GeometryCache } from './geometryCache.js';
+import type { ShapeCache } from './shapeCache.js';
 import { shadowMesh, type Vertex } from './mesh.js';
 import type { BoxCommand, CameraCommand, ShadowCommand, StaticRange } from './types.js';
 import type { VertexStream } from './vertexStream.js';
@@ -33,6 +34,38 @@ export function appendBox(stream: VertexStream, cache: GeometryCache, box: BoxCo
       stream.append(face.points[0], box[6], 1, face.normal);
       stream.append(face.points[i], box[6], 1, face.normal);
       stream.append(face.points[i + 1], box[6], 1, face.normal);
+    }
+  }
+  return culled;
+}
+
+/** Rotate a local template directly into the stream without building a world-space mesh. */
+export function appendDynamic(stream: VertexStream, cache: ShapeCache, box: BoxCommand): number {
+  const [x, y, z, , , , color, yaw = 0] = box;
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
+  const point: Vertex = [0, 0, 0];
+  const normal: Vertex = [0, 0, 0];
+  let culled = 0;
+  const append = (p: Vertex) => {
+    point[0] = p[0] * c - p[2] * s + x;
+    point[1] = p[1] + y;
+    point[2] = p[0] * s + p[2] * c + z;
+    stream.append(point, color, 1, normal);
+  };
+  for (const face of cache.get(box)) {
+    const n = face.normal;
+    normal[0] = n[0] * c - n[2] * s;
+    normal[1] = n[1];
+    normal[2] = n[0] * s + n[2] * c;
+    if (!frontFacing(normal)) {
+      culled += (face.points.length - 2) * 3;
+      continue;
+    }
+    for (let i = 1; i < face.points.length - 1; i++) {
+      append(face.points[0]);
+      append(face.points[i]);
+      append(face.points[i + 1]);
     }
   }
   return culled;

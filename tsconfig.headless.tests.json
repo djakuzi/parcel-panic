@@ -10,6 +10,7 @@
     "engine/src/renderer/geometryCache.ts",
     "engine/src/renderer/vertexStream.ts",
     "engine/src/renderer/packing.ts",
+    "engine/src/renderer/shapeCache.ts",
     "game/src/**/*.ts"
   ]
 }

@@ -1,5 +1,6 @@
 import { shadeFace, sunlight, type Face, type Vertex } from './mesh.js';
-import { appendBox, appendShadow, outside, validRanges } from './packing.js';
+import { appendBox, appendDynamic, appendShadow, outside, validRanges } from './packing.js';
+import { ShapeCache } from './shapeCache.js';
 import { GeometryCache } from './geometryCache.js';
 import { VertexStream } from './vertexStream.js';
 import type { CameraCommand, Color, RenderScene, RendererMetrics, ShadowCommand } from './types.js';
@@ -34,6 +35,7 @@ export class Renderer {
   private camera = { ...cameraDefault };
   private last = 0;
   private geometry = new GeometryCache();
+  private shapes = new ShapeCache();
   private stream = new VertexStream(true);
   private gpuCapacity = 0;
   private motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,6 +50,9 @@ export class Renderer {
     staticUploadBytes: 0,
     culledVertices: 0,
     culledBoxes: 0,
+    shapeHits: 0,
+    shapeMisses: 0,
+    shapeCount: 0,
   };
 
   metrics(): RendererMetrics {
@@ -136,9 +141,9 @@ void main(){
     for (const key of ['zoom', 'offsetX', 'offsetY'] as const)
       this.camera[key] += (target[key] - this.camera[key]) * blend;
   }
-  draw(scene: RenderScene, quality: number) {
+  draw(scene: RenderScene, quality: number, resolutionScale = 1) {
     const gl = this.gl;
-    const dpr = Math.min(devicePixelRatio, quality);
+    const dpr = Math.min(devicePixelRatio, quality) * resolutionScale;
     const W = Math.max(1, Math.floor(this.canvas.clientWidth * dpr)),
       H = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
     if (this.canvas.width !== W || this.canvas.height !== H) {
@@ -150,6 +155,7 @@ void main(){
     const sun = sunlight(scene.light ?? 0);
     const shadows = scene.shadows ?? [];
     this.geometry.begin();
+    this.shapes.begin();
     if (!gl) {
       const ground: Face[] = [],
         objects: Face[] = [];
@@ -173,6 +179,9 @@ void main(){
         staticUploadBytes: 0,
         culledVertices: 0,
         culledBoxes: 0,
+        shapeHits: 0,
+        shapeMisses: 0,
+        shapeCount: 0,
       };
       return;
     }
@@ -196,7 +205,7 @@ void main(){
           culledBoxes++;
           continue;
         }
-        culledVertices += appendBox(stream, this.geometry, box);
+        culledVertices += appendDynamic(stream, this.shapes, box);
       }
       if (stream.vertices > start) {
         batches.push({
@@ -314,6 +323,9 @@ void main(){
       staticUploadBytes,
       culledVertices,
       culledBoxes,
+      shapeHits: this.shapes.hits,
+      shapeMisses: this.shapes.misses,
+      shapeCount: this.shapes.size,
     };
   }
   private drawSoftware(
@@ -378,6 +390,7 @@ void main(){
     this.staticBatches = [];
     this.staticStream.clear();
     this.geometry.clear();
+    this.shapes.clear();
     this.stream.clear();
     this.gpuCapacity = 0;
     delete this.canvas.dataset.renderer;

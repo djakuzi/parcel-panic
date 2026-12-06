@@ -39,4 +39,7 @@ export type RendererMetrics = {
   staticUploadBytes: number;
   culledVertices: number;
   culledBoxes: number;
+  shapeHits: number;
+  shapeMisses: number;
+  shapeCount: number;
 };
