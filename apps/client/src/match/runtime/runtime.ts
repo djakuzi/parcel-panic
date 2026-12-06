@@ -48,8 +48,8 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
       quality: number,
       playerIndex = 0,
     ) {
-      const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const start = performance.now();
+      const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const now = start / 1000;
       const render = buildScene(scene, now, playerIndex);
       const bursts = effects.update(w, now);

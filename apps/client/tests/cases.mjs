@@ -7,6 +7,9 @@ import { bound, collide } from '../dist/src/engine/src/physics/collision.js';
 import { blendBody } from '../dist/src/engine/src/interpolation/blendBody.js';
 import { FixedStep } from '../dist/src/engine/src/loop/fixedStep.js';
 import { MatchEffects } from '../dist/src/apps/client/src/match/presentation/effects.js';
+import { MatchFeedback } from '../dist/src/apps/client/src/match/presentation/feedback.js';
+import { FrameStats } from '../dist/src/apps/client/src/match/runtime/frameStats.js';
+import { findGrabTarget } from '../dist/src/game/src/mechanics/grab.js';
 import { meshBox, shadowMesh } from '../dist/src/engine/src/renderer/mesh.js';
 import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene.js';
 import { KeyboardInput } from '../dist/src/apps/client/src/core/input/keyboard.js';
@@ -73,6 +76,57 @@ const shift = {
 };
 
 export const cases = [
+  [
+    'grab target is shared with HUD and does not indicate cargo behind a closed gate',
+    () => {
+      const w = make();
+      const p = w.players[0];
+      const c = { ...parcel('standard'), x: GATE.x, z: GATE.z - 0.9 };
+      Object.assign(p, { x: GATE.x, z: GATE.z + 0.9 });
+      w.parcels = [c];
+      assert.equal(findGrabTarget(w, p), undefined);
+      assert.match(projectHud(w, 'solo', false).held, /Подойдите/);
+      w.gateTime = 3;
+      assert.equal(findGrabTarget(w, p), c);
+      assert.match(projectHud(w, 'solo', false).held, /доступный груз/);
+    },
+  ],
+  [
+    'sound cues represent observed actions, not repeated snapshots or new shifts',
+    () => {
+      const w = make();
+      const p = w.players[0];
+      const c = { ...parcel('magnet'), work: 0 };
+      w.parcels = [c];
+      const feedback = new MatchFeedback();
+      assert.deepEqual(feedback.update(w, 0), []);
+      w.tick++;
+      p.held = c.id;
+      p.cooldown = 0.75;
+      assert.deepEqual(feedback.update(w, 0), ['grab', 'dash']);
+      assert.deepEqual(feedback.update(w, 0), []);
+      w.tick++;
+      p.held = -1;
+      c.work = 1;
+      assert.deepEqual(feedback.update(w, 0), ['release', 'processed']);
+      feedback.reset();
+      assert.deepEqual(feedback.update(w, 0), []);
+    },
+  ],
+  [
+    'frame sampler reports observed FPS and p95 without counting tab gaps',
+    () => {
+      const stats = new FrameStats();
+      assert.equal(stats.add(0, 3), null);
+      let sample;
+      for (let i = 1; i <= 50; i++) sample = stats.add(i * 20, 3);
+      assert.deepEqual(sample, { fps: 50, frameP95: 20, drawP95: 3 });
+      assert.equal(stats.add(3000, 4), null);
+      assert.equal(stats.add(3020, 4), null);
+      stats.reset();
+      assert.equal(stats.add(4000, 2), null);
+    },
+  ],
   [
     'progression rewards first win and unlocks both arenas at fixed thresholds',
     () => {

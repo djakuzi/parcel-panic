@@ -48,8 +48,14 @@ test('local profile, locked arenas and legacy record survive reload', async ({ p
   await expect(page.locator('#profile-level')).toHaveText('Уровень 1');
   await page.locator('#back').click();
   await page.locator('#solo').click();
-  await expect(page.locator('#arena-select option[value="factory"]')).toBeDisabled();
-  await expect(page.locator('#arena-select option[value="reactor"]')).toBeDisabled();
+  await expect(page.locator('#arena-select option[value="factory"]')).toHaveAttribute(
+    'disabled',
+    '',
+  );
+  await expect(page.locator('#arena-select option[value="reactor"]')).toHaveAttribute(
+    'disabled',
+    '',
+  );
   await page.evaluate(() => {
     localStorage.setItem('pp-best', '1234');
     localStorage.setItem('pp-profile-v1', JSON.stringify({ version: 1, xp: 200 }));
@@ -60,8 +66,14 @@ test('local profile, locked arenas and legacy record survive reload', async ({ p
   await expect(page.locator('#profile-level')).toHaveText('Уровень 3');
   await page.locator('#back').click();
   await page.locator('#solo').click();
-  await expect(page.locator('#arena-select option[value="factory"]')).toBeEnabled();
-  await expect(page.locator('#arena-select option[value="reactor"]')).toBeEnabled();
+  await expect(page.locator('#arena-select option[value="factory"]')).not.toHaveAttribute(
+    'disabled',
+    '',
+  );
+  await expect(page.locator('#arena-select option[value="reactor"]')).not.toHaveAttribute(
+    'disabled',
+    '',
+  );
 });
 
 test('invalid room code', async ({ page }) => {
