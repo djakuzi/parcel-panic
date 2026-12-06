@@ -33,8 +33,8 @@ export function updateProcessing(w: World, dt: number) {
           dist(p, POWER_PAD) <= POWER_PAD.radius &&
           dist(w.players[1 - i], c) <= 3.2,
       );
-    const engineeringBoost =
-      engineer && w.players[0].held !== c.id && dist(w.players[0], c) <= 3.2;
+    const nearby = dist(w.players[0], c) <= 3.2;
+    const engineeringBoost = engineer && w.players[0].held !== c.id && nearby;
     const boost = reactorBoost || engineeringBoost;
     const limit = reactor && needed === 'magnet' ? 0.5 : 1;
     const previous = c.work;
