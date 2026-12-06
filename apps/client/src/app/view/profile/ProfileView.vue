@@ -24,10 +24,18 @@ const actions = useSessionActions();
       <small>До следующего уровня: {{ 100 - (profile.xp % 100) }} XP</small>
     </div>
     <div class="profile-stats">
-      <div><small>Смены</small><b>{{ profile.shifts }}</b></div>
-      <div><small>Победы</small><b>{{ profile.wins }}</b></div>
-      <div><small>Solo / Duo</small><b>{{ profile.solo }} / {{ profile.duo }}</b></div>
-      <div><small>Грузы</small><b>{{ profile.delivered }}</b></div>
+      <div>
+        <small>Смены</small><b>{{ profile.shifts }}</b>
+      </div>
+      <div>
+        <small>Победы</small><b>{{ profile.wins }}</b>
+      </div>
+      <div>
+        <small>Solo / Duo</small><b>{{ profile.solo }} / {{ profile.duo }}</b>
+      </div>
+      <div>
+        <small>Грузы</small><b>{{ profile.delivered }}</b>
+      </div>
     </div>
     <h3>Медали и рекорды арен</h3>
     <div class="profile-arenas">

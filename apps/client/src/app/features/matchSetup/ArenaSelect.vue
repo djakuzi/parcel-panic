@@ -25,9 +25,7 @@ const description: Record<ArenaId, string> = {
         :disabled="!preferences.canSelectArena(id)"
         @click="arena = id"
       >
-        <span class="arena-preview" aria-hidden="true">
-          <i></i><i></i><i></i><b></b>
-        </span>
+        <span class="arena-preview" aria-hidden="true"> <i></i><i></i><i></i><b></b> </span>
         <span class="arena-copy">
           <strong>{{ ARENA_NAMES[id] }}</strong>
           <small>{{ description[id] }}</small>
