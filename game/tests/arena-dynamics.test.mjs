@@ -116,6 +116,8 @@ test('all static layouts have an open route to each station with the gate closed
         arena.packer,
         arena.powerPad,
         arena.switchPad,
+        arena.handoffPad,
+        ...(arena.controlPad ? [arena.controlPad] : []),
       ]) {
         assert.ok(seen.has(grid(point).join(',')), id + ': ' + JSON.stringify(point));
       }

@@ -87,3 +87,6 @@ Gameplay 7.0: CI Performance 4.0 47650486639 подтвердил Engine/Game/AI
 
 
 Gameplay 8.0: Gameplay 7.0 Client/Live P2P passed на dbc1441 (CI 47651045532), 53 unit, 12 E2E, live P2P отдельно; Game 17/17 на f7bd733 (CI 47651153474), Engine passed. Fixed WebGL 1280x720 Performance 4.0+Gameplay 7.0: 20.1–22.1 FPS, CPU draw p95 1.9–4.2 ms, GPU timer unsupported (null), static upload 0. Browser soak post-GC heap baseline 2259056, after sector07 4863764, factory 5768864, reactor 5853220 bytes; shape cache 96/128/128, buffer 735968. Growth is observed; no leak conclusion from three short sessions. Gameplay 8.0 extends priority routes, HUD and timed team bonus. New CI/deploy and manual playtest remain unconfirmed.
+
+
+Gameplay 9.0: f7bd733 (47651153474) полностью прошёл CI, production smoke и Pages deploy. Gameplay 8.0 (9049af3, 47651617765) Engine/AI/Client/Documentation passed, Game blocked by one Prettier parenthesis diff in processing.ts, applied exact fix. Interactive controls, handoff and dispatch windows added, no v5 fields. New CI, visual and manual balance require verification.

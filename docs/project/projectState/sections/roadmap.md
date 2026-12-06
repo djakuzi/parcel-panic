@@ -28,3 +28,6 @@ Gameplay 7.0: асимметричные роли и профильные сро
 
 
 Gameplay 8.0: deterministic production chains with dynamic order focus and timed team bonus, no new wire fields. Next: actual CI results, playtest and balance, visual verification of route HUD, then interactive handoff stations/crew role selection only with explicit design and compatibility decision. Physical GPU and memory soak remain open.
+
+
+Gameplay 9.0: arena control pads, dual synchronization, handoff braking and timed dispatch windows. Next: verify new CI and playtest; prioritize responsive interaction/visual audit and balance before more mechanics. Free role selection deferred because old v5 clients infer fixed roles.

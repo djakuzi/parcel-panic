@@ -48,3 +48,5 @@
 - ADR-026: optional EXT_disjoint_timer_query polls only available results with bounded pending queue; unavailable/disjoint reports null. Guest interpolation indexes immutable snapshots and avoids copies when settled; v5 cadence/authority unchanged. Network flow counters count submissions and accepted messages/code units, not wire loss. CI synthetic/short soak measures bounded resources without claiming hardware memory stability.
 
 - ADR-027: profile Duo routes derive from arena/count/id/kind/deadline and existing work; no new wire fields, no deadline-dependent route change. Host authoritative; same revision recommended because old clients display legacy station hints. Dynamic focus is presentation-derived, no new persistent counters. Timed assisted priority bonus +120. Fixed role selection deferred pending separate compatibility design.
+
+- ADR-028: interactive equipment derived from positions/held and shift time, with no added wire fields; use existing gateTime, assist16 and relay rewards. Timed assisted delivery bonus +80; no separate network message or additional input. Solo unchanged, same client revision recommended for semantic compatibility.

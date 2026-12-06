@@ -42,3 +42,6 @@ Gameplay 7.0: operatorRole, operatorSpeed, engineerPowered, canRechargePartner �
 
 
 Gameplay 8.0: productionRoute(c,w), completedStages(c,w), nextStation(c,w), isPriorityOrder(c,w), focusPriority(w,index) — общий источник маршрута для Game и Match. Без контекста World nextStation возвращает legacy route. Priority требует Duo, ID >=7, ID%4=3, deadline>0 и профильный kind, а не isExpress, поэтому просрочка не меняет последовательность. Spawn задаёт work=0. Processing зажимает границу (index+1)/count и применяет dt/count/duration. Delivery проверяет work>=1 и даёт дополнительный бонус 120 только при isExpress && priority && assists!=0. Assist bits, World и Input остаются прежними.
+
+
+Gameplay 9.0: scenes/interactions.ts выводит controlActive, flowMultiplier, dualControl, inHandoff, dispatchWindow из World. ControlPad и handoffPad — статические Arena данные; новые World/Input поля не добавляются. flowMultiplier действует только на отпущенные грузы в flowZones, входной конвейер неизменен. DualControl требует двух разных свободных операторов, использует существующий gateTime <=6 и assist16. Handoff тормозит только отпущенные грузы. DispatchWindow использует оставшееся время, не создаёт новый таймер и не меняет просрочку заказа.

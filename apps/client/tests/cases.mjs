@@ -82,6 +82,27 @@ const shift = {
 
 export const cases = [
   [
+    'arena controls and dispatch window project from authoritative world',
+    () => {
+      const w = createWorld(2, 'normal', 42, 'factory');
+      const arena = getArena(w.arenaId);
+      const before = buildScene(w, 0);
+      assert.match(projectHud(w, 'host', false).equipment, /вправо/);
+      Object.assign(w.players[1], arena.controlPad);
+      const after = buildScene(w, 0);
+      assert.match(projectHud(w, 'guest', false).equipment, /влево/);
+      assert.notDeepEqual(after.boxes, before.boxes);
+      w.time = 95;
+      assert.match(projectHud(w, 'host', false).dispatch, /80 · 5 с/);
+      Object.assign(w.players[0], arena.switchPad);
+      Object.assign(w.players[1], arena.powerPad);
+      assert.match(projectHud(w, 'host', false).operation, /Синхронизация/);
+      Object.assign(w.players[0], arena.handoffPad);
+      assert.match(projectHud(w, 'host', false).operation, /Зона передачи/);
+      assert.equal(projectHud(make(), 'solo', false).equipment, '');
+    },
+  ],
+  [
     'priority chain HUD and scene follow the current stage without mutating snapshots',
     () => {
       const w = createWorld(2, 'normal', 42, 'reactor');
