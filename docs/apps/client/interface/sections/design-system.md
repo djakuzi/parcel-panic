@@ -23,3 +23,6 @@ Game Polish 2: игровая ортографическая камера исп
 
 
 RC visual review: screenshots from CI 47646137203 were inspected. At 1280×720 the home panel clipped lower actions and required scrolling; contextual rookie instructions overlapped the arena on desktop. Compact home spacing now applies for desktop heights ≤780 px. Rookie guide moves to the left on widths ≥1001 px; player ID is separated from energy. E2E asserts no scroll overflow at 720p and left guide placement. New screenshots still require review.
+
+
+Performance 3.0: настройка «Адаптивное разрешение» включена по умолчанию, сохраняется локально; её можно выключить для фиксированного масштаба. При двух медленных секундных окнах (<48 FPS или frame p95 >28 мс) scale понижается по ступеням 1/0.85/0.7/0.6. После пяти быстрых окон (≥58 FPS, p95 ≤20 мс) повышается на ступень. После изменения масштаба окно измерения начинается заново. UI и HUD не масштабируются, симуляция не меняется. Пауза/скрытая вкладка не обучают контроллер; меню возвращает полный масштаб. Настройка quality ограничивает максимальный DPR.

@@ -74,3 +74,50 @@ test('desktop runtime publishes actual frame samples', async ({ page }, info) =>
   await writeFile(path, JSON.stringify(samples, null, 2));
   await info.attach('frame-metrics', { path, contentType: 'application/json' });
 });
+
+test('adaptive mode reduces framebuffer without resizing CSS', async ({ page }, info) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.addInitScript(() => {
+    localStorage.setItem('pp-settings', JSON.stringify({ quality: 1, sound: false, adaptive: true }));
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) =>
+      request((time) => {
+        const end = performance.now() + 35;
+        while (performance.now() < end) {
+          // Deliberately slow frames for this controlled adaptation test only.
+        }
+        callback(time);
+      });
+  });
+  await page.goto('/');
+  await page.locator('#solo').click();
+  await page.locator('#start').click();
+  const canvas = page.locator('#arena');
+  await expect
+    .poll(
+      async () => {
+        const scale = await canvas.getAttribute('data-render-scale');
+        return scale === null ? 1 : Number(scale);
+      },
+      { timeout: 30000 },
+    )
+    .toBeLessThan(1);
+  const result = await canvas.evaluate((node: HTMLCanvasElement) => ({
+    scale: Number(node.dataset.renderScale),
+    width: node.width,
+    height: node.height,
+    cssWidth: node.clientWidth,
+    cssHeight: node.clientHeight,
+  }));
+  expect(result.scale).toBeGreaterThanOrEqual(0.6);
+  expect(result.width).toBeLessThan(result.cssWidth);
+  expect(result.height).toBeLessThan(result.cssHeight);
+  expect(result.cssWidth).toBe(1280);
+  expect(result.cssHeight).toBe(720);
+  await expect(page.locator('#quota')).toBeVisible();
+  await info.attach('adaptive-resolution', {
+    body: JSON.stringify(result, null, 2),
+    contentType: 'application/json',
+  });
+});

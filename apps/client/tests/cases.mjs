@@ -9,6 +9,7 @@ import { FixedStep } from '../dist/src/engine/src/loop/fixedStep.js';
 import { MatchEffects } from '../dist/src/apps/client/src/match/presentation/effects.js';
 import { MatchFeedback } from '../dist/src/apps/client/src/match/presentation/feedback.js';
 import { FrameStats } from '../dist/src/apps/client/src/match/runtime/frameStats.js';
+import { AdaptiveResolution } from '../dist/src/apps/client/src/match/runtime/adaptiveResolution.js';
 import { findGrabTarget } from '../dist/src/game/src/mechanics/grab.js';
 import { meshBox, shadowMesh } from '../dist/src/engine/src/renderer/mesh.js';
 import { buildScene } from '../dist/src/apps/client/src/match/presentation/scene.js';
@@ -76,6 +77,33 @@ const shift = {
 };
 
 export const cases = [
+  [
+    'adaptive resolution is bounded and recovers with asymmetric hysteresis',
+    () => {
+      const resolution = new AdaptiveResolution();
+      const slow = { fps: 30, frameP95: 42, drawP95: 8 };
+      const fast = { fps: 60, frameP95: 18, drawP95: 6 };
+      const middle = { fps: 54, frameP95: 22, drawP95: 6 };
+      assert.equal(resolution.scale, 1);
+      assert.equal(resolution.observe(slow), false);
+      resolution.observe(middle);
+      assert.equal(resolution.observe(slow), false);
+      assert.equal(resolution.observe(slow), true);
+      assert.equal(resolution.scale, 0.85);
+      for (let i = 0; i < 12; i++) resolution.observe(slow);
+      assert.equal(resolution.scale, 0.6);
+      for (let i = 0; i < 4; i++) resolution.observe(fast);
+      assert.equal(resolution.scale, 0.6);
+      assert.equal(resolution.observe(fast), true);
+      assert.equal(resolution.scale, 0.7);
+      for (let i = 0; i < 20; i++) resolution.observe(fast);
+      assert.equal(resolution.scale, 1);
+      resolution.observe(slow);
+      resolution.observe(slow);
+      resolution.reset();
+      assert.equal(resolution.scale, 1);
+    },
+  ],
   [
     'grab target is shared with HUD and does not indicate cargo behind a closed gate',
     () => {
@@ -273,14 +301,16 @@ export const cases = [
   [
     'app settings normalize invalid stored data',
     () => {
-      assert.deepEqual(normalizeSettings(null), { quality: 1.5, sound: true });
-      assert.deepEqual(normalizeSettings({ quality: 1, sound: false }), {
+      assert.deepEqual(normalizeSettings(null), { quality: 1.5, sound: true, adaptive: true });
+      assert.deepEqual(normalizeSettings({ quality: 1, sound: false, adaptive: false }), {
         quality: 1,
         sound: false,
+        adaptive: false,
       });
-      assert.deepEqual(normalizeSettings({ quality: 3, sound: 'bad' }), {
+      assert.deepEqual(normalizeSettings({ quality: 3, sound: 'bad', adaptive: 'bad' }), {
         quality: 1.5,
         sound: true,
+        adaptive: true,
       });
     },
   ],

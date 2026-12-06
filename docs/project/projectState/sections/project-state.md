@@ -75,3 +75,6 @@ Performance 1.0: RC c4c13d6 (CI 47646461311) успешно прошёл пол�
 
 
 Performance 2.0: e87af0a (CI 47647571012) полностью зелёный, deploy успешен; 11/11 Engine, 50/50 Client, 10/10 E2E, live P2P и smoke. Warm WebGL FPS 8.3–9.6, CPU draw p95 10.5–12.2 ms, 736848 upload bytes/frame. Добавлены static VBO пола/терминалов, shader lighting, консервативный culling и переиспользование шаблона теней. Новые результаты CI и визуальное сравнение требуют подтверждения, физический GPU/баланс не проверены.
+
+
+Performance 3.0: предыдущий client verify 47648845165 показал 19.8–21.2 FPS, CPU draw p95 6–9.7 ms, 306480–344160 bytes/frame и 0 повторных static uploads. Исправленный Engine be81a0d 15/15. Реализованы ShapeCache (128 записей), прямая упаковка динамической геометрии, adaptive resolution и fixed benchmark. Новые тесты/публикация, аппаратные 60 FPS и длительный memory soak требуют подтверждения.

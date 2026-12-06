@@ -16,3 +16,6 @@ Performance 1.0: RC опубликован; реализовано кеширо�
 
 
 Performance 2.0: static VBO, shader lighting, backface/orthographic culling и shadow template. Следующий gate — измерение warm uploads, WebGL FPS и визуальное сравнение на всех аренах; затем аппаратный GPU, memory soak и ручная игра. Не вводить instancing/LOD или новые зависимости без измеренного узкого места.
+
+
+Performance 3.0: bounded local mesh templates, adaptive framebuffer (отключаемый), fixed и controlled browser tests. Далее — фактический сравнимый FPS, визуальный аудит уменьшенного разрешения, memory soak на физических устройствах, затем по профилю решение об instancing. Не заявлять 60 FPS из shared runner.

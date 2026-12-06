@@ -100,10 +100,8 @@ export function createGameRuntime(frame: (now: number, dt: number) => void) {
         resolution.reset();
         if (sampling) resetStats();
       }
-      if (w) {
-        lastTick = w.tick;
-        lastArena = w.arenaId;
-      }
+      lastTick = w?.tick ?? -1;
+      lastArena = w?.arenaId ?? null;
       const scale = adaptive && w ? resolution.scale : 1;
       const scene = w && previous ? interpolate(previous, w, Math.min(1, snapshotAge / 66)) : w;
       const now = start / 1000;
